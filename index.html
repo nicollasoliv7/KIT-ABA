@@ -14,7 +14,6 @@
 </head>
 <body>
 
-<!-- Ícones (sprite SVG, traço único de 1.75) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
@@ -39,14 +38,13 @@
 
 <main>
 
-<!-- 1. HERO -->
 <section class="hero" id="topo">
   <div class="wrap hero__grid">
     <div class="hero__copy">
       <h1>Kit de Documentos para Terapia ABA</h1>
       <p class="lead">Para psicólogos, terapeutas ABA, aplicadores e supervisores. Abra o PEI, a anamnese ou a folha de registro, adapte ao aprendiz e siga.</p>
       <ul class="ticks">
-        <li><svg><use href="#i-check"/></svg>43 documentos e 7 bônus, em pastas na ordem do caso</li>
+        <li><svg><use href="#i-check"/></svg>43 documentos e 7 bônus, numerados na ordem do caso</li>
         <li><svg><use href="#i-check"/></svg>Modelos em Word e PDF preenchível, e duas planilhas em Excel</li>
         <li><svg><use href="#i-check"/></svg>PEI clínico com campo para os sinais de que o aprendiz quer parar</li>
       </ul>
@@ -65,12 +63,11 @@
   </div>
 </section>
 
-<!-- Mini VSL -->
 <section class="vsl" id="video" aria-labelledby="vsl-t">
   <div class="wrap vsl__grid">
     <div class="vsl__txt">
       <h2 id="vsl-t">O kit em 1 minuto</h2>
-      <p>Uma volta rápida pelas quatro pastas do kit e por como ele entra na sua rotina de sessão.</p>
+      <p>Uma volta rápida pelas quatro partes do kit e por como ele entra na sua rotina de sessão.</p>
     </div>
     <div class="player" id="player" data-video-src="" data-video-poster="">
       <button class="player__btn" id="playBtn" type="button" aria-label="Assistir ao vídeo de apresentação">
@@ -87,7 +84,6 @@
   </div>
 </section>
 
-<!-- 2. DOR -->
 <section class="pain" aria-labelledby="pain-t">
   <div class="wrap pain__grid">
     <h2 id="pain-t">Você atende o dia todo e ainda leva a papelada para casa?</h2>
@@ -100,7 +96,6 @@
   </div>
 </section>
 
-<!-- Antes / depois -->
 <section class="swap" aria-labelledby="swap-t">
   <div class="wrap">
     <h2 id="swap-t" class="sr">Antes e depois</h2>
@@ -125,12 +120,11 @@
   </div>
 </section>
 
-<!-- QUIZ -->
 <section class="quiz" id="quiz" aria-labelledby="quiz-t">
   <div class="wrap quiz__wrap">
     <div class="quiz__intro">
       <h2 id="quiz-t">Quatro perguntas sobre a sua semana de atendimentos</h2>
-      <p>Leva 30 segundos. No final você vê por qual pasta do kit começar.</p>
+      <p>Leva 30 segundos. No final você vê por qual parte do kit começar.</p>
     </div>
 
     <div class="quiz__box" id="quizBox" aria-live="polite">
@@ -156,13 +150,12 @@
   </div>
 </section>
 
-<!-- 3. O QUE O KIT ENTREGA -->
 <section class="kit" id="kit" aria-labelledby="kit-t">
   <div class="wrap">
     <h2 id="kit-t">O que vem no kit</h2>
-    <p class="sub">43 documentos em quatro pastas, na ordem em que o caso avança.</p>
+    <p class="sub">43 documentos em quatro partes, na ordem em que o caso avança.</p>
 
-    <div class="tabs" role="tablist" aria-label="Pastas do kit">
+    <div class="tabs" role="tablist" aria-label="Partes do kit">
       <button role="tab" id="t0" aria-controls="p0" aria-selected="true">Avaliação</button>
       <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Planejamento e ensino</button>
       <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Intervenção e manejo</button>
@@ -229,7 +222,6 @@
   </div>
 </section>
 
-<!-- 4. BÔNUS -->
 <section class="bonus" aria-labelledby="bonus-t">
   <div class="wrap">
     <h2 id="bonus-t">Mais 7 bônus de registro</h2>
@@ -247,7 +239,6 @@
   </div>
 </section>
 
-<!-- 5. BENEFÍCIOS -->
 <section class="benefits" aria-labelledby="ben-t">
   <div class="wrap">
     <h2 id="ben-t">Numa semana de atendimento</h2>
@@ -259,7 +250,6 @@
   </div>
 </section>
 
-<!-- 6. CAMPOS SOBRE O APRENDIZ -->
 <section class="ethic" aria-labelledby="eth-t">
   <div class="wrap ethic__in">
     <h2 id="eth-t">O que os modelos perguntam sobre o aprendiz</h2>
@@ -268,14 +258,13 @@
   </div>
 </section>
 
-<!-- 7. VOCÊ RECEBE / PARA QUEM -->
 <section class="receive" aria-labelledby="rec-t">
   <div class="wrap receive__grid">
     <div>
       <h2 id="rec-t">Na sua conta</h2>
       <ul class="get">
         <li><span><strong>43 documentos e 7 bônus</strong>, com guia de uso</span></li>
-        <li><span><strong>48 deles em HTML, PDF preenchível e Word</strong></span></li>
+        <li><span><strong>48 deles em PDF preenchível e Word</strong></span></li>
         <li><span><strong>2 planilhas em Excel:</strong> registro digital (38) e avaliação de preferências (39)</span></li>
       </ul>
     </div>
@@ -291,34 +280,16 @@
   </div>
 </section>
 
-<!-- 8. PROVA E AUTORIA -->
 <section class="proof" aria-labelledby="proof-t">
   <div class="wrap">
     <h2 id="proof-t">Quem montou o kit</h2>
     <ul class="why">
-        <!-- Autoria: quando houver dados reais, tire este comentário e preencha. <li>[Autoria em 2 frases: nome, formação e registro. Quem montou e revisou os modelos para a rotina de clínica e supervisão.]</li> -->
         <li>São modelos originais de apoio. Não são instrumentos padronizados nem geram diagnóstico.</li>
       </ul>
-      <!-- Depoimento: publique só relato real, com autorização. <div class="quotes"><figure class="quote"><blockquote><em>[1 depoimento ou print real, com autorização]</em></blockquote><figcaption><em>[Nome e função]</em></figcaption></figure></div> -->
 
   </div>
 </section>
 
-<!-- 9. SOBRE -->
-<!-- Seção escondida: preencha com dados reais (foto, marca, responsável, registro) e remova o atributo hidden. -->
-<section class="about" hidden aria-labelledby="about-t">
-  <div class="wrap about__grid">
-    <div class="about__photo" role="img" aria-label="Placeholder da foto da especialista"><span>[ foto da especialista ]</span></div>
-    <div>
-      <h2 id="about-t">Sobre a marca</h2>
-      <p>[Sua Marca]: conte em duas frases o que a marca faz, só com o que for verdade.</p>
-      <p>[Nome de quem responde pelo material, formação e experiência real]</p>
-      <p class="fine">[CRP / registro profissional]</p>
-    </div>
-  </div>
-</section>
-
-<!-- 10. OFERTA -->
 <section class="offer" id="oferta" aria-labelledby="offer-t">
   <div class="wrap offer__in">
     <h2 id="offer-t">R$&nbsp;17, uma vez só</h2>
@@ -344,12 +315,11 @@
   </div>
 </section>
 
-<!-- 11. FAQ -->
 <section class="faq" aria-labelledby="faq-t">
   <div class="wrap faq__in">
     <h2 id="faq-t">Perguntas frequentes</h2>
-    <details><summary>Posso acessar o kit pelo celular ou tablet?</summary><p>Sim. Os arquivos são HTML, PDF, Word e Excel, e abrem em aparelhos com um programa compatível. Para preencher, o computador é mais confortável.</p></details>
-    <details><summary>O material é editável?</summary><p>Sim. 48 modelos vêm em HTML, PDF preenchível e Word, incluindo os bônus. Os documentos 38 e 39 são planilhas em Excel.</p></details>
+    <details><summary>Posso acessar o kit pelo celular ou tablet?</summary><p>Sim. Os arquivos são PDF, Word e Excel, e abrem em aparelhos com um programa compatível. Para preencher, o computador é mais confortável.</p></details>
+    <details><summary>O material é editável?</summary><p>Sim. 48 modelos vêm em PDF preenchível e Word, incluindo os bônus. Os documentos 38 e 39 são planilhas em Excel.</p></details>
     <details><summary>Por quanto tempo tenho acesso?</summary><p>Depois de baixados, os arquivos ficam com você.</p></details>
     <details><summary>O material serve só para psicólogos?</summary><p>Não. Serve para terapeutas ABA, psicólogos, aplicadores, supervisores e estudantes, ou seja, qualquer pessoa que ensine de forma estruturada e precise documentar.</p></details>
     <details id="faqSuporte" hidden><summary>Tenho suporte se surgir dúvida?</summary><p>Sim. Escreva para <a href="mailto:" data-suporte></a>.</p></details>
@@ -367,13 +337,11 @@
   </div>
 </footer>
 
-<!-- Barra fixa de CTA (mobile) -->
 <div class="sticky" id="sticky" aria-hidden="true">
   <span>Kit ABA: <strong>R$&nbsp;17</strong></span>
   <a class="btn btn--sm" href="#oferta" data-cta tabindex="-1">Quero meu kit</a>
 </div>
 
-<!-- Exemplo de checkout: no gateway real, os complementos são os "order bumps" nativos dele -->
 <dialog class="checkout" id="checkout" aria-labelledby="ck-t">
   <form method="dialog" class="checkout__top">
     <h2 id="ck-t">Seu pedido</h2>

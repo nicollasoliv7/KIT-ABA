@@ -15,8 +15,9 @@ const ck = $("#checkout");
 $$('a[data-cta][href="#"]').forEach(a => {
   if (temCheckout) { a.href = URL_KIT; a.rel = "noopener"; }
   else a.addEventListener("click", e => { e.preventDefault(); ck.showModal(); });
-  // Sem link ainda, a janela de exemplo só aparece para o dono: não conta como início de checkout.
-  a.addEventListener("click", () => { if (temCheckout) F.evento("InitiateCheckout", { content_name: F.config.produto, value: (F.precos || {}).kit, currency: "BRL" }); });
+  // Clique em comprar: evento personalizado. O InitiateCheckout é enviado pelo checkout da Perfect Pay com o mesmo pixel;
+  // a página não envia InitiateCheckout para não contar duas vezes. Sem link ainda, a janela de exemplo só aparece para o dono: não conta.
+  a.addEventListener("click", () => { if (temCheckout) F.evento("CliqueComprar", { content_name: F.config.produto, value: (F.precos || {}).kit, currency: "BRL" }, true); });
 });
 $("#verCheckout").hidden = true; // link de exemplo fica escondido; os botões de compra abrem a janela de exemplo enquanto não há checkout
 $("#verCheckout").addEventListener("click", () => ck.showModal());
@@ -76,16 +77,16 @@ const Q = [
 const FOCUS = [
   { tag: "Avaliação", title: "Seu atrito está na avaliação",
     text: "Entender a função do comportamento toma tempo quando cada entrevista e cada ABC nasce de uma folha em branco. Com os formulários prontos, você chega ao PEI já com os dados organizados.",
-    mod: "pasta Avaliação", tab: 0 },
+    mod: "parte Avaliação", tab: 0 },
   { tag: "Planejamento", title: "Você trava na hora de escrever o plano",
     text: "Você sabe o que ensinar, mas redigir PEI e plano de ensino do zero come a semana. Os modelos, os guias e um exemplo preenchido mostram o formato e deixam o caso para você escrever.",
-    mod: "pasta Planejamento e ensino", tab: 1 },
+    mod: "parte Planejamento e ensino", tab: 1 },
   { tag: "Parte formal", title: "Falta um padrão para a parte formal",
     text: "Termo de consentimento, prontuário e plano de conduta pedem cuidado, e ninguém quer inventar isso sozinho. Os modelos dão o ponto de partida para você adaptar e levar à revisão jurídica.",
-    mod: "pasta Intervenção e manejo", tab: 2 },
+    mod: "parte Intervenção e manejo", tab: 2 },
   { tag: "Dados", title: "Seus dados estão espalhados",
     text: "Quando o registro vive entre caderno, planilha e arquivo solto, fica difícil ver a evolução do aprendiz. Folhas padronizadas e duas planilhas em Excel ajudam a juntar tudo no mesmo formato.",
-    mod: "pasta Registro e monitoramento", tab: 3 }
+    mod: "parte Registro e monitoramento", tab: 3 }
 ];
 
 const ans = [];

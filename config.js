@@ -14,7 +14,7 @@ window.CONFIG_FUNIL = {
     bump3: "SEU_VALOR_AQUI", // Textos prontos para família e escola, R$ 12
     // Checkout da Biblioteca de Programas de Ensino (R$ 27). Só é usado se o upsell de um clique
     // não estiver disponível (ex.: para quem pagou com Pix). Deixe SEU_VALOR_AQUI se não for usar.
-    upsell: "SEU_VALOR_AQUI"
+    upsell: "https://go.perfectpay.com.br/PPU38CQIMM2"
   },
   // Botão "Sim" do upsell: cole aqui o link/ação de compra com um clique que a Perfect Pay indicar
   // para a página de upsell. Se ficar SEU_VALOR_AQUI, o botão usa checkout.upsell (se preenchido).
