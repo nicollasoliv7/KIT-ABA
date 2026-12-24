@@ -26,7 +26,7 @@ window.CONFIG_FUNIL = {
   // Se o mesmo pixel estiver na Perfect Pay, ela já envia Purchase: use false para não contar duas vezes.
   pixelPurchaseNaPagina: false,
 
-  dominio: "SEU_VALOR_AQUI",       // ex.: https://www.seusite.com.br
+  dominio: "https://kit-aba.vercel.app",       // ex.: https://www.seusite.com.br
   emailSuporte: "SEU_VALOR_AQUI", // ex.: contato@seusite.com.br
 
   precos: { kit: 17, bump1: 9, bump2: 7, bump3: 12, upsell: 27 },
