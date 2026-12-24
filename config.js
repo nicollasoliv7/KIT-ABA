@@ -6,7 +6,7 @@ window.CONFIG_FUNIL = {
   checkout: {
     // Link de checkout do kit na Perfect Pay (Links para divulgação), COM ?upsell=true no fim.
     // Exemplo do formato: https://go.perfectpay.com.br/PPUXXXXXXXX?upsell=true
-    kit: "SEU_VALOR_AQUI",
+    kit: "https://go.perfectpay.com.br/PPU38CQIMLP?upsell=true&split=1",
     // Links de checkout próprios de cada bump. Hoje não são usados: na Perfect Pay os bumps
     // aparecem dentro do checkout do kit. Ficam aqui caso um dia sejam vendidos à parte.
     bump1: "SEU_VALOR_AQUI", // Planilhas de gráficos e acompanhamento, R$ 9
@@ -14,7 +14,7 @@ window.CONFIG_FUNIL = {
     bump3: "SEU_VALOR_AQUI", // Textos prontos para família e escola, R$ 12
     // Checkout da Biblioteca de Programas de Ensino (R$ 27). Só é usado se o upsell de um clique
     // não estiver disponível (ex.: para quem pagou com Pix). Deixe SEU_VALOR_AQUI se não for usar.
-    upsell: "https://go.perfectpay.com.br/PPU38CQIMM2"
+    upsell: "https://go.perfectpay.com.br/PPU38CQIMM2?split=1"
   },
   // Botão "Sim" do upsell: cole aqui o link/ação de compra com um clique que a Perfect Pay indicar
   // para a página de upsell. Se ficar SEU_VALOR_AQUI, o botão usa checkout.upsell (se preenchido).

@@ -45,7 +45,11 @@
   var sim = document.getElementById("sim");
   function comParametrosDaPagina(link) {
     var url = new URL(link, location.href);
-    new URLSearchParams(location.search).forEach(function (v, k) { url.searchParams.append(k, v); });
+    new URLSearchParams(location.search).forEach(function (v, k) {
+      // split (parcelas pré-selecionadas) vem do link do config: não duplica nem troca pelo que chegou na página.
+      if (k.toLowerCase() === "split" && url.searchParams.has(k)) return;
+      url.searchParams.append(k, v);
+    });
     return url.toString();
   }
   document.getElementById("nao").href = F.urlComUtmInterna(recusa);
