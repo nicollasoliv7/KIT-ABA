@@ -61,15 +61,20 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 .logo__txt{font-size:1rem}
 
 /* Hero */
-.hero{padding-top:clamp(2rem,6vw,4.5rem);padding-bottom:clamp(2.5rem,6vw,4rem);overflow:hidden}
-.hero__grid{display:grid;gap:3rem}
-.lead{margin-top:1.25rem;font-size:1.2rem;color:var(--ink-2);max-width:46ch}
+.hero{padding-top:clamp(1.1rem,4vw,4.5rem);padding-bottom:clamp(2rem,6vw,4rem);overflow:hidden}
+.hero__grid{display:grid;gap:1.15rem}
+.hero__vsl{display:grid;gap:.85rem}
+.hero__vsl-kicker{font-weight:700;font-size:1.05rem;color:var(--ink-2)}
+.hero__trust{font-size:1rem;line-height:1.4;color:var(--ink-2);text-align:center}
+.hero__trust--ink{color:var(--ink-2);text-align:left}
+.offer .hero__trust{color:#e3ece7;text-align:center}
+.hero__mais{display:grid;gap:1.15rem;margin-top:.4rem}
+.lead{margin-top:.7rem;font-size:1.2rem;color:var(--ink-2);max-width:46ch}
 .ticks{margin-top:1.5rem;display:grid;gap:.7rem}
 .ticks li{display:flex;gap:.7rem;align-items:flex-start}
 .ticks svg{margin-top:.2rem;padding:2px;border-radius:50%;background:var(--sage);color:var(--moss);width:1.35rem;height:1.35rem}
-.hero__cta{margin-top:2rem;display:grid;gap:1rem;justify-items:center;max-width:26rem}
-.pricebar{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--ink-2);font-size:.98rem}
-.pricebar{font-size:1rem}
+.hero__cta{margin-top:.15rem;display:grid;gap:.7rem;justify-items:center;max-width:28rem}
+.pricebar{margin-top:.4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--ink-2);font-size:1rem}
 
 /* Mockups do produto */
 .mock{width:100%;height:auto;margin-inline:auto}
@@ -78,20 +83,21 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 .mock--oferta{max-width:17rem}
 
 /* VSL */
-.vsl{background:var(--ink);color:var(--paper)}
-.vsl__grid{display:grid;gap:2rem;align-items:center}
-.vsl h2{font-size:clamp(1.6rem,5vw,2.4rem)}
-.vsl p{margin-top:.9rem;color:#c9d6d1;max-width:40ch}
-.player{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#1f4a3f;box-shadow:0 24px 40px -24px rgba(0,0,0,.6)}
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;background:#14302b;box-shadow:0 18px 36px -22px rgba(20,48,43,.55)}
 .player video,.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
-.player__btn{position:absolute;inset:0;width:100%;border:0;background:none;color:inherit;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:.8rem;font:inherit}
-.player__ring{width:4.5rem;height:4.5rem;border-radius:50%;background:var(--act);color:var(--ink);display:grid;place-items:center;transition:transform .3s var(--ease);box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
-.player__ring svg{width:1.8rem;height:1.8rem;margin-left:.2rem}
-.player__btn:hover .player__ring{transform:scale(1.08)}
-.player__label{font-weight:600;font-size:.95rem}
-.player__ph{position:absolute;left:.9rem;top:.7rem;font-size:.75rem;color:#dbe6e1}
-.player__notice{position:absolute;inset:0;display:grid;align-content:center;justify-items:start;gap:.6rem;padding:1.4rem;background:rgba(10,28,24,.94);font-size:.95rem}
-.player__notice[hidden]{display:none}
+.player__btn{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;color:#fff;cursor:pointer;display:grid;place-items:center;font:inherit}
+.player__btn[hidden]{display:none}
+.player__capa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.player__btn::after{content:"";position:absolute;inset:auto 0 0;height:42%;background:linear-gradient(to top,rgba(10,28,24,.72),rgba(10,28,24,0));pointer-events:none}
+.player__ring{position:relative;z-index:1;width:4.75rem;height:4.75rem;border-radius:50%;background:var(--act);color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.55);transition:transform .3s var(--ease)}
+.player__ring svg{width:1.9rem;height:1.9rem;margin-left:.22rem}
+.player__btn:hover .player__ring,.player__btn:focus-visible .player__ring{transform:scale(1.06)}
+.player__label{position:absolute;z-index:1;left:50%;bottom:.85rem;translate:-50% 0;padding:.35rem .8rem;border-radius:999px;background:rgba(10,28,24,.82);color:#fff;font-weight:700;font-size:1rem;letter-spacing:0}
+.player__status{position:absolute;z-index:2;left:.7rem;right:.7rem;bottom:.7rem;margin:0;padding:.55rem .75rem;border-radius:10px;background:rgba(10,28,24,.88);color:#fff;font-size:1rem;font-weight:600;text-align:center}
+.player__status[hidden]{display:none}
+.player.is-loading::before{content:"";position:absolute;z-index:3;top:50%;left:50%;width:2.4rem;height:2.4rem;margin:-1.2rem 0 0 -1.2rem;border-radius:50%;border:3px solid rgba(255,255,255,.28);border-top-color:var(--act);animation:spin .7s linear infinite}
+.player.is-fallback .player__status{bottom:3.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* Dor */
 .pain{background:var(--paper-2)}
@@ -244,10 +250,14 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 
 
 @media (min-width:48rem){
-  .hero__grid{grid-template-columns:1.15fr .85fr;align-items:center}
-  .hero__cta{grid-auto-flow:row;justify-items:start}
+  .hero__grid{grid-template-columns:1.05fr .95fr;align-items:start;gap:1.5rem 2.5rem}
+  .hero__copy{grid-column:1;grid-row:1}
+  .hero__vsl{grid-column:2;grid-row:1 / span 2}
+  .hero__mais{grid-column:1;grid-row:2;margin-top:0}
+  .hero__cta{justify-items:stretch}
+  .hero__trust{text-align:left}
   .btn--lg,.btn--xl{width:auto}
-  .vsl__grid{grid-template-columns:.8fr 1.2fr}
+  .hero .btn--lg{width:100%}
   .pain__grid{grid-template-columns:1fr 1.1fr;align-items:start}
   .pain__grid .for{grid-column:2}
   .swap__cols{grid-template-columns:1fr 1fr}
@@ -261,8 +271,10 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 
-/* No celular a barra fixa já leva à oferta */
-@media (max-width:47.99rem){.top .btn{display:none}}
+/* No celular o botão do topo também leva à compra */
+@media (max-width:47.99rem){
+  .top .btn{min-height:2.75rem;padding:.45rem .95rem}
+}
 
 /* Checkout de exemplo, upsell e obrigado */
 .offer__ex{color:var(--paper);justify-self:center}
@@ -307,8 +319,7 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 @media (min-width:48rem){.pos__grid{grid-template-columns:1.3fr .7fr}.pos img{position:sticky;top:2rem}}
 
 /* Capa da VSL antes do play */
-.player.has-poster{background-size:cover;background-position:center}
-.player.has-poster .player__btn{background:rgba(10,28,24,.28)}
+.player__capa{background:#14302b}
 
 /* ===== Leitura fácil: fonte simples, texto maior, títulos em negrito ===== */
 body{font-size:1.125rem;line-height:1.55}
@@ -338,14 +349,18 @@ h3{font-size:1.3rem}
 .opt{font-size:1.125rem}
 .link{font-size:inherit}
 .sticky{font-size:1.05rem}
-/* Topo do celular mais compacto, para o preço e o botão aparecerem na primeira tela */
+/* Topo do celular: título, vídeo e botão na primeira tela */
 @media (max-width:47.99rem){
-  .hero{padding-top:1.25rem}
-  .hero__grid{gap:1.75rem}
-  .hero .lead{margin-top:.8rem}
-  .ticks{margin-top:1rem;gap:.5rem}
-  .hero__conteudo{margin-top:.9rem}
-  .hero__cta{margin-top:1.25rem}
+  .hero{padding-top:.9rem}
+  .hero__grid{gap:.85rem}
+  .hero .lead{margin-top:.55rem;font-size:1.12rem}
+  .hero h1{font-size:clamp(1.85rem,8.4vw,2.35rem)}
+  .ticks{margin-top:.2rem;gap:.5rem}
+  .hero__conteudo{margin-top:.2rem}
+  .hero__cta{margin-top:0}
+  .hero__cta .btn{width:100%}
+  .mock--hero{margin-top:.4rem}
+  .mock--oferta{max-width:11.5rem}
 }
 .tabs button{font-size:1rem}
 .receipt__price small,#checkout small,.bump__txt strong{font-size:1rem}
