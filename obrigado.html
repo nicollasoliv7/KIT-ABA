@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Obrigado pela compra</title>
+<meta name="theme-color" content="#14302b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap top__in"><span class="logo"><span class="logo__mark" aria-hidden="true"></span><span class="logo__txt">Kit ABA</span></span></div></header>
+<main>
+<div class="wrap pos pos--fim">
+  <h1>Obrigado. Agora é abrir o kit.</h1>
+  <p class="lead">Comece pelo arquivo LEIA-ME: ele mostra qual formato usar e a ordem sugerida para um caso novo.</p>
+  <!-- <p>[Como e quando os arquivos chegam]</p> -->
+  <p id="suporte" hidden>Dúvidas? Escreva para <a href="mailto:"><span data-suporte></span></a></p>
+  <p class="fine">Os modelos são de apoio. Adapte ao seu contexto, às normas do seu conselho e ao código de ética da sua categoria.</p>
+</div>
+</main>
+<script src="config.js"></script>
+<script src="funil.js"></script>
+<script>
+(function () {
+  var F = window.FUNIL, C = F.config;
+  if (F.configurado(C.emailSuporte)) document.getElementById("suporte").hidden = false;
+  if (!F.pixelAtivo || C.pixelPurchaseNaPagina === false) return;
+  var q = new URLSearchParams(location.search);
+  // Valor: vem da URL (?valor= ou ?value=) se for um número; senão, preço do kit no config.
+  var bruto = (q.get("valor") || q.get("value") || "").replace(",", ".");
+  var valor = /^\d+(\.\d+)?$/.test(bruto) ? parseFloat(bruto) : (F.precos || {}).kit;
+  // Evita contar de novo ao recarregar: usa o código da venda da URL, se houver; senão, uma marca por sessão.
+  var venda = q.get("sale") || q.get("code") || q.get("transaction") || q.get("pedido") || "sessao";
+  var chave = "funil_purchase_" + venda;
+  try { if (sessionStorage.getItem(chave)) return; sessionStorage.setItem(chave, "1"); } catch (e) {}
+  F.evento("Purchase", { value: valor, currency: "BRL", content_name: C.produto });
+})();
+</script>
+</body>
+</html>

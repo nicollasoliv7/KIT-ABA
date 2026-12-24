@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Antes de abrir o kit: biblioteca de programas de ensino</title>
+<meta name="theme-color" content="#14302b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap top__in"><span class="logo"><span class="logo__mark" aria-hidden="true"></span><span class="logo__txt">Kit ABA</span></span></div></header>
+<main>
+<div class="wrap pos pos__grid">
+  <div>
+    <h1>Você já tem o plano em branco.</h1>
+    <p class="lead">Se quiser 20 pontos de partida por habilidade (pedir ajuda, esperar, lavar as mãos…), adicione por R$&nbsp;27. O kit sozinho já serve.</p>
+    <h2>Terça à noite, sessão amanhã</h2>
+    <p>Ele precisa aprender a pedir pausa, e o “como conduzir” do plano ainda está vazio. Na biblioteca esse programa já vem escrito: como preparar, como ajudar e o que fazer quando ele erra ou recusa. O critério para avançar fica em branco, para você decidir.</p>
+    <p>São 20 programas de comunicação, tolerância, autonomia, interação, brincar e segurança, mais uma folha de análise de tarefa e um checklist de revisão.</p>
+    <p class="fine">HTML, PDF preenchível e Word. Os critérios vêm em branco: quem define é o profissional. São modelos para adaptar, não protocolos validados, e não substituem avaliação nem supervisão.</p>
+    <p class="pos__preco">R$&nbsp;27,00<small>pagamento único, além do kit. 7 dias de garantia.</small></p>
+    <div class="pos__acoes">
+      <a class="btn btn--xl" id="sim" href="#">Sim, adicionar por R$&nbsp;27</a>
+      <a class="link" id="nao" href="obrigado.html">Não, obrigado. Quero só o kit.</a>
+      <p class="fine" id="aviso" hidden>Exemplo: nada foi cobrado. <em>[defina upsellAceite em config.js]</em></p>
+    </div>
+  </div>
+  <img src="assets/upsell-biblioteca.webp" width="360" height="480" alt="Capa da biblioteca de programas de ensino">
+</div>
+</main>
+<script src="config.js"></script>
+<script src="funil.js"></script>
+<script>
+// "Sim": usa upsellAceite do config.js (ação de compra com um clique indicada pela Perfect Pay).
+// Sem ele, usa checkout.upsell (checkout normal da Biblioteca). Sem nenhum dos dois, mostra o aviso.
+(function () {
+  var F = window.FUNIL, C = F.config, ck = C.checkout || {};
+  var aceite = F.configurado(C.upsellAceite) ? C.upsellAceite : (F.configurado(ck.upsell) ? ck.upsell : "");
+  var recusa = F.configurado(C.upsellRecusa) ? C.upsellRecusa : "obrigado.html";
+  document.getElementById("nao").href = F.urlComUtmInterna(recusa);
+  document.getElementById("sim").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (!aceite) { document.getElementById("aviso").hidden = false; return; }
+    F.evento("UpsellAceito", { content_name: "Biblioteca de Programas de Ensino", value: (F.precos || {}).upsell, currency: "BRL" }, true);
+    setTimeout(function () { location.href = F.montarUrlCheckout(aceite); }, 250);
+  });
+})();
+</script>
+</body>
+</html>
