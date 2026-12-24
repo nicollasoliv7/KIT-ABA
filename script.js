@@ -7,20 +7,16 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // Checkout: só os links "#" marcados com data-cta apontam para a compra; os demais rolam até a oferta.
-// Enquanto checkout.kit (config.js) for SEU_VALOR_AQUI, o botão de compra abre o exemplo de checkout.
+// O link vem de checkout.kit (config.js).
 const F = window.FUNIL || { configurado: () => false, evento: () => {}, urlCheckoutKit: () => "", config: {} };
 const URL_KIT = F.urlCheckoutKit(); // bumps: oferecidos dentro do checkout da Perfect Pay
 const temCheckout = !!URL_KIT;
-const ck = $("#checkout");
 $$('a[data-cta][href="#"]').forEach(a => {
   if (temCheckout) { a.href = URL_KIT; a.rel = "noopener"; }
-  else a.addEventListener("click", e => { e.preventDefault(); ck.showModal(); });
   // Clique em comprar: evento personalizado. O InitiateCheckout é enviado pelo checkout da Perfect Pay com o mesmo pixel;
-  // a página não envia InitiateCheckout para não contar duas vezes. Sem link ainda, a janela de exemplo só aparece para o dono: não conta.
+  // a página não envia InitiateCheckout para não contar duas vezes.
   a.addEventListener("click", () => { if (temCheckout) F.evento("CliqueComprar", { content_name: F.config.produto, value: (F.precos || {}).kit, currency: "BRL" }, true); });
 });
-$("#verCheckout").hidden = true; // link de exemplo fica escondido; os botões de compra abrem a janela de exemplo enquanto não há checkout
-$("#verCheckout").addEventListener("click", () => ck.showModal());
 
 // E-mail de suporte: as linhas só aparecem quando emailSuporte estiver preenchido em config.js.
 if (F.configurado((F.config || {}).emailSuporte)) {
@@ -28,17 +24,7 @@ if (F.configurado((F.config || {}).emailSuporte)) {
   $("#footSuporte").hidden = false;
 }
 
-const PRECO_KIT = (F.precos || {}).kit || 17; // preços dos complementos: atributo value de cada caixa em index.html
-const reais = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-ck.addEventListener("change", e => {
-  $("#ckTotal").textContent = reais($$("input:checked", ck).reduce((t, i) => t + +i.value, PRECO_KIT));
-  // AddToCart só na prévia: no checkout real da Perfect Pay, quem registra o bump é a própria Perfect Pay.
-  if (e.target.checked && !temCheckout) F.evento("AddToCart", { content_name: e.target.name || "order bump", value: +e.target.value, currency: "BRL" });
-});
-$("#ckFim").addEventListener("click", () => {
-  if (temCheckout) location.href = URL_KIT; // os complementos são marcados no checkout da Perfect Pay
-  else $("#ckMsg").hidden = false;
-});
+const PRECO_KIT = (F.precos || {}).kit || 17;
 
 F.evento("ViewContent", { content_name: (F.config || {}).produto, value: PRECO_KIT, currency: "BRL" });
 
