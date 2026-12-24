@@ -1,5 +1,5 @@
 /* ===== VÍDEO: edite aqui ===== */
-const VIDEO_SRC = "assets/vsl.mp4";   // ex.: "assets/vsl.mp4" ou "https://www.youtube.com/embed/ID"
+const VIDEO_SRC = "assets/vsl-20261224.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
 const VIDEO_POSTER = "assets/vsl-capa.jpg"; // ex.: "assets/vsl-capa.jpg"
 /* O link de checkout fica em config.js */
 
