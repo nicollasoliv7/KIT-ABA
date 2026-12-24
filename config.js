@@ -27,7 +27,7 @@ window.CONFIG_FUNIL = {
   pixelPurchaseNaPagina: false,
 
   dominio: "https://kit-aba.vercel.app",       // ex.: https://www.seusite.com.br
-  emailSuporte: "SEU_VALOR_AQUI", // ex.: contato@seusite.com.br
+  emailSuporte: "kit.aba@usako.net", // ex.: contato@seusite.com.br
 
   precos: { kit: 17, bump1: 9, bump2: 7, bump3: 12, upsell: 27 },
   produto: "Kit de Documentos para Terapia ABA"
