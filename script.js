@@ -6,16 +6,31 @@ const VIDEO_POSTER = "assets/vsl-capa.jpg"; // ex.: "assets/vsl-capa.jpg"
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-// Checkout: só os links "#" marcados com data-cta apontam para a compra; os demais rolam até a oferta.
+// Checkout: links "#" marcados com data-cta apontam para a compra.
 // O link vem de checkout.kit (config.js).
 const F = window.FUNIL || { configurado: () => false, evento: () => {}, urlCheckoutKit: () => "", config: {} };
 const URL_KIT = F.urlCheckoutKit(); // bumps: oferecidos dentro do checkout da Perfect Pay
 const temCheckout = !!URL_KIT;
+
+function etapa(nome) {
+  try {
+    const chave = "etapa_" + nome;
+    if (sessionStorage.getItem(chave)) return;
+    sessionStorage.setItem(chave, "1");
+  } catch (e) {}
+  try {
+    if (typeof window.va === "function") window.va("pageview", { route: "/etapa/" + nome, path: "/etapa/" + nome });
+  } catch (e) {}
+}
+
 $$('a[data-cta][href="#"]').forEach(a => {
   if (temCheckout) { a.href = URL_KIT; a.rel = "noopener"; }
   // Clique em comprar: evento personalizado. O InitiateCheckout é enviado pelo checkout da Perfect Pay com o mesmo pixel;
   // a página não envia InitiateCheckout para não contar duas vezes.
-  a.addEventListener("click", () => { if (temCheckout) F.evento("CliqueComprar", { content_name: F.config.produto, value: (F.precos || {}).kit, currency: "BRL" }, true); });
+  a.addEventListener("click", () => {
+    etapa("clique-comprar");
+    if (temCheckout) F.evento("CliqueComprar", { content_name: F.config.produto, value: (F.precos || {}).kit, currency: "BRL" }, true);
+  });
 });
 
 // E-mail de suporte: as linhas só aparecem quando emailSuporte estiver preenchido em config.js.
@@ -133,25 +148,113 @@ renderQ();
 
 /* ---------- Mini VSL ---------- */
 const player = el("player");
-if (VIDEO_SRC) $(".player__ph", player)?.remove();
-if (VIDEO_SRC && VIDEO_POSTER) { player.style.backgroundImage = 'url("' + VIDEO_POSTER + '")'; player.classList.add("has-poster"); }
-el("playBtn").addEventListener("click", () => {
-  if (!VIDEO_SRC) { el("playerNotice").hidden = false; return; }
-  let node;
+const playBtn = el("playBtn");
+const playerStatus = el("playerStatus");
+let vslVideo = null;
+let vslStarted = false;
+
+function mostrarStatus(texto) {
+  if (!playerStatus) return;
+  playerStatus.hidden = !texto;
+  playerStatus.textContent = texto || "";
+}
+
+function ligarVideo(video) {
+  video.addEventListener("playing", () => {
+    player.classList.remove("is-loading");
+    mostrarStatus("");
+  });
+  video.addEventListener("waiting", () => {
+    if (!video.paused) mostrarStatus("Carregando o vídeo…");
+  });
+  video.addEventListener("timeupdate", () => {
+    if (video.duration && video.currentTime / video.duration >= 0.5) etapa("vsl-50");
+  });
+  video.addEventListener("ended", () => {
+    etapa("vsl-fim");
+    player.classList.add("is-ended");
+  });
+  video.addEventListener("error", () => {
+    player.classList.remove("is-loading");
+    mostrarStatus("Não foi possível abrir o vídeo. Toque de novo ou siga pela oferta abaixo.");
+    playBtn.hidden = false;
+    vslStarted = false;
+  });
+}
+
+function iniciarVsl() {
+  if (!VIDEO_SRC || vslStarted) return;
+  vslStarted = true;
+  etapa("vsl-play");
+  player.classList.add("is-loading");
+  mostrarStatus("Carregando o vídeo…");
+  playBtn.hidden = true;
+
   if (/^https?:\/\/.*(youtube|vimeo|panda|vturb|embed)/i.test(VIDEO_SRC)) {
-    node = document.createElement("iframe");
-    node.src = VIDEO_SRC + (VIDEO_SRC.includes("?") ? "&" : "?") + "autoplay=1";
-    node.allow = "autoplay; fullscreen; picture-in-picture";
-    node.allowFullscreen = true;
-    node.title = "Vídeo de apresentação do kit";
-  } else {
-    node = document.createElement("video");
-    node.src = VIDEO_SRC; node.controls = true; node.autoplay = true; node.playsInline = true; node.preload = "metadata"; // som ligado: o play vem do clique
-    if (VIDEO_POSTER) node.poster = VIDEO_POSTER;
+    const frame = document.createElement("iframe");
+    frame.src = VIDEO_SRC + (VIDEO_SRC.includes("?") ? "&" : "?") + "autoplay=1";
+    frame.allow = "autoplay; fullscreen; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.title = "Vídeo de apresentação do kit";
+    player.appendChild(frame);
+    mostrarStatus("");
+    player.classList.remove("is-loading");
+    return;
   }
-  player.replaceChildren(node);
-});
-el("noticeClose").addEventListener("click", () => el("playerNotice").hidden = true);
+
+  const video = document.createElement("video");
+  video.src = VIDEO_SRC;
+  video.controls = true;
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+  video.preload = "auto";
+  video.muted = false;
+  video.defaultMuted = false;
+  if (VIDEO_POSTER) video.poster = VIDEO_POSTER;
+  video.setAttribute("aria-label", "Vídeo de apresentação do kit");
+  player.appendChild(video);
+  vslVideo = video;
+  ligarVideo(video);
+
+  const tentativa = video.play();
+  if (tentativa && typeof tentativa.then === "function") {
+    tentativa.then(() => {
+      video.muted = false;
+    }).catch(() => {
+      player.classList.remove("is-loading");
+      player.classList.add("is-fallback");
+      mostrarStatus("Toque em play no vídeo para assistir com som.");
+      video.controls = true;
+    });
+  }
+}
+
+if (playBtn) {
+  playBtn.addEventListener("click", iniciarVsl);
+  playBtn.addEventListener("keydown", e => {
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      iniciarVsl();
+    }
+  });
+}
+
+const oferta = el("oferta");
+function ofertaVisivel() {
+  if (!oferta) return false;
+  const r = oferta.getBoundingClientRect();
+  return r.top < innerHeight * 0.85 && r.bottom > 80;
+}
+if (oferta && "IntersectionObserver" in window) {
+  const obs = new IntersectionObserver(() => {
+    if (!ofertaVisivel()) return;
+    etapa("oferta-vista");
+    obs.disconnect();
+  }, { threshold: [0, 0.15, 0.4] });
+  obs.observe(oferta);
+}
+addEventListener("scroll", () => { if (ofertaVisivel()) etapa("oferta-vista"); }, { passive: true });
 
 /* ---------- Barra fixa mobile + entrada ao rolar ---------- */
 const sticky = el("sticky");

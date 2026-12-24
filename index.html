@@ -10,7 +10,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
+<link rel="preload" href="assets/vsl-capa.jpg" as="image">
 <link rel="stylesheet" href="styles.css">
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  (function () {
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    var s = document.createElement("script");
+    s.src = "/_vercel/insights/script.js";
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
+</script>
 </head>
 <body>
 
@@ -32,7 +43,7 @@
       <span class="logo__mark" aria-hidden="true"></span>
       <span class="logo__txt">Kit ABA</span>
     </a>
-    <a class="btn btn--sm" href="#oferta" data-cta>Quero o kit</a>
+    <a class="btn btn--sm" href="#" data-cta data-checkout>Quero o kit</a>
   </div>
 </header>
 
@@ -42,44 +53,35 @@
   <div class="wrap hero__grid">
     <div class="hero__copy">
       <h1>Kit de Documentos para Terapia ABA</h1>
-      <p class="lead">Para psicólogos, terapeutas ABA, aplicadores e supervisores. Abra o PEI, a anamnese ou a folha de registro, adapte ao aprendiz e siga.</p>
+      <p class="lead">Para psicólogos e terapeutas ABA. Abra o modelo, adapte ao aprendiz e siga.</p>
+    </div>
+
+    <div class="hero__vsl" id="video">
+      <p class="hero__vsl-kicker" id="vsl-t">Veja o kit em 1 minuto</p>
+      <div class="player" id="player">
+        <button class="player__btn" id="playBtn" type="button" aria-describedby="vsl-t" aria-label="Assistir ao vídeo de apresentação do kit, 1 minuto e 6 segundos">
+          <img class="player__capa" src="assets/vsl-capa.jpg" width="1920" height="1080" alt="" decoding="async" fetchpriority="high">
+          <span class="player__ring" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+          <span class="player__label">Assistir · 1:06</span>
+        </button>
+        <p class="player__status" id="playerStatus" role="status" hidden></p>
+      </div>
+      <div class="hero__cta">
+        <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
+        <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
+        <a class="link" href="#quiz">ou fazer o quiz de 30 segundos</a>
+      </div>
+    </div>
+
+    <div class="hero__mais">
       <ul class="ticks">
         <li><svg><use href="#i-check"/></svg>43 documentos e 7 bônus, numerados na ordem do caso</li>
         <li><svg><use href="#i-check"/></svg>Modelos em Word e PDF preenchível, e duas planilhas em Excel</li>
         <li><svg><use href="#i-check"/></svg>PEI clínico com campo para os sinais de que o aprendiz quer parar</li>
       </ul>
       <p class="hero__conteudo"><strong>Alguns dos documentos:</strong> anamnese, avaliação funcional, PEI clínico e educacional, plano de ensino, plano de conduta, termos, prontuário e folhas de registro.</p>
-      <div class="hero__cta">
-        <a class="btn btn--lg" href="#oferta" data-cta>Quero o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
-        <a class="link" href="#quiz">ou fazer o quiz de 30 segundos</a>
-      </div>
-    </div>
-
-    <img class="mock mock--hero" src="assets/hero-pagina.webp" width="1200" height="1100" alt="Capa do Kit de Documentos para Terapia ABA entre folhas de anamnese, PEI, plano de conduta e registro">
-  </div>
-
-  <div class="wrap">
-    <p class="pricebar">R$&nbsp;17,00 em pagamento único, cerca de R$&nbsp;0,34 por modelo.</p>
-  </div>
-</section>
-
-<section class="vsl" id="video" aria-labelledby="vsl-t">
-  <div class="wrap vsl__grid">
-    <div class="vsl__txt">
-      <h2 id="vsl-t">O kit em 1 minuto</h2>
-      <p>Uma volta rápida pelas quatro partes do kit e por como ele entra na sua rotina de sessão.</p>
-    </div>
-    <div class="player" id="player" data-video-src="" data-video-poster="">
-      <button class="player__btn" id="playBtn" type="button" aria-label="Assistir ao vídeo de apresentação">
-        <span class="player__ring"><svg><use href="#i-play"/></svg></span>
-        <span class="player__label">Assistir · 1:06</span>
-      </button>
-      <span class="player__ph">[ placeholder do vídeo, 16:9 ]</span>
-      <div class="player__notice" id="playerNotice" hidden>
-        <p><strong>Vídeo ainda não configurado.</strong></p>
-        <p>Defina <code>VIDEO_SRC</code> em <code>script.js</code> (mp4 ou link de embed) e o player carrega aqui.</p>
-        <button type="button" class="btn btn--sm btn--ghost" id="noticeClose">Entendi</button>
-      </div>
+      <img class="mock mock--hero" src="assets/hero-pagina.webp" width="1200" height="1100" alt="Capa do Kit de Documentos para Terapia ABA entre folhas de anamnese, PEI, plano de conduta e registro" loading="lazy">
+      <p class="pricebar">R$&nbsp;17,00 em pagamento único, cerca de R$&nbsp;0,34 por modelo.</p>
     </div>
   </div>
 </section>
@@ -117,36 +119,6 @@
       </div>
     </div>
     <p class="swap__aviso">São modelos de apoio. Adapte cada um ao seu contexto, às normas do seu conselho e ao código de ética da sua categoria. Termos e contrato pedem revisão jurídica antes do uso.</p>
-  </div>
-</section>
-
-<section class="quiz" id="quiz" aria-labelledby="quiz-t">
-  <div class="wrap quiz__wrap">
-    <div class="quiz__intro">
-      <h2 id="quiz-t">Quatro perguntas sobre a sua semana de atendimentos</h2>
-      <p>Leva 30 segundos. No final você vê por qual parte do kit começar.</p>
-    </div>
-
-    <div class="quiz__box" id="quizBox" aria-live="polite">
-      <div class="quiz__bar" aria-hidden="true"><span id="quizProg"></span></div>
-      <p class="quiz__step" id="quizStep"></p>
-      <h3 class="quiz__q" id="quizQ" tabindex="-1"></h3>
-      <div class="quiz__opts" id="quizOpts" role="group" aria-labelledby="quizQ"></div>
-      <button class="quiz__back" id="quizBack" type="button" hidden>← Voltar</button>
-
-      <div class="result" id="quizRes" hidden>
-        <p class="result__tag" id="resTag"></p>
-        <h3 class="result__t" id="resTitle" tabindex="-1"></h3>
-        <p id="resText"></p>
-        <div class="result__time">
-          <svg><use href="#i-clock"/></svg>
-          <p id="resTime"></p>
-        </div>
-        <p class="result__mod">Comece pela <button type="button" class="link" id="resModBtn"></button></p>
-        <a class="btn btn--lg" href="#oferta" data-cta>Quero o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
-        <button class="quiz__back" id="quizRestart" type="button">Refazer as perguntas</button>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -239,6 +211,37 @@
   </div>
 </section>
 
+<section class="quiz" id="quiz" aria-labelledby="quiz-t">
+  <div class="wrap quiz__wrap">
+    <div class="quiz__intro">
+      <h2 id="quiz-t">Quatro perguntas sobre a sua semana de atendimentos</h2>
+      <p>Leva 30 segundos. No final você vê por qual parte do kit começar.</p>
+    </div>
+
+    <div class="quiz__box" id="quizBox" aria-live="polite">
+      <div class="quiz__bar" aria-hidden="true"><span id="quizProg"></span></div>
+      <p class="quiz__step" id="quizStep"></p>
+      <h3 class="quiz__q" id="quizQ" tabindex="-1"></h3>
+      <div class="quiz__opts" id="quizOpts" role="group" aria-labelledby="quizQ"></div>
+      <button class="quiz__back" id="quizBack" type="button" hidden>← Voltar</button>
+
+      <div class="result" id="quizRes" hidden>
+        <p class="result__tag" id="resTag"></p>
+        <h3 class="result__t" id="resTitle" tabindex="-1"></h3>
+        <p id="resText"></p>
+        <div class="result__time">
+          <svg><use href="#i-clock"/></svg>
+          <p id="resTime"></p>
+        </div>
+        <p class="result__mod">Comece pela <button type="button" class="link" id="resModBtn"></button></p>
+        <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
+        <p class="hero__trust hero__trust--ink">7 dias de garantia. Os arquivos chegam no e-mail da compra.</p>
+        <button class="quiz__back" id="quizRestart" type="button">Refazer as perguntas</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="benefits" aria-labelledby="ben-t">
   <div class="wrap">
     <h2 id="ben-t">Numa semana de atendimento</h2>
@@ -282,7 +285,7 @@
 
 <section class="proof" aria-labelledby="proof-t">
   <div class="wrap">
-    <h2 id="proof-t">Quem montou o kit</h2>
+    <h2 id="proof-t">Sobre os modelos</h2>
     <ul class="why">
         <li>São modelos originais de apoio. Não são instrumentos padronizados nem geram diagnóstico.</li>
       </ul>
@@ -304,7 +307,8 @@
       </ul>
       <p class="receipt__price"><small>pagamento único<br>cerca de R$&nbsp;0,34 por modelo</small><span>R$&nbsp;17<sup>,00</sup></span></p>
     </div>
-    <a class="btn btn--xl" href="#" data-cta>Comprar o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
+    <a class="btn btn--xl" href="#" data-cta data-checkout>Comprar o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
+    <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
     <p class="secure"><svg><use href="#i-lock"/></svg> Pagamento pela Perfect Pay.</p>
 
     <div class="guarantee">
@@ -338,7 +342,7 @@
 
 <div class="sticky" id="sticky" aria-hidden="true">
   <span>Kit ABA: <strong>R$&nbsp;17</strong></span>
-  <a class="btn btn--sm" href="#oferta" data-cta tabindex="-1">Quero meu kit</a>
+  <a class="btn btn--sm" href="#" data-cta data-checkout tabindex="-1">Quero meu kit</a>
 </div>
 
 
