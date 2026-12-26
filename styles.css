@@ -380,3 +380,13 @@ html{scroll-padding-top:7rem}
 .saida__preco s{color:var(--ink-3);margin-right:.5rem}
 .saida__preco strong{font-size:2.6rem;line-height:1.1}
 .saida__x{position:absolute;top:.4rem;right:.4rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--paper-2);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}
+
+/* Página de saída (oferta.html) */
+.volta{max-width:34rem;display:grid;gap:1rem;justify-items:center;text-align:center;padding-block:1.5rem 2.5rem}
+.volta img{max-width:100%;height:auto}
+.volta .btn{width:100%}
+.volta ul{list-style:disc;text-align:left;margin:0;padding-left:1.2rem;display:grid;gap:.4rem}
+.volta__tag{font-weight:800;color:#b4472b;text-transform:uppercase;margin:0}
+.volta__preco{display:grid;margin:0}
+.volta__preco s{color:var(--ink-3)}
+.volta__preco strong{font-size:3.4rem;line-height:1.1}

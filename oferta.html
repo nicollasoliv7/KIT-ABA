@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condição especial: Kit ABA por R$ 12,90</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="43 documentos de ABA e 7 bônus para adaptar: anamnese, avaliação funcional, PEI, plano de ensino e folhas de registro. Pagamento único.">
+<meta name="theme-color" content="#14302b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  (function () {
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    var s = document.createElement("script");
+    s.src = "/_vercel/insights/script.js";
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="urgencia" id="urgencia">Oferta especial termina em <strong id="urgTempo">12:00</strong></div>
+</header>
+
+<main class="wrap volta">
+  <p class="volta__tag">Antes de você ir</p>
+  <h1>Leve o Kit ABA completo por R$&nbsp;12,90</h1>
+  <p>43 documentos e 7 bônus para adaptar a cada caso. Você abre o modelo, preenche e usa.</p>
+  <img src="assets/hero-pagina.webp" alt="Modelos do Kit de Documentos para Terapia ABA">
+  <p class="volta__preco"><s>R$&nbsp;17,00</s> <strong>R$&nbsp;12,90</strong><span>pagamento único</span></p>
+  <a class="btn btn--xl" data-oferta href="#">Quero o kit por R$&nbsp;12,90</a>
+  <p class="fine">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
+  <ul>
+    <li>Anamnese e avaliação funcional</li>
+    <li>PEI clínico e educacional, e plano de ensino</li>
+    <li>Plano de conduta, termos e prontuário</li>
+    <li>Folhas de registro das sessões</li>
+    <li>Word, PDF preenchível e 2 planilhas em Excel</li>
+  </ul>
+  <a class="btn btn--xl" data-oferta href="#">Quero o kit por R$&nbsp;12,90</a>
+  <p class="fine">São modelos de apoio. Adapte cada um ao seu contexto e às normas da sua categoria.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="foot__brand">Kit ABA © 2026 · Todos os direitos reservados.</p>
+    <p id="footSuporte" hidden>Dúvidas? Escreva para <a href="mailto:"><span data-suporte></span></a></p>
+    <p class="foot__legal">Este site não é afiliado ao Facebook nem a qualquer entidade do Facebook. Depois que você sair do Facebook, a responsabilidade não é deles, e sim do nosso site. A compra deste material não garante nenhum tipo de resultado individual.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="funil.js"></script>
+<script src="oferta.js"></script>
+<script>
+  (function () {
+    var F = window.FUNIL, url = F.montarUrlCheckout(F.config.checkout.saida);
+    document.querySelectorAll("[data-oferta]").forEach(function (a) {
+      a.href = url;
+      a.addEventListener("click", function () {
+        F.evento("CliqueComprar", { content_name: "Página de saída", value: 12.9, currency: "BRL" }, true);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

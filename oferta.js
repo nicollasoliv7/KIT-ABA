@@ -1,4 +1,4 @@
-/* ===== Contagem regressiva e pop-up de saída (só na página de vendas) ===== */
+/* ===== Contagem regressiva e saída (botão voltar e pop-up) ===== */
 (function () {
   var F = window.FUNIL;
   var MINUTOS = 12;
@@ -47,7 +47,7 @@
 
   if (jaViu()) return;
 
-  // Botão voltar: cria um passo extra no histórico; o primeiro "voltar" abre o pop-up, o segundo sai.
+  // Botão voltar: cria um passo extra no histórico; o primeiro "voltar" leva para oferta.html.
   // Links internos (#quiz, #oferta) disparam popstate sem estado e são ignorados.
   if (!(history.state && history.state.kitTopo)) {
     history.replaceState({ kitBase: true }, "");
@@ -55,7 +55,9 @@
   }
   addEventListener("popstate", function (e) {
     if (!e.state || !e.state.kitBase) return;
-    if (jaViu()) history.back(); else mostrar();
+    if (jaViu()) { history.back(); return; }
+    try { sessionStorage.setItem("kit_saida", "1"); } catch (err) {}
+    location.replace(F.urlComUtmInterna("oferta.html"));
   });
 
   var inicio = Date.now();
