@@ -1,22 +1,44 @@
 /* ===== Contagem regressiva e saída (botão voltar e pop-up) ===== */
 (function () {
   var F = window.FUNIL;
-  var MINUTOS = 12;
+  // A página de saída (oferta.html) tem prazo próprio de 5 minutos; quando acaba, volta ao preço normal.
+  var naSaida = !!document.querySelector(".volta");
+  var MINUTOS = naSaida ? 5 : 12;
+  var CHAVE = naSaida ? "kit_prazo_saida" : "kit_prazo";
 
-  /* ---------- Contagem de 12 minutos ----------
+  /* ---------- Contagem regressiva ----------
      O prazo fica guardado no aparelho, para recarregar a página não reiniciar o relógio (vale por 24 h). */
   var faixa = document.getElementById("urgencia");
   var tempo = document.getElementById("urgTempo");
   var fim = 0, timer = 0;
-  try { fim = Number(localStorage.getItem("kit_prazo")) || 0; } catch (e) {}
+  try { fim = Number(localStorage.getItem(CHAVE)) || 0; } catch (e) {}
   if (!fim || Date.now() - fim > 864e5) {
     fim = Date.now() + MINUTOS * 60000;
-    try { localStorage.setItem("kit_prazo", String(fim)); } catch (e) {}
+    try { localStorage.setItem(CHAVE, String(fim)); } catch (e) {}
   }
   function relogio() {
     var s = Math.max(0, Math.round((fim - Date.now()) / 1000));
-    if (s === 0) { faixa.textContent = "Garanta seu kit agora"; clearInterval(timer); return; }
+    if (s === 0) {
+      clearInterval(timer);
+      if (naSaida) encerrar(); else faixa.textContent = "Garanta seu kit agora";
+      return;
+    }
     tempo.textContent = ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + (s % 60)).slice(-2);
+  }
+  function encerrar() {
+    window.KIT_ENCERRADA = true;
+    faixa.textContent = "Condição especial encerrada";
+    var url = F && F.montarUrlCheckout(F.config.checkout.kit);
+    document.querySelector(".volta__tag").textContent = "O kit continua disponível";
+    document.querySelector(".volta h1").textContent = "Leve o Kit ABA completo por R$\u00a017";
+    document.querySelector(".volta__preco s").hidden = true;
+    document.querySelector(".volta__preco strong").textContent = "R$\u00a017,00";
+    document.title = "Kit ABA completo";
+    document.querySelectorAll("[data-oferta]").forEach(function (a) {
+      a.textContent = "Quero o kit por R$\u00a017";
+      // troca o link depois do script da página, que roda em seguida
+      setTimeout(function () { if (url) a.href = url; }, 0);
+    });
   }
   timer = setInterval(relogio, 1000);
   relogio();

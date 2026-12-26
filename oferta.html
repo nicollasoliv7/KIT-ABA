@@ -26,7 +26,7 @@
 <body>
 
 <header class="top">
-  <div class="urgencia" id="urgencia">Oferta especial termina em <strong id="urgTempo">12:00</strong></div>
+  <div class="urgencia" id="urgencia">Oferta especial termina em <strong id="urgTempo">05:00</strong></div>
 </header>
 
 <main class="wrap volta">
@@ -65,7 +65,7 @@
     document.querySelectorAll("[data-oferta]").forEach(function (a) {
       a.href = url;
       a.addEventListener("click", function () {
-        F.evento("CliqueComprar", { content_name: "Página de saída", value: 12.9, currency: "BRL" }, true);
+        F.evento("CliqueComprar", { content_name: "Página de saída", value: window.KIT_ENCERRADA ? 17 : 12.9, currency: "BRL" }, true);
       });
     });
   })();
