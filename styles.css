@@ -364,3 +364,19 @@ h3{font-size:1.3rem}
 }
 .tabs button{font-size:1rem}
 .receipt__price small,#checkout small,.bump__txt strong{font-size:1rem}
+
+/* Contagem regressiva no topo */
+.urgencia{background:var(--ink);color:#fff;text-align:center;padding:.45rem .75rem;font-size:1rem;font-weight:600;line-height:1.35}
+.urgencia strong{color:var(--act);font-variant-numeric:tabular-nums;font-size:1.15em;margin-left:.3rem}
+html{scroll-padding-top:7rem}
+
+/* Pop-up de saída */
+.saida{width:min(100% - 1.5rem,27rem);max-height:92dvh;padding:2rem 1.25rem 1.25rem;border:0;border-radius:var(--r);background:var(--paper-3);color:var(--ink);text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.saida[open]{display:grid;gap:.8rem;justify-items:center}
+.saida::backdrop{background:rgba(10,28,24,.78)}
+.saida h2{font-size:1.6rem}
+.saida .btn{width:100%}
+.saida__tag{font-weight:800;color:#b4472b;text-transform:uppercase;font-size:.95rem}
+.saida__preco s{color:var(--ink-3);margin-right:.5rem}
+.saida__preco strong{font-size:2.6rem;line-height:1.1}
+.saida__x{position:absolute;top:.4rem;right:.4rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--paper-2);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}

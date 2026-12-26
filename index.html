@@ -38,6 +38,7 @@
 <a class="skip" href="#oferta">Ir direto para a oferta</a>
 
 <header class="top">
+  <div class="urgencia" id="urgencia">Oferta especial termina em <strong id="urgTempo">12:00</strong></div>
   <div class="wrap top__in">
     <a class="logo" href="#topo" aria-label="Kit de Documentos para Terapia ABA">
       <span class="logo__mark" aria-hidden="true"></span>
@@ -346,8 +347,19 @@
 </div>
 
 
+<dialog class="saida" id="saida" aria-labelledby="saida-t">
+  <button class="saida__x" type="button" data-fechar aria-label="Fechar">×</button>
+  <p class="saida__tag">Condição especial</p>
+  <h2 id="saida-t">Espere! Leve o kit completo por R$&nbsp;12,90</h2>
+  <p>Os mesmos 43 documentos e 7 bônus, com 7 dias de garantia.</p>
+  <p class="saida__preco"><s>R$&nbsp;17,00</s> <strong>R$&nbsp;12,90</strong></p>
+  <a class="btn btn--xl" id="saidaBtn" href="#">Quero por R$&nbsp;12,90</a>
+  <button class="link" type="button" data-fechar>Não, obrigado</button>
+</dialog>
+
 <script src="config.js"></script>
 <script src="funil.js"></script>
 <script src="script.js"></script>
+<script src="oferta.js"></script>
 </body>
 </html>

@@ -12,6 +12,8 @@ window.CONFIG_FUNIL = {
     bump1: "SEU_VALOR_AQUI", // Planilhas de gráficos e acompanhamento, R$ 9
     bump2: "SEU_VALOR_AQUI", // Organização da rotina do terapeuta, R$ 7
     bump3: "SEU_VALOR_AQUI", // Textos prontos para família e escola, R$ 12
+    // Checkout da oferta de saída (pop-up de R$ 12,90). Plano "Kit ABA - Oferta especial".
+    saida: "https://go.perfectpay.com.br/PPU38CQINFK?upsell=true&split=1",
     // Checkout da Biblioteca de Programas de Ensino (R$ 27). Só é usado se o upsell de um clique
     // não estiver disponível (ex.: para quem pagou com Pix). Deixe SEU_VALOR_AQUI se não for usar.
     upsell: "https://go.perfectpay.com.br/PPU38CQIMM2?split=1"
