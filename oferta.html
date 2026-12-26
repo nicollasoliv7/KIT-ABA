@@ -61,7 +61,9 @@
 <script src="oferta.js"></script>
 <script>
   (function () {
-    var F = window.FUNIL, url = F.montarUrlCheckout(F.config.checkout.saida);
+    var F = window.FUNIL, ck = F.config.checkout;
+    // Prazo já vencido ao abrir: o botão vai direto para o checkout de preço normal.
+    var url = F.montarUrlCheckout(window.KIT_ENCERRADA ? ck.kit : ck.saida);
     document.querySelectorAll("[data-oferta]").forEach(function (a) {
       a.href = url;
       a.addEventListener("click", function () {
