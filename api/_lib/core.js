@@ -7,7 +7,7 @@ export const demo = () => !env.SYNCPAY_CLIENT_ID && env.VERCEL_ENV !== "producti
 const temStore = () => !!(env.KV_REST_API_URL && env.KV_REST_API_TOKEN);
 // Em produção só liga com cobrança, banco de pedidos, e-mail e webhook prontos.
 export const pronto = () => demo() || !!(env.SYNCPAY_CLIENT_ID && env.SYNCPAY_CLIENT_SECRET && temStore() &&
-  env.SYNCPAY_WEBHOOK_SECRET && env.RESEND_API_KEY && env.EMAIL_FROM && env.LINK_KIT);
+  env.SYNCPAY_WEBHOOK_SECRET && env.RESEND_API_KEY && env.EMAIL_FROM && env.LINK_KIT && env.LINK_BUMP1 && env.LINK_BUMP2 && env.LINK_BUMP3 && env.LINK_UPSELL);
 
 export const PRODUTOS = {
   kit:    { nome: "Kit de Documentos para Terapia ABA", valor: 17, link: "LINK_KIT" },
