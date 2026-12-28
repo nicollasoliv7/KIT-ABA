@@ -3,6 +3,8 @@
    ele é tratado como "não configurado" e a página continua funcionando sem erro.
    Não coloque senhas nem tokens aqui. */
 window.CONFIG_FUNIL = {
+  // true = checkout na própria página (SyncPay). false = links da Perfect Pay abaixo (volta imediata).
+  checkoutProprio: true,
   checkout: {
     // Link de checkout do kit na Perfect Pay (Links para divulgação), COM ?upsell=true no fim.
     // Exemplo do formato: https://go.perfectpay.com.br/PPUXXXXXXXX?upsell=true

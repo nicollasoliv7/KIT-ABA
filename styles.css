@@ -390,3 +390,23 @@ html{scroll-padding-top:7rem}
 .volta__preco{display:grid;margin:0}
 .volta__preco s{color:var(--ink-3)}
 .volta__preco strong{font-size:3.4rem;line-height:1.1}
+
+/* ---------- Checkout na página (SyncPay) ---------- */
+.ck{width:min(94vw,460px);max-height:92dvh;overflow:auto;border:0;border-radius:16px;padding:24px 20px;color:#14302b;background:#fff}
+.ck::backdrop{background:rgba(10,25,22,.65)}
+.ck h2{font-size:1.4rem;margin:0 0 12px}
+.ck label{display:block;font-size:.9rem;font-weight:600;margin:0 0 10px}
+.ck input:not([type=checkbox]):not([type=radio]),.ck textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;font-size:16px;border:1px solid #b9c6c2;border-radius:8px}
+.ck fieldset{border:0;padding:0;margin:14px 0}
+.ck legend{font-weight:800;margin-bottom:8px}
+.ck .ck__bump{display:flex;gap:10px;align-items:center;border:1px dashed #b9c6c2;border-radius:10px;padding:10px}
+.ck__bump span{flex:1}
+.ck__met,.ck__linha{display:flex;gap:16px}
+.ck__linha label{flex:1}
+.ck__total{display:flex;justify-content:space-between;font-size:1.15rem}
+.ck__erro{color:#a3261d;min-height:1em}
+.ck .btn{width:100%;justify-content:center}
+.ck__x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:1.8rem;cursor:pointer}
+.ck__demo{background:#ffe9a8;padding:8px;border-radius:8px;font-size:.85rem;font-weight:700;margin-right:28px}
+.ck__qr svg{display:block;width:200px;height:200px;margin:0 auto 10px}
+.ck__fine{font-size:.8rem;text-align:center}

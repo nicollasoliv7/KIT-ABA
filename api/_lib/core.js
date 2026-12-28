@@ -1,0 +1,125 @@
+// Regras comuns do checkout SyncPay. Segredos só em variáveis de ambiente.
+import crypto from "node:crypto";
+
+const env = process.env;
+export const SYNC = "https://api.syncpayments.com.br";
+export const demo = () => !env.SYNCPAY_CLIENT_ID && env.VERCEL_ENV !== "production" && (env.VERCEL_ENV === "preview" || env.CHECKOUT_DEMO === "1");
+const temStore = () => !!(env.KV_REST_API_URL && env.KV_REST_API_TOKEN);
+// Em produção só liga com cobrança, banco de pedidos, e-mail e webhook prontos.
+export const pronto = () => demo() || !!(env.SYNCPAY_CLIENT_ID && env.SYNCPAY_CLIENT_SECRET && temStore() &&
+  env.SYNCPAY_WEBHOOK_SECRET && env.RESEND_API_KEY && env.EMAIL_FROM && env.LINK_KIT);
+
+export const PRODUTOS = {
+  kit:    { nome: "Kit de Documentos para Terapia ABA", valor: 17, link: "LINK_KIT" },
+  saida:  { nome: "Kit ABA - Oferta especial", valor: 12.9, link: "LINK_KIT" },
+  bump1:  { nome: "Planilhas de gráficos e acompanhamento", valor: 9, link: "LINK_BUMP1" },
+  bump2:  { nome: "Organização da rotina do terapeuta", valor: 7, link: "LINK_BUMP2" },
+  bump3:  { nome: "Textos prontos para família e escola", valor: 12, link: "LINK_BUMP3" },
+  upsell: { nome: "Biblioteca de Programas de Ensino", valor: 27, link: "LINK_UPSELL" }
+};
+export const total = itens => Math.round(itens.reduce((s, i) => s + PRODUTOS[i].valor * 100, 0)) / 100;
+
+export const json = (dados, status = 200) => Response.json(dados, { status, headers: { "Cache-Control": "no-store" } });
+
+/* ---------- Banco de pedidos (Upstash/Vercel KV por REST; memória só no modo teste) ---------- */
+const mem = globalThis.__kitMem || (globalThis.__kitMem = new Map());
+async function redis(cmd) {
+  const r = await fetch(env.KV_REST_API_URL, { method: "POST", headers: { Authorization: "Bearer " + env.KV_REST_API_TOKEN }, body: JSON.stringify(cmd) });
+  if (!r.ok) throw new Error("banco " + r.status);
+  return (await r.json()).result;
+}
+const DIAS_90 = 90 * 86400;
+export async function ler(k) {
+  const v = temStore() ? await redis(["GET", k]) : mem.get(k);
+  return v ? JSON.parse(v) : null;
+}
+export async function gravar(k, v, ttl = DIAS_90) {
+  if (temStore()) await redis(["SET", k, JSON.stringify(v), "EX", ttl]);
+  else mem.set(k, JSON.stringify(v));
+}
+export async function travar(k, ttl) {
+  if (temStore()) return (await redis(["SET", k, "1", "NX", "EX", ttl])) === "OK";
+  if (mem.has(k)) return false;
+  mem.set(k, "1"); return true;
+}
+export async function apagar(k) { if (temStore()) await redis(["DEL", k]); else mem.delete(k); }
+export async function indexar(id) {
+  if (temStore()) await redis(["ZADD", "pedidos", Date.now(), id]);
+  else mem.set("pedidos", JSON.stringify([...(JSON.parse(mem.get("pedidos") || "[]")), id]));
+}
+export async function ultimos(n) {
+  return temStore() ? redis(["ZREVRANGE", "pedidos", 0, n - 1]) : JSON.parse(mem.get("pedidos") || "[]").reverse().slice(0, n);
+}
+
+/* ---------- SyncPay ---------- */
+let tk = { v: "", ate: 0 };
+async function token() {
+  if (tk.v && Date.now() < tk.ate) return tk.v;
+  const r = await fetch(SYNC + "/api/partner/v1/auth-token", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ client_id: env.SYNCPAY_CLIENT_ID, client_secret: env.SYNCPAY_CLIENT_SECRET }) });
+  if (!r.ok) throw new Error("SyncPay auth " + r.status);
+  const d = await r.json();
+  tk = { v: d.access_token, ate: Date.now() + (d.expires_in - 120) * 1000 };
+  return tk.v;
+}
+export async function sync(caminho, corpo) {
+  const r = await fetch(SYNC + caminho, { method: corpo ? "POST" : "GET", body: corpo && JSON.stringify(corpo),
+    headers: { Authorization: "Bearer " + await token(), Accept: "application/json", "Content-Type": "application/json" } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error("SyncPay " + r.status + " " + (d.message || "")); e.status = r.status; throw e; }
+  return d;
+}
+
+/* ---------- Meta: API de Conversões (mesmo event_id do pixel, para não contar duas vezes) ---------- */
+const hash = v => crypto.createHash("sha256").update(v).digest("hex");
+export async function meta(evento, id, p) {
+  if (demo() || !env.META_CAPI_TOKEN || !env.META_PIXEL_ID) return;
+  const fone = p.cliente.phone.length <= 11 ? "55" + p.cliente.phone : p.cliente.phone;
+  const corpo = { data: [{ event_name: evento, event_time: Math.floor(Date.now() / 1000), event_id: id, action_source: "website",
+    event_source_url: p.pagina,
+    user_data: { em: [hash(p.cliente.email)], ph: [hash(fone)], client_ip_address: p.ip, client_user_agent: p.ua, fbp: p.fbp || undefined, fbc: p.fbc || undefined },
+    custom_data: { currency: "BRL", value: p.valor, content_ids: p.itens, content_type: "product" } }],
+    access_token: env.META_CAPI_TOKEN };
+  if (env.META_TEST_CODE) corpo.test_event_code = env.META_TEST_CODE;
+  const r = await fetch(`https://graph.facebook.com/${env.META_API_VERSION || "v23.0"}/${env.META_PIXEL_ID}/events`,
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  if (!r.ok) console.error("CAPI", evento, r.status);
+}
+
+/* ---------- Entrega por e-mail (Resend) ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function entregar(id, p) {
+  if (demo()) return;
+  const lista = p.itens.map(i => {
+    const url = env[PRODUTOS[i].link];
+    if (!url) throw new Error("falta " + PRODUTOS[i].link);
+    return `<li><a href="${esc(url)}">${esc(PRODUTOS[i].nome)}</a></li>`;
+  }).join("");
+  const r = await fetch("https://api.resend.com/emails", { method: "POST",
+    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "entrega-" + id },
+    body: JSON.stringify({ from: env.EMAIL_FROM, to: [p.cliente.email], reply_to: env.EMAIL_SUPORTE || undefined,
+      subject: "Seus arquivos do Kit ABA",
+      html: `<p>Olá, ${esc(p.cliente.name.split(" ")[0])}. Pagamento confirmado.</p><p>Baixe aqui:</p><ul>${lista}</ul><p>Você tem 7 dias de garantia: se não servir, responda este e-mail.</p>` }) });
+  if (!r.ok) throw new Error("e-mail " + r.status);
+}
+
+/* ---------- Mudança de status (webhook ou consulta). Entrega e Purchase uma vez só. ---------- */
+export async function aplicarStatus(id, status) {
+  const p = await ler("pedido:" + id);
+  if (!p) return null;
+  // Um aviso atrasado de "pendente" não desfaz um pagamento ou estorno já registrado.
+  if (status !== p.status && !(p.status !== "pending" && status === "pending")) {
+    p.status = status;
+    if (status === "completed") p.pagoEm = p.pagoEm || new Date().toISOString();
+    await gravar("pedido:" + id, p);
+  }
+  if (p.status === "completed" && !p.entregue && await travar("entrega:" + id, 120)) {
+    try {
+      await entregar(id, p);
+      p.entregue = true;
+      await gravar("pedido:" + id, p);
+      await meta("Purchase", id, p).catch(e => console.error("CAPI", e.message));
+    } finally { await apagar("entrega:" + id); }
+  }
+  return p;
+}
