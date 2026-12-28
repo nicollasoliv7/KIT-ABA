@@ -11,7 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
+<link rel="preload" href="assets/vb-vsl-capa.jpg" as="image">
 <link rel="stylesheet" href="styles.css">
+<style>.mock--todos{max-width:56rem;margin-top:1.75rem}</style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   (function () {
@@ -35,26 +37,187 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
 </svg>
 
+<a class="skip" href="#oferta">Ir direto para a oferta</a>
+
+<header class="top">
+  <div class="urgencia">9 materiais para VB-MAPP e Portage por <strong>R$&nbsp;37,90</strong></div>
+  <div class="wrap top__in">
+    <a class="logo" href="#topo" aria-label="Kit ABA"><span class="logo__mark" aria-hidden="true"></span><span class="logo__txt">Kit ABA</span></a>
+    <a class="btn btn--sm" href="#oferta" data-cta>Quero os modelos</a>
+  </div>
+</header>
+
 <main>
-<section class="pain">
-  <div class="wrap">
-    <p class="for">Para analistas ABA e neuropsicólogos</p>
-    <h1>Aplica VB-MAPP ou Portage? Leve a avaliação da criança neurodivergente até o PEI sem começar do zero</h1>
-    <p class="sub">Modelos editáveis para registrar os resultados, montar o relatório, planejar os objetivos e explicar tudo à família.</p>
-    <ul class="ticks">
-      <li><svg><use href="#i-check"/></svg>Síntese da avaliação</li>
-      <li><svg><use href="#i-check"/></svg>Relatório editável, um para VB-MAPP e um para Portage</li>
-      <li><svg><use href="#i-check"/></svg>Ponte da avaliação para o PEI</li>
-      <li><svg><use href="#i-check"/></svg>Roteiro de devolutiva</li>
+
+<section class="hero" id="topo">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <h1>Aplica VB-MAPP ou Portage? Leve a avaliação da criança neurodivergente até o PEI sem começar do zero</h1>
+      <p class="lead">Para analistas ABA e neuropsicólogos. Modelos editáveis para registrar os resultados, escrever o relatório, planejar os objetivos e conversar com a família.</p>
+    </div>
+
+    <div class="hero__vsl" id="video">
+      <p class="hero__vsl-kicker" id="vsl-t">Veja os modelos em 1 minuto</p>
+      <div class="player" id="player">
+        <button class="player__btn" id="playBtn" type="button" aria-describedby="vsl-t" aria-label="Assistir ao vídeo de apresentação dos modelos">
+          <img class="player__capa" src="assets/vb-vsl-capa.jpg" width="1920" height="1080" alt="" decoding="async" fetchpriority="high">
+          <span class="player__ring" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+          <span class="player__label">Assistir · 1:01</span>
+        </button>
+        <p class="player__status" id="playerStatus" role="status" hidden></p>
+      </div>
+      <div class="hero__cta">
+        <a class="btn btn--lg" href="#oferta" data-cta>Quero os modelos por R$&nbsp;37,90 <svg><use href="#i-arrow"/></svg></a>
+        <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
+        <a class="link" href="#quiz">ou fazer o quiz de 30 segundos</a>
+      </div>
+    </div>
+
+    <div class="hero__mais">
+      <ul class="ticks">
+        <li><svg><use href="#i-check"/></svg>Um relatório editável para VB-MAPP e outro para Portage</li>
+        <li><svg><use href="#i-check"/></svg>Uma tabela que liga cada dificuldade a uma meta do PEI</li>
+        <li><svg><use href="#i-check"/></svg>Roteiro de devolutiva em palavras que a família entende</li>
+      </ul>
+      <p class="hero__conteudo"><strong>Também vêm:</strong> folhas-resumo de resultados, síntese da avaliação, gráfico de evolução em Excel e exemplos de objetivos.</p>
+      <img class="mock mock--hero" src="assets/vb-hero.webp" width="1200" height="1100" alt="Capa Da avaliação ao PEI, VB-MAPP e Portage, entre páginas dos relatórios e um gráfico de evolução" loading="lazy">
+      <p class="pricebar">R$&nbsp;37,90 em pagamento único pelos 9 materiais.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pain" aria-labelledby="pain-t">
+  <div class="wrap pain__grid">
+    <h2 id="pain-t">Aplicou o instrumento e o relatório ficou para o fim de semana?</h2>
+    <ul class="questions">
+      <li>Os totais estão na folha de pontuação, as observações no caderno, e juntar tudo leva uma noite.</li>
+      <li>Você sabe quais são as prioridades, mas transformar cada uma em meta mensurável trava.</li>
+      <li>A família sai da devolutiva com um documento cheio de siglas e poucas ideias do que fazer em casa.</li>
     </ul>
-    <a class="btn btn--xl" href="#oferta" data-cta>Quero os modelos por R$&nbsp;37,90 <svg><use href="#i-arrow"/></svg></a>
+    <p class="for">Para quem aplica VB-MAPP ou Portage e precisa entregar relatório e plano.</p>
+  </div>
+</section>
+
+<section class="swap" aria-labelledby="swap-t">
+  <div class="wrap">
+    <h2 id="swap-t" class="sr">Antes e depois</h2>
+    <div class="swap__cols">
+      <div class="swap__col swap__col--no"><h3>Hoje</h3><ul>
+        <li><svg><use href="#i-x"/></svg>Abrir o relatório de outra criança e apagar os dados um por um</li>
+        <li><svg><use href="#i-x"/></svg>Remontar a tabela de resultados a cada reavaliação</li>
+      </ul></div>
+      <div class="swap__col swap__col--yes"><h3>Com os modelos</h3><ul>
+        <li><svg><use href="#i-check"/></svg>Você abre o relatório em branco, já dividido em nove partes</li>
+        <li><svg><use href="#i-check"/></svg>Os resultados entram em uma folha-resumo, área por área</li>
+        <li><svg><use href="#i-check"/></svg>Cada dificuldade da síntese vira uma linha do PEI, com critério</li>
+      </ul></div>
+    </div>
+    <p class="swap__aviso">São modelos de apoio. Adapte cada um ao caso, às normas do seu conselho e ao manual do instrumento que você usa.</p>
+  </div>
+</section>
+
+<section class="kit" id="kit" aria-labelledby="kit-t">
+  <div class="wrap">
+    <h2 id="kit-t">O que vem nos modelos</h2>
+    <p class="sub">Nove materiais em quatro etapas, na ordem em que o caso avança.</p>
+    <img class="mock mock--todos" src="assets/vb-todos.webp" width="1200" height="760" loading="lazy" alt="Capas dos 9 materiais">
+    <div class="tabs" role="tablist" aria-label="Etapas"><button role="tab" id="t0" aria-controls="p0" aria-selected="true">Resultados</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex=-1>Relatório</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex=-1>PEI</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex=-1>Família e evolução</button></div>
+    <div class="panel" role="tabpanel" id="p0" aria-labelledby="t0"><ul class="docs"><li><b>Folha-resumo de resultados (VB-MAPP)</b>: os totais do seu protocolo por área e nível</li><li><b>Folha-resumo de resultados (Portage)</b>: adquiridas, emergentes e não adquiridas, por área e faixa etária</li><li><b>Síntese da avaliação</b>: como foi aplicada, pontos fortes, barreiras e prioridades da família</li></ul></div><div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden><ul class="docs"><li><b>Relatório de avaliação (VB-MAPP)</b>: da identificação aos objetivos, com marcos, barreiras e transição</li><li><b>Relatório de avaliação (Portage)</b>: as mesmas nove partes, com as áreas do desenvolvimento</li></ul></div><div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden><ul class="docs"><li><b>Da avaliação ao PEI</b>: dificuldade, meta, estratégia, critério de domínio e retirada de ajuda na mesma linha</li><li><b>Exemplos de objetivos</b>: dez objetivos fictícios, escritos de forma observável, para você adaptar</li></ul></div><div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden><ul class="docs"><li><b>Devolutiva para a família</b>: o que a criança já faz, o que vão trabalhar primeiro e como ajudar em casa</li><li><b>Gráfico de evolução</b>: planilha em Excel com gráfico e uma folha para preencher à mão</li></ul></div>
+  </div>
+</section>
+
+<section class="bonus" aria-labelledby="bonus-t">
+  <div class="wrap">
+    <h2 id="bonus-t">Para depois do relatório</h2>
+    <p class="sub">Três materiais para acompanhar a criança e prestar contas à família.</p>
+    <img class="mock mock--bonus" src="assets/vb-extras.webp" width="1100" height="800" loading="lazy" alt="Gráfico de evolução, devolutiva para a família e exemplos de objetivos">
+    <ol class="ledger"><li><h3>Gráfico de evolução</h3><p>Você digita a avaliação inicial e até três reavaliações, e o Excel desenha as barras por área.</p></li><li><h3>Devolutiva para a família</h3><p>Um roteiro em palavras do dia a dia, com espaço para as dúvidas e a opinião de quem cuida da criança.</p></li><li><h3>Exemplos de objetivos</h3><p>Pedir, pedir ajuda, sinalizar pausa, esperar e outros, cada um com critério sugerido.</p></li></ol>
+  </div>
+</section>
+
+<section class="quiz" id="quiz" aria-labelledby="quiz-t">
+  <div class="wrap quiz__wrap">
+    <div class="quiz__intro">
+      <h2 id="quiz-t">Quatro perguntas sobre as suas avaliações</h2>
+      <p>Leva 30 segundos. No final você vê por qual modelo começar.</p>
+    </div>
+    <div class="quiz__box" id="quizBox" aria-live="polite">
+      <div class="quiz__bar" aria-hidden="true"><span id="quizProg"></span></div>
+      <p class="quiz__step" id="quizStep"></p>
+      <h3 class="quiz__q" id="quizQ" tabindex="-1"></h3>
+      <div class="quiz__opts" id="quizOpts" role="group" aria-labelledby="quizQ"></div>
+      <button class="quiz__back" id="quizBack" type="button" hidden>← Voltar</button>
+      <div class="result" id="quizRes" hidden>
+        <p class="result__tag" id="resTag"></p>
+        <h3 class="result__t" id="resTitle" tabindex="-1"></h3>
+        <p id="resText"></p>
+        <div class="result__time"><svg><use href="#i-clock"/></svg><p id="resTime"></p></div>
+        <p class="result__mod">Comece pela <button type="button" class="link" id="resModBtn"></button></p>
+        <a class="btn btn--lg" href="#oferta" data-cta>Quero os modelos por R$&nbsp;37,90 <svg><use href="#i-arrow"/></svg></a>
+        <p class="hero__trust hero__trust--ink">7 dias de garantia. Os arquivos chegam no e-mail da compra.</p>
+        <button class="quiz__back" id="quizRestart" type="button">Refazer as perguntas</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="benefits" aria-labelledby="ben-t">
+  <div class="wrap">
+    <h2 id="ben-t">Na semana em que sai o relatório</h2>
+    <div class="big">
+      <p>As seções já estão na ordem. Você escreve sobre a criança em vez de montar o documento.</p>
+      <p>A meta do PEI sai da dificuldade registrada na síntese, então dá para explicar de onde ela veio.</p>
+      <p>Na reavaliação, você acrescenta uma coluna no gráfico e compara com a primeira.</p>
+    </div>
+  </div>
+</section>
+
+<section class="ethic" aria-labelledby="eth-t">
+  <div class="wrap ethic__in">
+    <h2 id="eth-t">O que os modelos perguntam sobre a criança</h2>
+    <p>A síntese começa pelo que pode ter afetado o desempenho, como sono, saúde e adaptação ao ambiente. Depois dos resultados, pede os pontos fortes e os interesses.</p>
+    <p>Antes de fechar o PEI, há uma pergunta para responder: a criança tem como recusar ou pedir pausa?</p>
+  </div>
+</section>
+
+<section class="receive" aria-labelledby="rec-t">
+  <div class="wrap receive__grid">
+    <div>
+      <h2 id="rec-t">No seu e-mail</h2>
+      <ul class="get">
+        <li><span><strong>9 materiais</strong>, com um guia da ordem de uso</span></li>
+        <li><span><strong>Word e PDF</strong> dos documentos</span></li>
+        <li><span><strong>Gráfico de evolução</strong> em Excel e PDF</span></li>
+      </ul>
+    </div>
+    <div class="who">
+      <h3>Para quem é</h3>
+      <ul>
+        <li>Analistas do comportamento que aplicam VB-MAPP</li>
+        <li>Neuropsicólogos e psicólogos que usam o Portage</li>
+        <li>Supervisores que revisam relatórios da equipe</li>
+        <li>Clínicas que querem o mesmo formato em todos os casos</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="proof" aria-labelledby="proof-t">
+  <div class="wrap">
+    <h2 id="proof-t">Sobre os modelos</h2>
+    <ul class="why">
+      <li>São documentos originais de apoio, feitos para quem já tem o instrumento de avaliação.</li>
+      <li>Não trazem os itens do VB-MAPP nem do Guia Portage, e não geram pontuação ou diagnóstico.</li>
+      <li>VB-MAPP e Portage pertencem aos seus titulares. Este material é independente.</li>
+    </ul>
   </div>
 </section>
 
 <section class="offer" id="oferta" aria-labelledby="offer-t">
   <div class="wrap offer__in">
     <h2 id="offer-t">R$&nbsp;37,90, uma vez só</h2>
-    <p class="offer__sub">Arquivos em Word, PDF e Excel.</p>
+    <p class="offer__sub">Do resultado da avaliação até a conversa com a família.</p>
+    <img class="mock mock--oferta" src="assets/vb-oferta.webp" width="560" height="640" loading="lazy" alt="Capa Da avaliação ao PEI com folhas dos relatórios">
     <div class="receipt">
       <ul>
         <li><span>Folhas-resumo de resultados (VB-MAPP e Portage)</span><span>incluso</span></li>
@@ -66,12 +229,26 @@
       </ul>
       <p class="receipt__price"><small>pagamento único</small><span>R$&nbsp;37<sup>,90</sup></span></p>
     </div>
-    <a class="btn btn--xl" href="#oferta" data-cta>Quero os modelos por R$&nbsp;37,90 <svg><use href="#i-arrow"/></svg></a>
+    <a class="btn btn--xl" href="#oferta" data-cta>Comprar por R$&nbsp;37,90 <svg><use href="#i-arrow"/></svg></a>
     <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
     <p class="secure"><svg><use href="#i-lock"/></svg> Pagamento pela SyncPay.</p>
+    <div class="guarantee">
+      <svg><use href="#i-shield"/></svg>
+      <p><strong>7 dias de garantia.</strong> Baixe, abra os modelos e teste num caso real. Se não servir, você pede o reembolso dentro do prazo.</p>
+    </div>
   </div>
 </section>
+
+<section class="faq" aria-labelledby="faq-t">
+  <div class="wrap faq__in">
+    <h2 id="faq-t">Perguntas frequentes</h2>
+    <details><summary>Os protocolos VB-MAPP e Portage vêm junto?</summary><p>Não. Você aplica com o seu protocolo original e usa estes modelos para o que vem depois: resultados, relatório, PEI, devolutiva e acompanhamento.</p></details><details><summary>O material calcula a pontuação?</summary><p>Não. Você transcreve os totais que já apurou. A planilha monta o gráfico com os números que você digitar.</p></details><details><summary>Em que formato chegam os arquivos?</summary><p>Word para editar e PDF para imprimir. O gráfico de evolução vem em Excel, além do PDF.</p></details><details><summary>Posso colocar o nome da minha clínica?</summary><p>Sim. Os documentos em Word são editáveis: inclua logo, nome e os campos que a sua equipe usa.</p></details><details><summary>Como recebo depois de pagar?</summary><p>O link chega no e-mail informado na compra. Se não aparecer em alguns minutos, olhe a caixa de spam.</p></details>
+    <details id="faqSuporte" hidden><summary>Com quem falo se tiver alguma dúvida?</summary><p>Escreva para <a href="mailto:" data-suporte></a>.</p></details>
+  </div>
+</section>
+
 </main>
+
 <footer class="foot">
   <div class="wrap foot__in">
     <p class="foot__brand">Kit ABA © 2026 · Todos os direitos reservados.</p>
@@ -80,9 +257,14 @@
   </div>
 </footer>
 
+<div class="sticky" id="sticky" aria-hidden="true">
+  <span>VB-MAPP e Portage: <strong>R$&nbsp;37,90</strong></span>
+  <a class="btn btn--sm" href="#oferta" data-cta tabindex="-1">Quero</a>
+</div>
+
 <script src="config.js"></script>
 <script src="funil.js"></script>
-<script>window.FUNIL.evento("ViewContent", { content_name: "Modelos para VB-MAPP e Portage", value: 37.9, currency: "BRL" });</script>
+<script src="vbmapp.js"></script>
 <script src="checkout.js" defer></script>
 </body>
 </html>
