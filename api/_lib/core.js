@@ -15,7 +15,8 @@ export const PRODUTOS = {
   bump1:  { nome: "Planilhas de gráficos e acompanhamento", valor: 9, link: "LINK_BUMP1" },
   bump2:  { nome: "Organização da rotina do terapeuta", valor: 7, link: "LINK_BUMP2" },
   bump3:  { nome: "Textos prontos para família e escola", valor: 12, link: "LINK_BUMP3" },
-  upsell: { nome: "Biblioteca de Programas de Ensino", valor: 27, link: "LINK_UPSELL" }
+  upsell: { nome: "Biblioteca de Programas de Ensino", valor: 27, link: "LINK_UPSELL" },
+  vbmapp: { nome: "Modelos para VB-MAPP e Portage", valor: 37.9, link: "LINK_VBMAPP" }
 };
 export const total = itens => Math.round(itens.reduce((s, i) => s + PRODUTOS[i].valor * 100, 0)) / 100;
 

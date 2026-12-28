@@ -30,12 +30,14 @@ export async function POST(req) {
     if (!base || base.status !== "completed") return json({ erro: "Pedido original não encontrado." }, 404);
     cliente = base.cliente; itens = ["upsell"];
   } else {
+    if (b.oferta === "vbmapp" && !demo() && !process.env.LINK_VBMAPP) return json({ erro: "Checkout indisponível." }, 503);
     cliente = { name: txt(b.nome).trim(), email: txt(b.email).trim().toLowerCase(), cpf: digitos(b.cpf), phone: digitos(b.telefone) };
     if (cliente.name.split(/\s+/).length < 2) return json({ erro: "Digite nome e sobrenome." }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cliente.email)) return json({ erro: "Confira o e-mail." }, 400);
     if (!cpfValido(cliente.cpf)) return json({ erro: "Confira o CPF." }, 400);
     if (!/^\d{10,11}$/.test(cliente.phone)) return json({ erro: "Confira o telefone com DDD." }, 400);
-    itens = [b.oferta === "saida" ? "saida" : "kit", ...["bump1", "bump2", "bump3"].filter(k => (b.bumps || []).includes(k))];
+    // Página VB-MAPP e Portage: produto único, sem adicionais.
+    itens = b.oferta === "vbmapp" ? ["vbmapp"] : [b.oferta === "saida" ? "saida" : "kit", ...["bump1", "bump2", "bump3"].filter(k => (b.bumps || []).includes(k))];
   }
   const metodo = b.metodo === "cartao" ? "cartao" : "pix";
   const utm = {};

@@ -4,7 +4,10 @@
   var F = window.FUNIL, C = F && F.config;
   if (!C || !C.checkoutProprio) return;
   var cfg = null, dlg, pedido = null, timer = 0, oferta = "kit", eventoIC = "";
-  var BUMPS = ["bump1", "bump2", "bump3"];
+  // Página de produto único: <body data-produto="vbmapp">, sem adicionais nem oferta depois da compra.
+  var SOLO = document.body.getAttribute("data-produto");
+  if (SOLO) oferta = SOLO;
+  var BUMPS = SOLO ? [] : ["bump1", "bump2", "bump3"];
   var brl = function (v) { return "R$\u00a0" + v.toFixed(2).replace(".", ","); };
   var el = function (s) { return dlg.querySelector(s); };
   var cookie = function (n) { var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return m ? m[1] : ""; };
@@ -14,7 +17,7 @@
   }
   function px(nome, dados, id) { if (window.fbq) fbq("track", nome, dados, { eventID: id }); }
 
-  api("/api/config").then(function (d) { if (d.ativo) { cfg = d; montar(); } }).catch(function () {});
+  api("/api/config").then(function (d) { if (d.ativo && (!SOLO || d[SOLO])) { cfg = d; montar(); } }).catch(function () {});
 
   function montar() {
     var p = cfg.produtos;
@@ -30,9 +33,9 @@
       '<label>E-mail (é para onde vão os arquivos)<input name="email" type="email" autocomplete="email" required></label>' +
       '<label>CPF<input name="cpf" inputmode="numeric" required></label>' +
       '<label>Celular com DDD<input name="telefone" type="tel" autocomplete="tel-national" required></label>' +
-      '<fieldset><legend>Quer levar junto?</legend>' + BUMPS.map(function (k) {
+      (BUMPS.length ? '<fieldset><legend>Quer levar junto?</legend>' : '') + BUMPS.map(function (k) {
         return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><span>' + p[k].nome + '</span><b>+ ' + brl(p[k].valor) + "</b></label>";
-      }).join("") + "</fieldset>" +
+      }).join("") + (BUMPS.length ? "</fieldset>" : "") +
       (cfg.cartao ? '<div class="ck__met"><label><input type="radio" name="metodo" value="pix" checked> Pix</label><label><input type="radio" name="metodo" value="cartao"> Cartão</label></div>' +
         '<div class="ck__card" hidden><label>Número do cartão<input name="numero" inputmode="numeric" autocomplete="cc-number"></label>' +
         '<label>Nome no cartão<input name="titular" autocomplete="cc-name"></label>' +
@@ -56,7 +59,7 @@
       if (!a) return;
       e.preventDefault();
       var saida = (a.id === "saidaBtn" || a.hasAttribute("data-oferta")) && !window.KIT_ENCERRADA;
-      abrir(saida ? "saida" : "kit");
+      abrir(SOLO || (saida ? "saida" : "kit"));
     }, true);
   }
 
@@ -152,7 +155,7 @@
   function confirmado(id, s) {
       var chave = "funil_purchase_" + id;
       try { if (!sessionStorage.getItem(chave)) { sessionStorage.setItem(chave, "1"); px("Purchase", { value: s.valor, currency: "BRL" }, id); } } catch (e) {}
-      var up = s.itens.indexOf("upsell") === -1;
+      var up = !SOLO && s.itens.indexOf("upsell") === -1;
       el(".ck__fim").innerHTML = "<h3>Pagamento confirmado</h3><p>Os arquivos vão para o seu e-mail. Olhe também o spam.</p>" +
         (up ? '<div class="ck__up"><p><strong>' + cfg.produtos.upsell.nome + "</strong> por " + brl(cfg.produtos.upsell.valor) +
           ': 20 programas já escritos para adaptar.</p><button type="button" class="btn btn--xl">Sim, gerar Pix</button></div>' : "");
