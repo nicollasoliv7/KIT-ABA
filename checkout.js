@@ -57,6 +57,8 @@
       '<form novalidate><div class="ck__corpo">' +
       (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado. Não use dados reais de cartão.</p>' : "") +
       '<h2 id="ck-t">Finalize seu pedido</h2>' +
+      // Linha de confiança no topo do formulário (credibilidade)
+      '<p class="ck__seguro">Pagamento único, sem mensalidade · Pix ou cartão pela SyncPay</p>' +
       campo("nome", "Nome completo", 'autocomplete="name"') +
       campo("email", "E-mail (é para onde vão os arquivos)", 'type="email" autocomplete="email"') +
       '<fieldset><legend>Quer levar junto? (opcional)</legend>' + BUMPS.map(function (k) {
@@ -70,6 +72,7 @@
         '<div class="ck__linha">' + campo("validade", "Validade (MM/AA)", 'autocomplete="cc-exp" placeholder="MM/AA"') + campo("cvv", "CVV", 'inputmode="numeric" autocomplete="cc-csc"') + "</div></div>" : "") +
       '<div class="ck__info"><p><strong>O que chega:</strong> links para baixar os arquivos, no seu e-mail, depois que o pagamento é confirmado.</p>' +
       "<p><strong>Garantia:</strong> 7 dias. Se não servir, peça o reembolso.</p>" +
+      "<p><strong>Privacidade:</strong> os dados do cartão são enviados direto para a SyncPay e não ficam salvos neste site.</p>" +
       "<p><strong>Suporte:</strong> <a href=\"mailto:" + C.emailSuporte + '">' + C.emailSuporte + "</a></p>" +
       '<p><a href="termos.html" target="_blank">Termos de uso</a> · <a href="privacidade.html" target="_blank">Privacidade</a> · Pagamento processado pela SyncPay.</p></div></div>' +
       // Aviso de sessão no rodapé fixo do checkout (texto ajustado em atualizar() conforme a oferta)
@@ -103,6 +106,12 @@
     }).join("");
     if (cfg.cartao) el(".ck__card").hidden = !cartao();
     el(".ck__pagar").textContent = cartao() ? "Pagar " + brl(soma()) : "Gerar Pix de " + brl(soma());
+    // Linha de confiança: âncora de preço (só no kit) + condições reais da compra
+    var seguro = el(".ck__seguro");
+    if (seguro) {
+      var base = cfg.produtos[oferta] ? cfg.produtos[oferta].valor : cfg.produtos.kit.valor;
+      seguro.textContent = (oferta === "kit" ? "De " + brl(127) + " por " + brl(base) : "Condição de " + brl(base)) + " · pagamento único, sem mensalidade · Pix ou cartão pela SyncPay";
+    }
     // Aviso de expiração da oferta desta sessão (só aparece nas ofertas kit/downsell/saida, não no upsell)
     var aviso = el(".ck__aviso--sessao");
     if (aviso) {
@@ -110,7 +119,7 @@
       aviso.hidden = ehUpsell;
       if (!ehUpsell) {
         aviso.textContent = oferta === "kit"
-          ? "Oferta de R$ 37 válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira e volta para R$ 127."
+          ? "Oferta de R$ 37 válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira."
           : "Condição de " + brl(cfg.produtos[oferta].valor) + " válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira.";
       }
     }

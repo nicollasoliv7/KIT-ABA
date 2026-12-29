@@ -153,7 +153,7 @@
     if (rolavel <= 0 || (scrollY || document.documentElement.scrollTop) / rolavel < 0.25) return;
     saidaNativa = true;
     e.preventDefault();
-    e.returnValue = "A oferta de R$ 37 é válida somente se você finalizar a compra agora. Ao sair, ela expira e você volta para o valor de R$ 127.";
+    e.returnValue = "A oferta de R$ 37 é válida somente se você finalizar a compra agora. Ao sair, ela expira.";
     return e.returnValue;
   });
 })();
