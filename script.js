@@ -1,10 +1,10 @@
 /* ===== VÍDEO: edite aqui ===== */
-const VIDEO_SRC = "assets/vsl-v6-20261229.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
-const VIDEO_POSTER = "assets/vsl-capa.jpg"; // ex.: "assets/vsl-capa.jpg"
+const VIDEO_SRC = "assets/vsl-v7-20261229.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
+const VIDEO_POSTER = "assets/vsl-capa-v7.jpg"; // ex.: "assets/vsl-capa.jpg"
 // No celular entra a versão em pé (4:5), com o mesmo áudio.
 const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
-const VSL_SRC = VSL_CELULAR ? "assets/vsl-v6-20261229-4x5.mp4" : VIDEO_SRC;
-const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-4x5.jpg" : VIDEO_POSTER;
+const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261229-4x5.mp4" : VIDEO_SRC;
+const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.jpg" : VIDEO_POSTER;
 const VSL_ESPERA_MS = 1500;
 /* O link de checkout fica em config.js */
 
