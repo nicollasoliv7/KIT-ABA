@@ -99,13 +99,6 @@
     cid.textContent = "— " + cap[0] + "/" + cap[1];
     txt.appendChild(cid);
 
-    // Selo discreto "exemplo": deixa claro que a notificação é ilustrativa (credibilidade sem perder o efeito)
-    var tag = document.createElement("span");
-    tag.className = "venda__tag";
-    tag.textContent = "exemplo";
-    tag.title = "Notificação ilustrativa";
-    txt.appendChild(tag);
-
     var x = document.createElement("button");
     x.type = "button";
     x.className = "venda__x";
