@@ -546,7 +546,7 @@ html{scroll-padding-top:7rem}
 }
 
 /* ---------- Selo de desconto e aviso de escassez no herói ---------- */
-.selo{display:inline-block;padding:.15rem .55rem;border-radius:999px;background:var(--alert);color:#fff;font-weight:800;font-size:.82rem;letter-spacing:.02em;line-height:1.35;white-space:nowrap;vertical-align:middle}
+.selo{display:inline-block;padding:.15rem .55rem;border-radius:999px;background:var(--sage);color:var(--ink);font-weight:800;font-size:.82rem;letter-spacing:.02em;line-height:1.35;white-space:nowrap;vertical-align:middle}
 .depor .selo{margin-left:.3rem}
 .sessao-nota{margin:0;padding:.5rem .75rem;border-radius:10px;background:#fff4e8;color:var(--alert);box-shadow:inset 0 0 0 1.5px rgba(240,138,60,.55);font-size:.95rem;font-weight:700;line-height:1.4;text-align:center}
 
@@ -740,7 +740,8 @@ html{scroll-padding-top:7rem}
 .leva li::before{content:"✓";font-weight:800;color:var(--moss)}
 .leva__arq{justify-content:flex-start}
 .leva__arq span{background:var(--paper-2)}
-.leva__apoio{margin:.9rem 0 0;padding:.75rem;border-radius:10px;background:#fdebdc;font-size:.98rem;line-height:1.45}
+.leva__apoio{margin:.9rem 0 0;padding:.75rem .85rem;border-radius:10px;background:var(--paper-2);color:var(--ink-2);font-size:.95rem;line-height:1.45}
+.leva__apoio b{color:var(--ink)}
 .oferta-card__preco{text-align:center;border-top:1px solid var(--line);padding-top:1rem}
 .oferta-card__preco p{margin:0;color:var(--ink-2)}
 .oferta-card__preco s{margin-right:.4rem}
