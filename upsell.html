@@ -65,6 +65,7 @@
   document.getElementById("nao").href = F.urlComUtmInterna(recusa);
   var indo = false;
   if (aceite) sim.href = comParametrosDaPagina(aceite);
+  else sim.hidden = true;
   sim.addEventListener("click", function (e) {
     e.preventDefault();
     if (indo) return;

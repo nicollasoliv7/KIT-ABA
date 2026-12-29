@@ -15,7 +15,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // O link vem de checkout.kit (config.js).
 const F = window.FUNIL || { configurado: () => false, evento: () => {}, urlCheckoutKit: () => "", config: {} };
 const URL_KIT = F.urlCheckoutKit(); // bumps: oferecidos dentro do checkout da Perfect Pay
-const temCheckout = !!URL_KIT;
+const temCheckout = !!URL_KIT || !!F.config.checkoutProprio;
 
 function etapa(nome) {
   try {
@@ -29,7 +29,7 @@ function etapa(nome) {
 }
 
 $$('a[data-cta][href="#"]').forEach(a => {
-  if (temCheckout) { a.href = URL_KIT; a.rel = "noopener"; }
+  if (URL_KIT) { a.href = URL_KIT; a.rel = "noopener"; }
   // Clique em comprar: evento personalizado. O InitiateCheckout é enviado pelo checkout da Perfect Pay com o mesmo pixel;
   // a página não envia InitiateCheckout para não contar duas vezes.
   a.addEventListener("click", () => {

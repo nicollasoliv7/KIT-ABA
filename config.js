@@ -3,24 +3,14 @@
    ele é tratado como "não configurado" e a página continua funcionando sem erro.
    Não coloque senhas nem tokens aqui. */
 window.CONFIG_FUNIL = {
-  // true = checkout na própria página (SyncPay). false = links da Perfect Pay abaixo (volta imediata).
+  // Checkout na própria página (SyncPay). É o único meio de pagamento do site.
   checkoutProprio: true,
+  // Links externos de checkout: não usados (a Perfect Pay foi desativada no site em 29/12).
   checkout: {
-    // Link de checkout do kit na Perfect Pay (Links para divulgação), COM ?upsell=true no fim.
-    // Exemplo do formato: https://go.perfectpay.com.br/PPUXXXXXXXX?upsell=true
-    kit: "https://go.perfectpay.com.br/PPU38CQIMLP?upsell=true&split=1",
-    // Links de checkout próprios de cada bump. Hoje não são usados: na Perfect Pay os bumps
-    // aparecem dentro do checkout do kit. Ficam aqui caso um dia sejam vendidos à parte.
-    bump1: "SEU_VALOR_AQUI", // Planilhas de gráficos e acompanhamento, R$ 10
-    bump2: "SEU_VALOR_AQUI", // Organização da rotina do terapeuta, R$ 10
-    bump3: "SEU_VALOR_AQUI", // Textos prontos para família e escola, R$ 10
-    // Links reserva das páginas de saída (downsell R$ 27 e última condição R$ 19).
-    // ATENÇÃO: os links da Perfect Pay abaixo ainda cobram os preços antigos. Atualize antes de publicar.
+    kit: "SEU_VALOR_AQUI",
     downsell: "SEU_VALOR_AQUI",
-    saida: "https://go.perfectpay.com.br/PPU38CQINFK?upsell=true&split=1",
-    // Checkout da Biblioteca de Programas de Ensino (R$ 27). Só é usado se o upsell de um clique
-    // não estiver disponível (ex.: para quem pagou com Pix). Deixe SEU_VALOR_AQUI se não for usar.
-    upsell: "https://go.perfectpay.com.br/PPU38CQIMM2?split=1"
+    saida: "SEU_VALOR_AQUI",
+    upsell: "SEU_VALOR_AQUI"
   },
   // Botão "Sim" do upsell: cole aqui o link/ação de compra com um clique que a Perfect Pay indicar
   // para a página de upsell. Se ficar SEU_VALOR_AQUI, o botão usa checkout.upsell (se preenchido).

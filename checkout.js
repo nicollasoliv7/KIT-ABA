@@ -1,5 +1,4 @@
-/* Checkout na própria página (SyncPay). Volta para a Perfect Pay sozinho se
-   CONFIG_FUNIL.checkoutProprio for false ou se o servidor não estiver pronto. */
+/* Checkout na própria página (SyncPay). */
 (function () {
   var F = window.FUNIL, C = F && F.config;
   if (!C || !C.checkoutProprio) return;
@@ -25,7 +24,24 @@
     return { utm: F.utms(), fbp: cookie("_fbp"), fbc: cookie("_fbc"), vid: F.visitante(), pagina: location.href };
   }
 
-  api("/api/config").then(function (d) { if (d.ativo) { cfg = d; montar(); } }).catch(function () {});
+  // Clique antes de o servidor responder: guarda a oferta e abre assim que der. Se o servidor falhar, avisa.
+  var espera = "", falhou = false;
+  function indisponivel() { espera = ""; alert("Não foi possível abrir o pagamento agora. Tente de novo em instantes ou escreva para " + C.emailSuporte + "."); }
+  function semServidor() { falhou = true; if (espera) indisponivel(); }
+  // Intercepta todos os botões de compra (inclusive das páginas de saída).
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("a[data-cta], a[data-oferta]");
+    if (!a) return;
+    e.preventDefault();
+    var o = a.getAttribute("data-oferta") || "kit";
+    if (cfg) abrir(o); else if (falhou) indisponivel(); else espera = o;
+  }, true);
+
+  api("/api/config").then(function (d) {
+    if (!d.ativo) return semServidor();
+    cfg = d; montar();
+    if (espera) abrir(espera);
+  }).catch(semServidor);
 
   function campo(nome, rotulo, extra) {
     return '<label>' + rotulo + '<input name="' + nome + '" ' + (extra || "") + '><small class="ck__e" aria-live="polite"></small></label>';
@@ -70,14 +86,6 @@
     el("form").addEventListener("change", atualizar);
     el("form").addEventListener("input", function (e) { marcarErro(e.target, ""); });
     el("form").addEventListener("submit", enviar);
-
-    // Intercepta todos os botões de compra (inclusive das páginas de saída).
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest("a[data-cta], a[data-oferta]");
-      if (!a) return;
-      e.preventDefault();
-      abrir(a.getAttribute("data-oferta") || "kit");
-    }, true);
   }
 
   function itens() {
