@@ -76,11 +76,10 @@ const hash = v => crypto.createHash("sha256").update(v).digest("hex");
 // Devolve true só quando a Meta aceitou o evento.
 export async function meta(evento, id, p, quando) {
   if (demo() || !env.META_CAPI_TOKEN || !env.META_PIXEL_ID) return false;
-  const fone = p.cliente.phone.length <= 11 ? "55" + p.cliente.phone : p.cliente.phone;
   const nomes = p.cliente.name.toLowerCase().replace(/[^\p{L}\p{M}\s]/gu, "").trim().split(/\s+/);
   const corpo = { data: [{ event_name: evento, event_time: Math.floor((Date.parse(quando) || Date.now()) / 1000), event_id: id, action_source: "website",
     event_source_url: p.pagina,
-    user_data: { em: [hash(p.cliente.email)], ph: [hash(fone)], fn: [hash(nomes[0] || "")], ln: [hash(nomes.length > 1 ? nomes[nomes.length - 1] : "")],
+    user_data: { em: [hash(p.cliente.email)], fn: [hash(nomes[0] || "")], ln: [hash(nomes.length > 1 ? nomes[nomes.length - 1] : "")],
       country: [hash("br")], external_id: p.vid ? [p.vid] : undefined,
       client_ip_address: p.ip, client_user_agent: p.ua, fbp: p.fbp || undefined, fbc: p.fbc || undefined },
     custom_data: { currency: "BRL", value: p.valor, content_ids: p.itens, content_type: "product", num_items: p.itens.length, order_id: evento === "Purchase" ? id : undefined } }],

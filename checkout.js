@@ -43,14 +43,14 @@
       '<h2 id="ck-t">Finalize seu pedido</h2>' +
       campo("nome", "Nome completo", 'autocomplete="name"') +
       campo("email", "E-mail (é para onde vão os arquivos)", 'type="email" autocomplete="email"') +
-      campo("cpf", "CPF", 'inputmode="numeric"') +
-      campo("telefone", "Celular com DDD", 'type="tel" autocomplete="tel-national"') +
       '<fieldset><legend>Quer levar junto? (opcional)</legend>' + BUMPS.map(function (k) {
         return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><span><strong>' + p[k].nome + '</strong>' + ENTREGA[k][0] + " Você recebe: " + ENTREGA[k][1] + ".</span><b>+ " + brl(p[k].valor) + "</b></label>";
       }).join("") + "</fieldset>" +
       (cfg.cartao ? '<div class="ck__met"><label><input type="radio" name="metodo" value="pix" checked> Pix</label><label><input type="radio" name="metodo" value="cartao"> Cartão</label></div>' +
         '<div class="ck__card" hidden>' + campo("numero", "Número do cartão", 'inputmode="numeric" autocomplete="cc-number"') +
         campo("titular", "Nome no cartão", 'autocomplete="cc-name"') +
+        // A SyncPay exige CPF no cartão (não no Pix).
+        campo("cpf", "CPF do comprador (exigido para cartão)", 'inputmode="numeric"') +
         '<div class="ck__linha">' + campo("validade", "Validade (MM/AA)", 'autocomplete="cc-exp" placeholder="MM/AA"') + campo("cvv", "CVV", 'inputmode="numeric" autocomplete="cc-csc"') + "</div></div>" : "") +
       '<div class="ck__info"><p><strong>O que chega:</strong> links para baixar os arquivos, no seu e-mail, depois que o pagamento é confirmado.</p>' +
       "<p><strong>Garantia:</strong> 7 dias. Se não servir, peça o reembolso.</p>" +
@@ -141,11 +141,10 @@
     var so = function (v) { return v.replace(/\D/g, ""); };
     var regras = [
       [f.nome, f.nome.value.trim().split(/\s+/).length >= 2, "Digite nome e sobrenome."],
-      [f.email, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()), "Confira o e-mail."],
-      [f.cpf, cpfOk(so(f.cpf.value)), "Confira o CPF."],
-      [f.telefone, /^\d{10,11}$/.test(so(f.telefone.value)), "Confira o celular com DDD."]
+      [f.email, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()), "Confira o e-mail."]
     ];
     if (cartao()) regras.push(
+      [f.cpf, cpfOk(so(f.cpf.value)), "Confira o CPF."],
       [f.numero, /^\d{13,19}$/.test(so(f.numero.value)), "Confira o número do cartão."],
       [f.titular, f.titular.value.trim().length > 2, "Digite o nome como está no cartão."],
       [f.validade, /^(0[1-9]|1[0-2])\s*\/\s*(\d{2}|\d{4})$/.test(f.validade.value.trim()), "Use MM/AA."],
@@ -172,7 +171,7 @@
     if (botao.disabled || !validar(f)) return;
     botao.disabled = true;
     botao.textContent = cartao() ? "Processando o cartão…" : "Gerando o Pix…";
-    var corpo = { nome: f.nome.value, email: f.email.value, cpf: f.cpf.value, telefone: f.telefone.value,
+    var corpo = { nome: f.nome.value, email: f.email.value, cpf: cartao() ? f.cpf.value : "",
       oferta: oferta, bumps: itens().slice(1), metodo: cartao() ? "cartao" : "pix",
       eventoCheckout: eventoIC };
     Object.assign(corpo, rastreio());
