@@ -95,7 +95,7 @@ function openTab(i) {
   setInterval(() => {
     if (!visivel || emCima || document.hidden || reduz.matches || zoom.open || Date.now() < pausaAte) return;
     ir(atual() + 1, true);
-  }, 3000);
+  }, 4000);
 
   $(".vitrine__seta--ant", caixa).addEventListener("click", () => { pausar(); ir(atual() - 1, true); });
   $(".vitrine__seta--prox", caixa).addEventListener("click", () => { pausar(); ir(atual() + 1, true); });
@@ -106,7 +106,7 @@ function openTab(i) {
     if (!img) return;
     pausar();
     const grande = $("img", zoom);
-    grande.src = img.src;
+    grande.src = img.dataset.grande || img.src;
     grande.alt = img.alt;
     zoom.showModal();
   });
