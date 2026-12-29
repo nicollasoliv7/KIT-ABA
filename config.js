@@ -36,7 +36,7 @@ window.CONFIG_FUNIL = {
   emailSuporte: "kit.aba@usako.net", // ex.: contato@seusite.com.br
 
   precos: { kit: 37, downsell: 27, saida: 19, bump1: 10, bump2: 10, bump3: 10, upsell: 27 },
-  // false = esconde o vídeo (o atual fala em R$ 17). Volte para true ao trocar pela nova VSL.
-  vslAtualizada: false,
+  // false = esconde o vídeo.
+  vslAtualizada: true,
   produto: "Kit de Documentos para Terapia ABA"
 };
