@@ -273,3 +273,19 @@ addEventListener("scroll", () => {
   sticky.setAttribute("aria-hidden", !on);
   $("a", sticky).tabIndex = on ? 0 : -1;
 }, { passive: true });
+
+// Vitrine "Veja o que tem dentro": deslize nativo + setas
+document.querySelectorAll("[data-vitrine]").forEach(v => {
+  const trilho = v.querySelector(".vit__trilho"), n = v.querySelector("[data-n]");
+  const botoes = v.querySelectorAll("[data-ir]"), total = trilho.children.length;
+  const atual = () => Math.round(trilho.scrollLeft / trilho.clientWidth);
+  const pintar = () => {
+    const i = atual();
+    n.textContent = i + 1;
+    botoes[0].disabled = i === 0;
+    botoes[1].disabled = i === total - 1;
+  };
+  botoes.forEach(b => b.onclick = () => trilho.scrollTo({ left: (atual() + Number(b.dataset.ir)) * trilho.clientWidth }));
+  trilho.addEventListener("scroll", pintar, { passive: true });
+  pintar();
+});
