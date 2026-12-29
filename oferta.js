@@ -1,89 +1,70 @@
-/* ===== Contagem regressiva e saída (botão voltar e pop-up) ===== */
+/* ===== Contagem regressiva e saída do funil =====
+   Página principal (12 min) -> saiu sem comprar -> downsell.html (8 min) -> recusou -> oferta.html (5 min) -> recusou -> fim.
+   Cada redirecionamento acontece no máximo uma vez por sessão. Quem já comprou nunca vê as duas páginas. */
 (function () {
   var F = window.FUNIL;
-  // A página de saída (oferta.html) tem prazo próprio de 5 minutos; quando acaba, volta ao preço normal.
-  var naSaida = !!document.querySelector(".volta");
-  var MINUTOS = naSaida ? 5 : 12;
-  var CHAVE = naSaida ? "kit_prazo_saida" : "kit_prazo";
+  var pagina = document.body.getAttribute("data-funil") || "lp";
+  var MINUTOS = { lp: 12, downsell: 8, volta: 5 }[pagina];
+
+  function ler(s, k) { try { return window[s].getItem(k); } catch (e) { return null; } }
+  function marcar(s, k, v) { try { window[s].setItem(k, v || "1"); } catch (e) {} }
 
   /* ---------- Contagem regressiva ----------
-     O prazo fica guardado no aparelho, para recarregar a página não reiniciar o relógio (vale por 24 h). */
+     O prazo fica guardado no aparelho, para recarregar não reiniciar o relógio (vale por 24 h).
+     [PENDENTE] decidir se o preço muda quando zera. Hoje não muda. */
+  var CHAVE = "kit_prazo_" + pagina;
   var faixa = document.getElementById("urgencia");
   var tempo = document.getElementById("urgTempo");
-  var fim = 0, timer = 0;
-  try { fim = Number(localStorage.getItem(CHAVE)) || 0; } catch (e) {}
+  var fim = Number(ler("localStorage", CHAVE)) || 0, timer = 0;
   if (!fim || Date.now() - fim > 864e5) {
     fim = Date.now() + MINUTOS * 60000;
-    try { localStorage.setItem(CHAVE, String(fim)); } catch (e) {}
+    marcar("localStorage", CHAVE, String(fim));
   }
   function relogio() {
     var s = Math.max(0, Math.round((fim - Date.now()) / 1000));
-    if (s === 0) {
-      clearInterval(timer);
-      if (naSaida) encerrar(); else faixa.textContent = "Garanta seu kit agora";
-      return;
-    }
+    if (s === 0) { clearInterval(timer); faixa.textContent = "Garanta seu kit agora"; return; }
     tempo.textContent = ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + (s % 60)).slice(-2);
-  }
-  function encerrar() {
-    window.KIT_ENCERRADA = true;
-    faixa.textContent = "Condição especial encerrada";
-    var url = F && F.montarUrlCheckout(F.config.checkout.kit);
-    document.querySelector(".volta__tag").textContent = "O kit continua disponível";
-    document.querySelector(".volta h1").textContent = "Leve o Kit ABA completo por R$\u00a017";
-    document.querySelector(".volta__preco s").hidden = true;
-    document.querySelector(".volta__preco strong").textContent = "R$\u00a017,00";
-    document.title = "Kit ABA completo";
-    document.querySelectorAll("[data-oferta]").forEach(function (a) {
-      a.textContent = "Quero o kit por R$\u00a017";
-      // troca o link depois do script da página, que roda em seguida
-      setTimeout(function () { if (url) a.href = url; }, 0);
-    });
   }
   timer = setInterval(relogio, 1000);
   relogio();
 
-  /* ---------- Pop-up de saída (botão voltar no celular, mouse saindo no computador) ---------- */
-  var caixa = document.getElementById("saida");
-  var botao = document.getElementById("saidaBtn");
-  if (!F || !caixa || typeof caixa.showModal !== "function") return;
-  var url = F.montarUrlCheckout((F.config.checkout || {}).saida);
-  if (!url) return;
-  botao.href = url;
+  /* ---------- Saída pelo botão voltar ---------- */
+  var saindo = false;
+  var comprou = ler("localStorage", "kit_comprou") === "1";
+  var destino = pagina === "lp" ? "downsell.html" : pagina === "downsell" ? "oferta.html" : "";
+  var visto = destino === "downsell.html" ? "kit_ds" : "kit_br";
+  if (pagina === "downsell") marcar("sessionStorage", "kit_ds");
+  if (pagina === "volta") marcar("sessionStorage", "kit_br");
 
-  function jaViu() { try { return sessionStorage.getItem("kit_saida") === "1"; } catch (e) { return false; } }
-  function mostrar() {
-    if (caixa.open) return;
-    try { sessionStorage.setItem("kit_saida", "1"); } catch (e) {}
-    var video = document.querySelector("#player video");
-    if (video) video.pause();
-    caixa.showModal();
-    F.evento("VerOfertaSaida", {}, true);
+  // "Não, obrigado": leva ao próximo passo; se ele já foi visto nesta sessão, encerra na página principal.
+  var nao = document.querySelector("[data-recusa]");
+  if (nao) {
+    var alvo = destino && !ler("sessionStorage", visto) ? destino : "index.html";
+    nao.href = F ? F.urlComUtmInterna(alvo) : alvo;
+    // Troca a entrada do histórico: depois de recusar, "voltar" sai do site em vez de reabrir a oferta.
+    nao.addEventListener("click", function (e) {
+      e.preventDefault();
+      var ir = function () { location.replace(nao.href); };
+      if (!(history.state && history.state.kitTopo)) return ir();
+      saindo = true;
+      addEventListener("popstate", ir, { once: true });
+      history.back();
+    });
   }
-  caixa.querySelectorAll("[data-fechar]").forEach(function (b) {
-    b.addEventListener("click", function () { caixa.close(); });
-  });
-  botao.addEventListener("click", function () {
-    F.evento("CliqueComprar", { content_name: "Oferta de saída", value: 12.9, currency: "BRL" }, true);
-  });
 
-  if (jaViu()) return;
-
-  // Botão voltar: cria um passo extra no histórico; o primeiro "voltar" leva para oferta.html.
-  // Links internos (#quiz, #oferta) disparam popstate sem estado e são ignorados.
+  if (!destino || comprou || ler("sessionStorage", visto)) return;
   if (!(history.state && history.state.kitTopo)) {
     history.replaceState({ kitBase: true }, "");
     history.pushState({ kitTopo: true }, "");
   }
+  // Links internos (#quiz, #oferta) disparam popstate sem estado e são ignorados.
   addEventListener("popstate", function (e) {
-    if (!e.state || !e.state.kitBase) return;
-    if (jaViu()) { history.back(); return; }
-    try { sessionStorage.setItem("kit_saida", "1"); } catch (err) {}
-    location.replace(F.urlComUtmInterna("oferta.html"));
-  });
-
-  var inicio = Date.now();
-  document.addEventListener("mouseout", function (e) {
-    if (!e.relatedTarget && e.clientY <= 0 && Date.now() - inicio > 3000 && !jaViu()) mostrar();
+    if (saindo || !e.state || !e.state.kitBase) return;
+    // Com o checkout aberto, "voltar" só fecha o checkout.
+    var ck = document.querySelector("dialog.ck[open]");
+    if (ck) { ck.close(); history.pushState({ kitTopo: true }, ""); return; }
+    if (ler("sessionStorage", visto) || ler("localStorage", "kit_comprou")) { history.back(); return; }
+    marcar("sessionStorage", visto);
+    location.replace(F ? F.urlComUtmInterna(destino) : destino);
   });
 })();

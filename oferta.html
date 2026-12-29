@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Condição especial: Kit ABA por R$ 12,90</title>
+<title>Última condição: Kit ABA por R$ 19</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="43 documentos de ABA e 7 bônus para adaptar: anamnese, avaliação funcional, PEI, plano de ensino e folhas de registro. Pagamento único.">
 <meta name="theme-color" content="#14302b">
+<script>try { if (localStorage.getItem("kit_comprou") === "1") location.replace("obrigado.html"); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,34 +24,34 @@
   })();
 </script>
 </head>
-<body>
+<body data-funil="volta">
 
 <header class="top">
-  <div class="urgencia" id="urgencia">Oferta especial termina em <strong id="urgTempo">05:00</strong></div>
+  <div class="urgencia" id="urgencia">Última condição encerra em <strong id="urgTempo">05:00</strong></div>
 </header>
 
 <main class="wrap volta">
-  <p class="volta__tag">Antes de você ir</p>
-  <h1>Leve o Kit ABA completo por R$&nbsp;12,90</h1>
-  <p>43 documentos e 7 bônus para adaptar a cada caso. Você abre o modelo, preenche e usa.</p>
-  <p class="volta__preco"><s>R$&nbsp;17,00</s> <strong>R$&nbsp;12,90</strong><span>pagamento único</span></p>
-  <a class="btn btn--xl" data-oferta href="#">Quero o kit por R$&nbsp;12,90</a>
-  <p class="fine">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
-  <img src="assets/hero-pagina.webp" alt="Modelos do Kit de Documentos para Terapia ABA">
+  <p class="volta__tag">Última condição desta visita</p>
+  <h1>O Kit ABA completo por R$&nbsp;19</h1>
+  <p>Depois desta página não vamos mais interromper a sua saída. São os mesmos 43 documentos e 7 bônus.</p>
+  <p class="volta__preco"><s>R$&nbsp;37</s> <strong>R$&nbsp;19</strong><span>pagamento único</span></p>
+  <a class="btn btn--xl" data-oferta="saida" href="#">Quero o kit por R$&nbsp;19</a>
   <ul>
-    <li>Anamnese e avaliação funcional</li>
-    <li>PEI clínico e educacional, e plano de ensino</li>
-    <li>Plano de conduta, termos e prontuário</li>
-    <li>Folhas de registro das sessões</li>
+    <li>É o mesmo kit, sem retirar nada</li>
     <li>Word, PDF preenchível e 2 planilhas em Excel</li>
+    <li>Um pagamento, sem mensalidade</li>
   </ul>
-  <a class="btn btn--xl" data-oferta href="#">Quero o kit por R$&nbsp;12,90</a>
+  <img src="assets/capa-pagina.webp" width="560" height="640" loading="lazy" alt="Capa do Kit de Documentos para Terapia ABA">
+  <p class="fine"><strong>7 dias de garantia.</strong> Se não servir, peça o reembolso. Os arquivos chegam no seu e-mail depois do pagamento.</p>
+  <a class="btn btn--xl" data-oferta="saida" href="#">Quero o kit por R$&nbsp;19</a>
+  <a class="link volta__nao" data-recusa href="index.html">Não, obrigado</a>
   <p class="fine">São modelos de apoio. Adapte cada um ao seu contexto e às normas da sua categoria.</p>
 </main>
 
 <footer class="foot">
   <div class="wrap foot__in">
     <p class="foot__brand">Kit ABA © 2026 · Todos os direitos reservados.</p>
+    <p><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a></p>
     <p id="footSuporte" hidden>Dúvidas? Escreva para <a href="mailto:"><span data-suporte></span></a></p>
     <p class="foot__legal">Este site não é afiliado ao Facebook nem a qualquer entidade do Facebook. Depois que você sair do Facebook, a responsabilidade não é deles, e sim do nosso site. A compra deste material não garante nenhum tipo de resultado individual.</p>
   </div>
@@ -63,12 +64,14 @@
 <script>
   (function () {
     var F = window.FUNIL, ck = F.config.checkout;
-    // Prazo já vencido ao abrir: o botão vai direto para o checkout de preço normal.
-    var url = F.montarUrlCheckout(window.KIT_ENCERRADA ? ck.kit : ck.saida);
+    // Sem o checkout próprio, o botão usa o link reserva do config.js.
+    var link = F.configurado(ck.saida) ? ck.saida : ck.kit;
+    var url = F.montarUrlCheckout(link);
+    if (F.configurado(F.config.emailSuporte)) document.getElementById("footSuporte").hidden = false;
     document.querySelectorAll("[data-oferta]").forEach(function (a) {
-      a.href = url;
+      if (url) a.href = url;
       a.addEventListener("click", function () {
-        F.evento("CliqueComprar", { content_name: "Página de saída", value: window.KIT_ENCERRADA ? 17 : 12.9, currency: "BRL" }, true);
+        F.evento("CliqueComprar", { content_name: "Última condição: Kit ABA por R$ 19", value: 19, currency: "BRL" }, true);
       });
     });
   })();

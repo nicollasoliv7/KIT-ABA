@@ -14,7 +14,9 @@ window.CONFIG_FUNIL = {
     bump1: "SEU_VALOR_AQUI", // Planilhas de gráficos e acompanhamento, R$ 9
     bump2: "SEU_VALOR_AQUI", // Organização da rotina do terapeuta, R$ 7
     bump3: "SEU_VALOR_AQUI", // Textos prontos para família e escola, R$ 12
-    // Checkout da oferta de saída (pop-up de R$ 12,90). Plano "Kit ABA - Oferta especial".
+    // Links reserva das páginas de saída (downsell R$ 27 e última condição R$ 19).
+    // ATENÇÃO: os links da Perfect Pay abaixo ainda cobram os preços antigos. Atualize antes de publicar.
+    downsell: "SEU_VALOR_AQUI",
     saida: "https://go.perfectpay.com.br/PPU38CQINFK?upsell=true&split=1",
     // Checkout da Biblioteca de Programas de Ensino (R$ 27). Só é usado se o upsell de um clique
     // não estiver disponível (ex.: para quem pagou com Pix). Deixe SEU_VALOR_AQUI se não for usar.
@@ -33,6 +35,8 @@ window.CONFIG_FUNIL = {
   dominio: "https://drarafaela.online",         // ex.: https://www.seusite.com.br
   emailSuporte: "kit.aba@usako.net", // ex.: contato@seusite.com.br
 
-  precos: { kit: 17, bump1: 9, bump2: 7, bump3: 12, upsell: 27 },
+  precos: { kit: 37, downsell: 27, saida: 19, bump1: 10, bump2: 10, bump3: 10, upsell: 27 },
+  // false = esconde o vídeo (o atual fala em R$ 17). Volte para true ao trocar pela nova VSL.
+  vslAtualizada: false,
   produto: "Kit de Documentos para Terapia ABA"
 };

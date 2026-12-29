@@ -39,7 +39,7 @@ if (F.configurado((F.config || {}).emailSuporte)) {
   $("#footSuporte").hidden = false;
 }
 
-const PRECO_KIT = (F.precos || {}).kit || 17;
+const PRECO_KIT = (F.precos || {}).kit || 37;
 
 F.evento("ViewContent", { content_name: (F.config || {}).produto, value: PRECO_KIT, currency: "BRL" });
 
@@ -274,18 +274,26 @@ addEventListener("scroll", () => {
   $("a", sticky).tabIndex = on ? 0 : -1;
 }, { passive: true });
 
-// Vitrine "Veja o que tem dentro": deslize nativo + setas
-document.querySelectorAll("[data-vitrine]").forEach(v => {
-  const trilho = v.querySelector(".vit__trilho"), n = v.querySelector("[data-n]");
-  const botoes = v.querySelectorAll("[data-ir]"), total = trilho.children.length;
-  const atual = () => Math.round(trilho.scrollLeft / trilho.clientWidth);
-  const pintar = () => {
-    const i = atual();
-    n.textContent = i + 1;
-    botoes[0].disabled = i === 0;
-    botoes[1].disabled = i === total - 1;
-  };
-  botoes.forEach(b => b.onclick = () => trilho.scrollTo({ left: (atual() + Number(b.dataset.ir)) * trilho.clientWidth }));
-  trilho.addEventListener("scroll", pintar, { passive: true });
-  pintar();
+/* ---------- Demonstração "Veja o que tem dentro" ---------- */
+$$("[data-demo] .demo__parte").forEach(b => b.addEventListener("click", () => {
+  const d = b.closest("[data-demo]");
+  $$(".demo__parte", d).forEach(x => x.setAttribute("aria-pressed", x === b));
+  $(".demo__ajuda", d).textContent = b.dataset.ajuda;
+}));
+$$("[data-registro]").forEach(d => {
+  const casas = $$("[data-t]", d), hoje = $("[data-hoje]", d), ordem = "IAER";
+  casas.forEach((b, i) => {
+    const nomear = () => b.setAttribute("aria-label", "Tentativa " + (i + 1) + ": " + { I: "sozinho", A: "com ajuda", E: "erro", R: "recusa" }[b.dataset.t] + ". Toque para trocar.");
+    nomear();
+    b.addEventListener("click", () => {
+      b.dataset.t = b.textContent = ordem[(ordem.indexOf(b.dataset.t) + 1) % 4];
+      nomear();
+      const p = casas.filter(x => x.dataset.t === "I").length * 10;
+      hoje.style.setProperty("--v", p);
+      $("b", hoje).textContent = p + "%";
+    });
+  });
 });
+
+/* O vídeo atual fala em R$ 17 e "mais de 30 modelos": fica escondido até a nova VSL (config.js). */
+if (!(F.config || {}).vslAtualizada) { $("#player").hidden = true; $("#vsl-t").hidden = true; }

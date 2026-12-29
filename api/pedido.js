@@ -35,7 +35,7 @@ export async function POST(req) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cliente.email)) return json({ erro: "Confira o e-mail." }, 400);
     if (!cpfValido(cliente.cpf)) return json({ erro: "Confira o CPF." }, 400);
     if (!/^\d{10,11}$/.test(cliente.phone)) return json({ erro: "Confira o telefone com DDD." }, 400);
-    itens = [b.oferta === "saida" ? "saida" : "kit", ...["bump1", "bump2", "bump3"].filter(k => (b.bumps || []).includes(k))];
+    itens = [["downsell", "saida"].includes(b.oferta) ? b.oferta : "kit", ...["bump1", "bump2", "bump3"].filter(k => (b.bumps || []).includes(k))];
   }
   const metodo = b.metodo === "cartao" ? "cartao" : "pix";
   const utm = {};
@@ -49,6 +49,7 @@ export async function POST(req) {
   try {
     let id, pix;
     if (demo()) {
+      if (b.cardToken === "card_token.recusado") return json({ erro: "Cartão recusado. Confira os dados, tente outro cartão ou pague com Pix." }, 402);
       id = crypto.randomUUID();
       if (metodo === "pix") pix = "PIX-DE-TESTE-NAO-PAGAR-" + id;
     } else if (metodo === "pix") {
@@ -72,6 +73,7 @@ export async function POST(req) {
     return json({ id, status: "pending", valor: p.valor, itens, pix: pix || null });
   } catch (e) {
     console.error("pedido", e.message);
+    if (metodo === "cartao" && e.status >= 400 && e.status < 500) return json({ erro: "Cartão recusado. Confira os dados, tente outro cartão ou pague com Pix." }, 402);
     return json({ erro: "Não foi possível gerar a cobrança. Tente de novo." }, 502);
   }
 }

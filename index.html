@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
-<link rel="preload" href="assets/vsl-capa.jpg" as="image">
 <link rel="stylesheet" href="styles.css">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -23,7 +22,7 @@
   })();
 </script>
 </head>
-<body>
+<body data-funil="lp">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -38,7 +37,7 @@
 <a class="skip" href="#oferta">Ir direto para a oferta</a>
 
 <header class="top">
-  <div class="urgencia" id="urgencia">Oferta especial termina em <strong id="urgTempo">12:00</strong></div>
+  <div class="urgencia" id="urgencia">Oferta especial encerra em <strong id="urgTempo">12:00</strong></div>
   <div class="wrap top__in">
     <a class="logo" href="#topo" aria-label="Kit de Documentos para Terapia ABA">
       <span class="logo__mark" aria-hidden="true"></span>
@@ -68,7 +67,8 @@
         <p class="player__status" id="playerStatus" role="status" hidden></p>
       </div>
       <div class="hero__cta">
-        <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
+        <p class="depor">De <s>R$&nbsp;127</s> por <strong>R$&nbsp;37</strong>, pagamento único</p>
+        <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;37 <svg><use href="#i-arrow"/></svg></a>
         <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
         <a class="link" href="#quiz">ou fazer o quiz de 30 segundos</a>
       </div>
@@ -82,7 +82,7 @@
       </ul>
       <p class="hero__conteudo"><strong>Alguns dos documentos:</strong> anamnese, avaliação funcional, PEI clínico e educacional, plano de ensino, plano de conduta, termos, prontuário e folhas de registro.</p>
       <img class="mock mock--hero" src="assets/hero-pagina.webp" width="1200" height="1100" alt="Capa do Kit de Documentos para Terapia ABA entre folhas de anamnese, PEI, plano de conduta e registro" loading="lazy">
-      <p class="pricebar">R$&nbsp;17,00 em pagamento único, cerca de R$&nbsp;0,34 por modelo.</p>
+      <p class="pricebar">De R$&nbsp;127 por R$&nbsp;37 em pagamento único, cerca de R$&nbsp;0,86 por documento.</p>
     </div>
   </div>
 </section>
@@ -126,47 +126,7 @@
 <section class="kit" id="kit" aria-labelledby="kit-t">
   <div class="wrap">
     <h2 id="kit-t">Veja o que tem dentro</h2>
-    <p class="sub">43 documentos em quatro partes, na ordem em que o caso avança.</p>
-
-    <div class="vit" data-vitrine>
-      <div class="vit__janela">
-        <p class="vit__barra" aria-hidden="true"><i></i><i></i><i></i><span>Kit ABA · parte Avaliação</span></p>
-        <ul class="vit__trilho" tabindex="0" aria-label="Páginas do kit. Deslize para ver a próxima.">
-          <li class="vit__slide" aria-label="1 de 3: Anamnese completa">
-            <figure class="vit__folha"><img src="assets/dentro-01.webp" width="717" height="806" loading="lazy" decoding="async" alt="Trecho ampliado: preocupação da família, expectativa e pontos fortes do aprendiz"></figure>
-            <div class="vit__texto">
-              <p class="vit__doc">Documento 1</p>
-              <h3>Anamnese completa</h3>
-              <p class="vit__meta">Com este modelo você vai <b>organizar a primeira entrevista</b></p>
-              <ol><li>Comece pela preocupação da família, nas palavras dela</li><li>Registre o que querem ver diferente daqui a seis meses</li><li>Anote o que o aprendiz faz bem e gosta de fazer</li></ol>
-            </div>
-          </li>
-          <li class="vit__slide" aria-label="2 de 3: Triagem e síntese da avaliação funcional">
-            <figure class="vit__folha"><img src="assets/dentro-07.webp" width="717" height="806" loading="lazy" decoding="async" alt="Trecho ampliado: fontes consultadas na avaliação funcional"></figure>
-            <div class="vit__texto">
-              <p class="vit__doc">Documento 7</p>
-              <h3>Triagem e síntese da avaliação funcional</h3>
-              <p class="vit__meta">Com este modelo você vai <b>chegar a uma hipótese de função</b></p>
-              <ol><li>Reúna entrevista, triagem, escala e registros ABC</li><li>Anote evidências a favor e contra cada função</li><li>Escreva a hipótese que orienta o plano e revise com o supervisor</li></ol>
-            </div>
-          </li>
-          <li class="vit__slide" aria-label="3 de 3: Guia visual: as quatro funções">
-            <figure class="vit__folha"><img src="assets/dentro-12.webp" width="717" height="806" loading="lazy" decoding="async" alt="Trecho ampliado: quadros Atenção e Fuga ou esquiva"></figure>
-            <div class="vit__texto">
-              <p class="vit__doc">Documento 12</p>
-              <h3>Guia visual: as quatro funções</h3>
-              <p class="vit__meta">Com este modelo você vai <b>explicar as funções à equipe e à família</b></p>
-              <ol><li>Apresente as quatro funções com os quadros ilustrados</li><li>Use as perguntas para diferenciar uma da outra</li><li>Escolha a alternativa que será ensinada</li></ol>
-            </div>
-          </li>
-        </ul>
-      </div>
-      <div class="vit__nav">
-        <button type="button" data-ir="-1" aria-label="Página anterior">&#8592;</button>
-        <p aria-live="polite"><span data-n>1</span> de 3</p>
-        <button type="button" data-ir="1" aria-label="Próxima página">&#8594;</button>
-      </div>
-    </div>
+    <p class="sub">43 documentos em quatro partes. Escolha uma e toque na folha.</p>
 
     <div class="tabs" role="tablist" aria-label="Partes do kit">
       <button role="tab" id="t0" aria-controls="p0" aria-selected="true">Avaliação</button>
@@ -176,6 +136,16 @@
     </div>
 
     <div class="panel" role="tabpanel" id="p0" aria-labelledby="t0">
+      <div class="demo" data-demo>
+        <p class="demo__barra"><span>Formulário ABC · documento 6</span><b>Exemplo fictício</b></p>
+        <p class="demo__quem">Léo (nome inventado), 5 anos</p>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Registra a situação que veio logo antes. É onde aparecem os gatilhos."><small>O que acontecia antes</small><span>A mãe avisou que era hora do banho e pegou o tablet.</span></button>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Descreve o que dá para ver, sem “fez birra”. Quem lê entende igual."><small>O que ele fez</small><span>Chorou e jogou a capa do tablet no sofá.</span></button>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Mostra o que o comportamento conseguiu. Ajuda a levantar a hipótese."><small>O que aconteceu depois</small><span>Ganhou mais 5 minutos de tablet.</span></button>
+        <p class="demo__ajuda" aria-live="polite">Toque num campo para ver para que ele serve.</p>
+        <div class="demo__res"><small>O que este registro ajuda a enxergar</small><p>Hipótese para investigar: o choro mantém o tablet por mais tempo.</p><p class="demo__nota">A hipótese quem fecha é você, com mais registros e o documento 7.</p></div>
+      </div>
+      <details class="demo__lista"><summary>Ver os 13 documentos desta parte</summary>
       <ul class="docs">
         <li><b>Anamnese completa</b>: a primeira entrevista com a família</li>
         <li><b>Anamnese simplificada</b>: triagem ou encaminhamento em 20 minutos</li>
@@ -191,8 +161,19 @@
         <li><b>Guia visual das quatro funções</b>: para treinar equipe e explicar à família</li>
         <li><b>Mini e-book sobre preferências</b>: leitura de dez minutos antes da primeira avaliação</li>
       </ul>
+      </details>
     </div>
     <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+      <div class="demo" data-demo>
+        <p class="demo__barra"><span>PEI clínico · documento 14</span><b>Exemplo fictício</b></p>
+        <p class="demo__quem">Léo (nome inventado), 5 anos</p>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Começa pelo que o aprendiz já tem, para o plano não partir do déficit."><small>Jeito de se comunicar</small><span>Aponta, usa palavras soltas e adora dinossauros.</span></button>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Liga o objetivo à vida da família, não só à sessão."><small>O que a família quer</small><span>Desligar o tablet sem choro.</span></button>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Deixa escrito quando parar. A equipe inteira passa a olhar os mesmos sinais."><small>Como mostra que quer parar</small><span>Empurra o material e vira o corpo.</span></button>
+        <p class="demo__ajuda" aria-live="polite">Toque num campo para ver para que ele serve.</p>
+        <div class="demo__res"><small>Vira um objetivo do ciclo</small><p>Pedir “mais um” com palavra ou figura.</p><p class="demo__nota">Revisão com data marcada.</p></div>
+      </div>
+      <details class="demo__lista"><summary>Ver os 10 documentos desta parte</summary>
       <ul class="docs">
         <li><b>PEI clínico</b>: poucos objetivos por ciclo, com data de revisão</li>
         <li><b>PEI educacional</b>: para construir com a escola e a família</li>
@@ -205,8 +186,19 @@
         <li><b>Checklist “Estou pronto para ensinar?”</b>: dois minutos antes da sessão</li>
         <li><b>Orientação e prática com cuidadores</b>: uma habilidade por encontro</li>
       </ul>
+      </details>
     </div>
     <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+      <div class="demo" data-demo>
+        <p class="demo__barra"><span>Plano de conduta · documento 25</span><b>Exemplo fictício</b></p>
+        <p class="demo__quem">Léo (nome inventado), 5 anos</p>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Junta o que você observou e os dados que sustentam a hipótese."><small>Hipótese de função</small><span>Chora e joga a capa para continuar com o tablet.</span></button>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="É o que ele aprende a fazer para conseguir o mesmo resultado."><small>Habilidade alternativa</small><span>Pedir “mais um” com a figura.</span></button>
+        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="A equipe e a família respondem do mesmo jeito."><small>Como o adulto responde</small><span>Entrega mais 1 minuto na hora, com o relógio à vista.</span></button>
+        <p class="demo__ajuda" aria-live="polite">Toque num campo para ver para que ele serve.</p>
+        <div class="demo__res"><small>Na rotina de casa</small><ol class="demo__linha"><li>Avisar 2 minutos antes</li><li>Léo mostra a figura</li><li>Adulto dá mais 1 minuto</li></ol></div>
+      </div>
+      <details class="demo__lista"><summary>Ver os 11 documentos desta parte</summary>
       <ul class="docs">
         <li><b>Guia de intervenção funcional</b>: leitura da equipe antes de montar o plano</li>
         <li><b>Plano de conduta e intervenção funcional</b>: o que a equipe vai fazer, por escrito</li>
@@ -220,8 +212,21 @@
         <li><b>Contrato de prestação de serviços</b>: os combinados antes de começar</li>
         <li><b>Registro de assentimento</b>: o sim e o não do aprendiz em cada sessão</li>
       </ul>
+      </details>
     </div>
     <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+      <div class="demo" data-demo data-registro>
+        <p class="demo__barra"><span>Folha de registro · documento 35</span><b>Exemplo fictício</b></p>
+        <p class="demo__quem">Léo (nome inventado), sessão de hoje</p>
+        <p class="demo__alvo">Alvo: pedir “mais um” com a figura</p>
+        <p class="demo__legenda">Toque numa tentativa para trocar: <b>I</b> sozinho, <b>A</b> com ajuda, <b>E</b> erro, <b>R</b> recusa.</p>
+        <div class="demo__casas"><button type="button" data-t="I" aria-label="Tentativa 1">I</button><button type="button" data-t="A" aria-label="Tentativa 2">A</button><button type="button" data-t="I" aria-label="Tentativa 3">I</button><button type="button" data-t="E" aria-label="Tentativa 4">E</button><button type="button" data-t="A" aria-label="Tentativa 5">A</button><button type="button" data-t="I" aria-label="Tentativa 6">I</button><button type="button" data-t="I" aria-label="Tentativa 7">I</button><button type="button" data-t="A" aria-label="Tentativa 8">A</button><button type="button" data-t="I" aria-label="Tentativa 9">I</button><button type="button" data-t="I" aria-label="Tentativa 10">I</button></div>
+        <div class="demo__res"><small>Respostas sozinho (% I)</small>
+          <p class="demo__graf" aria-live="polite"><span style="--v:20"><b>20%</b><i>S1</i></span><span style="--v:30"><b>30%</b><i>S2</i></span><span style="--v:50"><b>50%</b><i>S3</i></span><span style="--v:60" data-hoje><b>60%</b><i>Hoje</i></span></p>
+          <p class="demo__nota">O gráfico é só desta demonstração. No kit, você preenche a folha; gráficos automáticos ficam nas Planilhas, um adicional à parte.</p>
+        </div>
+      </div>
+      <details class="demo__lista"><summary>Ver os 9 documentos desta parte</summary>
       <ul class="docs">
         <li><b>Folhas de registro para 1, 2 e 3 alvos</b>: três modelos para imprimir</li>
         <li><b>Folha de registro digital (Excel)</b>: uma linha por tentativa, com resumo por alvo</li>
@@ -231,6 +236,7 @@
         <li><b>Relatório de orientação para a escola</b>: o que o professor pode usar amanhã</li>
         <li><b>Roteiro de supervisão</b>: prepara a revisão de caso</li>
       </ul>
+      </details>
     </div>
   </div>
 </section>
@@ -275,7 +281,7 @@
           <p id="resTime"></p>
         </div>
         <p class="result__mod">Comece pela <button type="button" class="link" id="resModBtn"></button></p>
-        <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;37 <svg><use href="#i-arrow"/></svg></a>
         <p class="hero__trust hero__trust--ink">7 dias de garantia. Os arquivos chegam no e-mail da compra.</p>
         <button class="quiz__back" id="quizRestart" type="button">Refazer as perguntas</button>
       </div>
@@ -336,7 +342,7 @@
 
 <section class="offer" id="oferta" aria-labelledby="offer-t">
   <div class="wrap offer__in">
-    <h2 id="offer-t">R$&nbsp;17, uma vez só</h2>
+    <h2 id="offer-t">De <s>R$&nbsp;127</s> por R$&nbsp;37</h2>
     <p class="offer__sub">Modelos para avaliação, planejamento, intervenção e registro.</p>
     <img class="mock mock--oferta" src="assets/capa-pagina.webp" width="560" height="640" loading="lazy" alt="Capa do kit com folhas de anamnese e PEI">
     <div class="receipt">
@@ -346,9 +352,9 @@
         <li><span>Word, PDF preenchível e 2 planilhas Excel</span><span>incluso</span></li>
         <li><span>Guia de uso</span><span>incluso</span></li>
       </ul>
-      <p class="receipt__price"><small>pagamento único<br>cerca de R$&nbsp;0,34 por modelo</small><span>R$&nbsp;17<sup>,00</sup></span></p>
+      <p class="receipt__price"><small>pagamento único<br>cerca de R$&nbsp;0,86 por documento</small><span>R$&nbsp;37<sup>,00</sup></span></p>
     </div>
-    <a class="btn btn--xl" href="#" data-cta data-checkout>Comprar o kit por R$&nbsp;17 <svg><use href="#i-arrow"/></svg></a>
+    <a class="btn btn--xl" href="#" data-cta data-checkout>Comprar o kit por R$&nbsp;37 <svg><use href="#i-arrow"/></svg></a>
     <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
     <p class="secure"><svg><use href="#i-lock"/></svg> Pagamento pela Perfect Pay.</p>
 
@@ -376,26 +382,18 @@
 <footer class="foot">
   <div class="wrap foot__in">
     <p class="foot__brand">Kit ABA © 2026 · Todos os direitos reservados.</p>
+    <p><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a></p>
     <p id="footSuporte" hidden>Dúvidas? Escreva para <a href="mailto:"><span data-suporte></span></a></p>
     <p class="foot__legal">Este site não é afiliado ao Facebook nem a qualquer entidade do Facebook. Depois que você sair do Facebook, a responsabilidade não é deles, e sim do nosso site. A compra deste material não garante nenhum tipo de resultado individual.</p>
   </div>
 </footer>
 
 <div class="sticky" id="sticky" aria-hidden="true">
-  <span>Kit ABA: <strong>R$&nbsp;17</strong></span>
+  <span>Kit ABA: <s>R$&nbsp;127</s> <strong>R$&nbsp;37</strong></span>
   <a class="btn btn--sm" href="#" data-cta data-checkout tabindex="-1">Quero meu kit</a>
 </div>
 
 
-<dialog class="saida" id="saida" aria-labelledby="saida-t">
-  <button class="saida__x" type="button" data-fechar aria-label="Fechar">×</button>
-  <p class="saida__tag">Condição especial</p>
-  <h2 id="saida-t">Espere! Leve o kit completo por R$&nbsp;12,90</h2>
-  <p>Os mesmos 43 documentos e 7 bônus, com 7 dias de garantia.</p>
-  <p class="saida__preco"><s>R$&nbsp;17,00</s> <strong>R$&nbsp;12,90</strong></p>
-  <a class="btn btn--xl" id="saidaBtn" href="#">Quero por R$&nbsp;12,90</a>
-  <button class="link" type="button" data-fechar>Não, obrigado</button>
-</dialog>
 
 <script src="config.js"></script>
 <script src="funil.js"></script>

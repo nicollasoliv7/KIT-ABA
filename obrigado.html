@@ -37,6 +37,7 @@
 <script src="funil.js"></script>
 <script>
 (function () {
+  try { localStorage.setItem("kit_comprou", "1"); } catch (e) {}
   var F = window.FUNIL, C = F.config;
   if (F.configurado(C.emailSuporte)) document.getElementById("suporte").hidden = false;
   if (!F.pixelAtivo || C.pixelPurchaseNaPagina === false) return;

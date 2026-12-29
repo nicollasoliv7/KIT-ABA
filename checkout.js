@@ -3,7 +3,12 @@
 (function () {
   var F = window.FUNIL, C = F && F.config;
   if (!C || !C.checkoutProprio) return;
-  var cfg = null, dlg, pedido = null, timer = 0, oferta = "kit", eventoIC = "";
+  var cfg = null, dlg, pedido = null, timer = 0, prazoPix = 0, oferta = "kit", eventoIC = "";
+  // [PENDENTE] confirmar a validade do Pix na SyncPay. A tela considera 30 minutos.
+  var PIX_MIN = 30;
+  var ENTREGA = { bump1: ["Veja a evolução do aprendiz em gráfico sem montar a planilha.", "1 planilha em Excel"],
+    bump2: ["Organize a semana, as sessões e as pendências num lugar só.", "guia curto, 5 modelos em Word e PDF e 1 planilha"],
+    bump3: ["Tenha o recado para a família e a escola já começado.", "6 textos em Word e PDF"] };
   var BUMPS = ["bump1", "bump2", "bump3"];
   var brl = function (v) { return "R$\u00a0" + v.toFixed(2).replace(".", ","); };
   var el = function (s) { return dlg.querySelector(s); };
@@ -16,6 +21,9 @@
 
   api("/api/config").then(function (d) { if (d.ativo) { cfg = d; montar(); } }).catch(function () {});
 
+  function campo(nome, rotulo, extra) {
+    return '<label>' + rotulo + '<input name="' + nome + '" ' + (extra || "") + '><small class="ck__e" aria-live="polite"></small></label>';
+  }
   function montar() {
     var p = cfg.produtos;
     dlg = document.createElement("dialog");
@@ -23,24 +31,28 @@
     dlg.setAttribute("aria-labelledby", "ck-t");
     dlg.innerHTML =
       '<button type="button" class="ck__x" aria-label="Fechar">×</button>' +
-      (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado. Não use dados de cartão reais.</p>' : "") +
+      '<div class="ck__topo"><img src="assets/capa-pagina.webp" alt="" width="560" height="640"><p><strong>Kit ABA</strong>43 documentos e 7 bônus</p></div>' +
+      '<form novalidate><div class="ck__corpo">' +
+      (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado. Não use dados reais de cartão.</p>' : "") +
       '<h2 id="ck-t">Finalize seu pedido</h2>' +
-      '<form novalidate>' +
-      '<label>Nome completo<input name="nome" autocomplete="name" required></label>' +
-      '<label>E-mail (é para onde vão os arquivos)<input name="email" type="email" autocomplete="email" required></label>' +
-      '<label>CPF<input name="cpf" inputmode="numeric" required></label>' +
-      '<label>Celular com DDD<input name="telefone" type="tel" autocomplete="tel-national" required></label>' +
-      '<fieldset><legend>Quer levar junto?</legend>' + BUMPS.map(function (k) {
-        return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><span>' + p[k].nome + '</span><b>+ ' + brl(p[k].valor) + "</b></label>";
+      campo("nome", "Nome completo", 'autocomplete="name"') +
+      campo("email", "E-mail (é para onde vão os arquivos)", 'type="email" autocomplete="email"') +
+      campo("cpf", "CPF", 'inputmode="numeric"') +
+      campo("telefone", "Celular com DDD", 'type="tel" autocomplete="tel-national"') +
+      '<fieldset><legend>Quer levar junto? (opcional)</legend>' + BUMPS.map(function (k) {
+        return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><span><strong>' + p[k].nome + '</strong>' + ENTREGA[k][0] + " Você recebe: " + ENTREGA[k][1] + ".</span><b>+ " + brl(p[k].valor) + "</b></label>";
       }).join("") + "</fieldset>" +
       (cfg.cartao ? '<div class="ck__met"><label><input type="radio" name="metodo" value="pix" checked> Pix</label><label><input type="radio" name="metodo" value="cartao"> Cartão</label></div>' +
-        '<div class="ck__card" hidden><label>Número do cartão<input name="numero" inputmode="numeric" autocomplete="cc-number"></label>' +
-        '<label>Nome no cartão<input name="titular" autocomplete="cc-name"></label>' +
-        '<div class="ck__linha"><label>Validade (MM/AA)<input name="validade" autocomplete="cc-exp" placeholder="MM/AA"></label><label>CVV<input name="cvv" inputmode="numeric" autocomplete="cc-csc"></label></div></div>' : "") +
-      '<p class="ck__total">Total <strong></strong></p>' +
-      '<p class="ck__erro" role="alert"></p>' +
-      '<button class="btn btn--xl ck__pagar" type="submit">Gerar Pix</button>' +
-      '<p class="ck__fine">Pagamento processado pela SyncPay. 7 dias de garantia.</p></form>' +
+        '<div class="ck__card" hidden>' + campo("numero", "Número do cartão", 'inputmode="numeric" autocomplete="cc-number"') +
+        campo("titular", "Nome no cartão", 'autocomplete="cc-name"') +
+        '<div class="ck__linha">' + campo("validade", "Validade (MM/AA)", 'autocomplete="cc-exp" placeholder="MM/AA"') + campo("cvv", "CVV", 'inputmode="numeric" autocomplete="cc-csc"') + "</div></div>" : "") +
+      '<div class="ck__info"><p><strong>O que chega:</strong> links para baixar os arquivos, no seu e-mail, depois que o pagamento é confirmado.</p>' +
+      "<p><strong>Garantia:</strong> 7 dias. Se não servir, peça o reembolso.</p>" +
+      "<p><strong>Suporte:</strong> <a href=\"mailto:" + C.emailSuporte + '">' + C.emailSuporte + "</a></p>" +
+      '<p><a href="termos.html" target="_blank">Termos de uso</a> · <a href="privacidade.html" target="_blank">Privacidade</a> · Pagamento processado pela SyncPay.</p></div></div>' +
+      '<div class="ck__barra"><p class="ck__erro" role="alert"></p>' +
+      '<details><summary><span>Total</span><strong class="ck__total"></strong></summary><ul class="ck__resumo"></ul></details>' +
+      '<button class="btn btn--xl ck__pagar" type="submit">Gerar Pix</button></div></form>' +
       '<div class="ck__fim" hidden></div>';
     document.body.appendChild(dlg);
     // Atualiza a menção ao processador de pagamento na página.
@@ -48,15 +60,15 @@
     while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace("Pagamento pela Perfect Pay.", "Pagamento pela SyncPay.");
     el(".ck__x").onclick = function () { dlg.close(); };
     el("form").addEventListener("change", atualizar);
+    el("form").addEventListener("input", function (e) { marcarErro(e.target, ""); });
     el("form").addEventListener("submit", enviar);
 
-    // Intercepta todos os botões de compra (inclusive pop-up e página de saída).
+    // Intercepta todos os botões de compra (inclusive das páginas de saída).
     document.addEventListener("click", function (e) {
-      var a = e.target.closest("a[data-cta], #saidaBtn, a[data-oferta]");
+      var a = e.target.closest("a[data-cta], a[data-oferta]");
       if (!a) return;
       e.preventDefault();
-      var saida = (a.id === "saidaBtn" || a.hasAttribute("data-oferta")) && !window.KIT_ENCERRADA;
-      abrir(saida ? "saida" : "kit");
+      abrir(a.getAttribute("data-oferta") || "kit");
     }, true);
   }
 
@@ -68,23 +80,65 @@
   function soma() { return itens().reduce(function (s, k) { return s + cfg.produtos[k].valor; }, 0); }
   function cartao() { var r = el("[name=metodo]:checked"); return !!r && r.value === "cartao"; }
   function atualizar() {
-    el(".ck__total strong").textContent = brl(soma());
+    el(".ck__total").textContent = brl(soma());
+    el(".ck__resumo").innerHTML = itens().map(function (k) {
+      var nome = k === "kit" ? 'Kit ABA <s>' + brl(127) + "</s>" : cfg.produtos[k].nome;
+      return "<li><span>" + nome + "</span><span>" + brl(cfg.produtos[k].valor) + "</span></li>";
+    }).join("");
     if (cfg.cartao) el(".ck__card").hidden = !cartao();
     el(".ck__pagar").textContent = cartao() ? "Pagar " + brl(soma()) : "Gerar Pix de " + brl(soma());
   }
   function abrir(o) {
-    var s = document.getElementById("saida"); if (s && s.open) s.close();
-    oferta = o; atualizar();
+    oferta = o;
+    if (el(".ck__fim").hidden || !pedido) { pedido = null; voltarAoFormulario(); }
+    atualizar();
     if (!eventoIC) {
       eventoIC = "ic-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
       px("InitiateCheckout", { value: soma(), currency: "BRL" }, eventoIC);
     }
     dlg.showModal();
   }
+  function voltarAoFormulario() {
+    clearInterval(timer); clearTimeout(prazoPix);
+    el("form").hidden = false; el(".ck__fim").hidden = true; el(".ck__erro").textContent = "";
+  }
+
+  function cpfOk(c) {
+    if (!/^\d{11}$/.test(c) || /^(\d)\1{10}$/.test(c)) return false;
+    return [9, 10].every(function (n) {
+      var s = 0; for (var i = 0; i < n; i++) s += c[i] * (n + 1 - i);
+      return (s * 10 % 11) % 10 === +c[n];
+    });
+  }
+  function marcarErro(input, msg) {
+    var e = input && input.parentNode && input.parentNode.querySelector(".ck__e");
+    if (!e) return;
+    e.textContent = msg;
+    input.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+  function validar(f) {
+    var so = function (v) { return v.replace(/\D/g, ""); };
+    var regras = [
+      [f.nome, f.nome.value.trim().split(/\s+/).length >= 2, "Digite nome e sobrenome."],
+      [f.email, /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()), "Confira o e-mail."],
+      [f.cpf, cpfOk(so(f.cpf.value)), "Confira o CPF."],
+      [f.telefone, /^\d{10,11}$/.test(so(f.telefone.value)), "Confira o celular com DDD."]
+    ];
+    if (cartao()) regras.push(
+      [f.numero, /^\d{13,19}$/.test(so(f.numero.value)), "Confira o número do cartão."],
+      [f.titular, f.titular.value.trim().length > 2, "Digite o nome como está no cartão."],
+      [f.validade, /^(0[1-9]|1[0-2])\s*\/\s*(\d{2}|\d{4})$/.test(f.validade.value.trim()), "Use MM/AA."],
+      [f.cvv, /^\d{3,4}$/.test(f.cvv.value.trim()), "3 ou 4 números."]);
+    var primeiro = null;
+    regras.forEach(function (r) { marcarErro(r[0], r[1] ? "" : r[2]); if (!r[1] && !primeiro) primeiro = r[0]; });
+    if (primeiro) primeiro.focus();
+    return !primeiro;
+  }
 
   function tokenizar(f) {
     var v = f.validade.value.split("/");
-    if (cfg.demo) return Promise.resolve("card_token.teste");
+    // Modo teste: cartão terminado em 0002 simula recusa.
+    if (cfg.demo) return Promise.resolve(/0002$/.test(f.numero.value.replace(/\D/g, "")) ? "card_token.recusado" : "card_token.teste");
     return fetch(cfg.tokenUrl, { method: "POST", headers: { "Content-Type": "application/json", "X-Public-Key": cfg.chavePublica },
       body: JSON.stringify({ card: { number: f.numero.value.replace(/\D/g, ""), holder_name: f.titular.value.trim(), expiry_month: (v[0] || "").trim(), expiry_year: (v[1] || "").trim(), cvv: f.cvv.value.trim() } }) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error("Confira os dados do cartão."); return d.data.token; }); });
@@ -93,42 +147,55 @@
   function enviar(e) {
     e.preventDefault();
     var f = el("form").elements, botao = el(".ck__pagar"), erro = el(".ck__erro");
-    erro.textContent = ""; botao.disabled = true;
+    erro.textContent = "";
+    if (botao.disabled || !validar(f)) return;
+    botao.disabled = true;
+    botao.textContent = cartao() ? "Processando o cartão…" : "Gerando o Pix…";
     var corpo = { nome: f.nome.value, email: f.email.value, cpf: f.cpf.value, telefone: f.telefone.value,
       oferta: oferta, bumps: itens().slice(1), metodo: cartao() ? "cartao" : "pix",
       utm: F.utms(), fbp: cookie("_fbp"), fbc: cookie("_fbc"), pagina: location.href, eventoCheckout: eventoIC };
     (cartao() ? tokenizar(f).then(function (t) { corpo.cardToken = t; }) : Promise.resolve())
       .then(function () { return api("/api/pedido", corpo); })
-      .then(esperar)
-      .catch(function (x) { erro.textContent = x.message; })
-      .then(function () { botao.disabled = false; });
+      .then(function (d) { botao.disabled = false; atualizar(); esperar(d); })
+      .catch(function (x) { botao.disabled = false; atualizar(); erro.textContent = x.message === "Failed to fetch" ? "Sem conexão. Confira a internet e tente de novo." : x.message; });
   }
 
   function esperar(d) {
     pedido = d;
     var fim = el(".ck__fim");
     el("form").hidden = true; fim.hidden = false;
-    fim.innerHTML = d.pix
-      ? '<p>Pague <strong>' + brl(d.valor) + '</strong> no app do seu banco, em <b>Pix copia e cola</b>.</p>' +
-        '<div class="ck__qr"></div><textarea readonly rows="3"></textarea>' +
-        '<button type="button" class="btn btn--xl ck__copiar">Copiar código Pix</button><p class="ck__st">Aguardando o pagamento…</p>'
-      : '<p class="ck__st">Pagamento em análise. Não pague de novo: a confirmação chega no seu e-mail.</p>';
+    fim.innerHTML = (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado.</p>' : "") + (d.pix
+      ? "<h3>Pix gerado: " + brl(d.valor) + "</h3><p>Aponte a câmera do banco para o QR ou use o <b>Pix copia e cola</b>.</p>" +
+        '<div class="ck__qr"></div><textarea readonly rows="3" aria-label="Código Pix copia e cola"></textarea>' +
+        '<button type="button" class="btn btn--xl ck__copiar">Copiar código Pix</button><p class="ck__st" role="status">Aguardando o pagamento…</p>'
+      : '<h3>Pagamento em análise</h3><p class="ck__st" role="status">Não pague de novo: a confirmação chega no seu e-mail.</p>');
     if (d.pix) {
       el("textarea").value = d.pix;
       el(".ck__copiar").onclick = function () {
-        var b = this;
-        navigator.clipboard.writeText(d.pix).then(function () { b.textContent = "Código copiado"; }, function () { el("textarea").select(); });
+        var b = this, falhou = function () { el("textarea").select(); b.textContent = "Selecionado: copie o código"; };
+        if (!navigator.clipboard) return falhou();
+        navigator.clipboard.writeText(d.pix).then(function () { b.textContent = "Código copiado"; }, falhou);
       };
       qr(el(".ck__qr"), d.pix);
     }
+    clearInterval(timer); clearTimeout(prazoPix);
     if (cfg.demo) {
-      var s = document.createElement("button");
-      s.type = "button"; s.className = "link"; s.textContent = "Simular pagamento (teste)";
-      s.onclick = function () { clearInterval(timer); var ok = function () { confirmado(d.id, { valor: d.valor, itens: d.itens }); }; api("/api/simular", { id: d.id }).then(ok, ok); };
-      fim.appendChild(s);
+      teste(fim, "Simular pagamento (teste)", function () { var ok = function () { confirmado(d.id, { valor: d.valor, itens: d.itens }); }; api("/api/simular", { id: d.id }).then(ok, ok); });
+      if (d.pix) teste(fim, "Simular Pix expirado (teste)", function () { expirou(); });
     }
-    clearInterval(timer);
     if (d.id) timer = setInterval(consultar, 5000);
+    if (d.pix) prazoPix = setTimeout(expirou, PIX_MIN * 60000);
+  }
+  function teste(onde, texto, acao) {
+    var s = document.createElement("button");
+    s.type = "button"; s.className = "link"; s.textContent = texto; s.onclick = acao;
+    onde.appendChild(s);
+  }
+  function expirou() {
+    clearInterval(timer); clearTimeout(prazoPix);
+    pedido = null;
+    el(".ck__fim").innerHTML = "<h3>Este Pix expirou</h3><p>Não pague o código antigo. Se você já pagou, não pague outra vez: escreva para " + C.emailSuporte + '.</p><button type="button" class="btn btn--xl">Gerar um novo Pix</button>';
+    el(".ck__fim button").onclick = function () { voltarAoFormulario(); atualizar(); };
   }
 
   function qr(alvo, texto) {
@@ -144,22 +211,31 @@
     api("/api/status?id=" + id).then(function (s) {
       if (s.status === "pending" || pedido.id !== id) return;
       clearInterval(timer);
-      if (s.status !== "completed") { el(".ck__st").textContent = "O pagamento não foi aprovado. Feche e tente de novo."; return; }
+      if (s.status !== "completed") {
+        clearTimeout(prazoPix); pedido = null;
+        el(".ck__fim").innerHTML = '<h3>Pagamento não aprovado</h3><p>Nada foi entregue. Confira os dados, tente outro cartão ou pague com Pix.</p><button type="button" class="btn btn--xl">Tentar de novo</button>';
+        el(".ck__fim button").onclick = function () { voltarAoFormulario(); atualizar(); };
+        return;
+      }
       confirmado(id, s);
     }).catch(function () {});
   }
 
   function confirmado(id, s) {
-      var chave = "funil_purchase_" + id;
-      try { if (!sessionStorage.getItem(chave)) { sessionStorage.setItem(chave, "1"); px("Purchase", { value: s.valor, currency: "BRL" }, id); } } catch (e) {}
-      var up = s.itens.indexOf("upsell") === -1;
-      el(".ck__fim").innerHTML = "<h3>Pagamento confirmado</h3><p>Os arquivos vão para o seu e-mail. Olhe também o spam.</p>" +
-        (up ? '<div class="ck__up"><p><strong>' + cfg.produtos.upsell.nome + "</strong> por " + brl(cfg.produtos.upsell.valor) +
-          ': 20 programas já escritos para adaptar.</p><button type="button" class="btn btn--xl">Sim, gerar Pix</button></div>' : "");
-      var b = el(".ck__up button");
-      if (b) b.onclick = function () {
-        b.disabled = true;
-        api("/api/pedido", { upsellDe: id, pagina: location.href }).then(esperar).catch(function (x) { b.disabled = false; b.textContent = x.message; });
-      };
+    clearInterval(timer); clearTimeout(prazoPix);
+    try { localStorage.setItem("kit_comprou", "1"); } catch (e) {}
+    var chave = "funil_purchase_" + id;
+    try { if (!sessionStorage.getItem(chave)) { sessionStorage.setItem(chave, "1"); px("Purchase", { value: s.valor, currency: "BRL" }, id); } } catch (e) {}
+    var up = s.itens.indexOf("upsell") === -1, u = cfg.produtos.upsell;
+    el(".ck__fim").innerHTML = "<h3>Pagamento confirmado</h3><p>Os arquivos vão para o seu e-mail. Olhe também o spam.</p>" +
+      (up ? '<div class="ck__up"><p><strong>Quer os programas já escritos?</strong> ' + u.nome + ": 20 programas, folha de análise de tarefa e checklist, por " + brl(u.valor) +
+        '. É uma compra à parte.</p><button type="button" class="btn btn--xl">Sim, gerar Pix de ' + brl(u.valor) + '</button><button type="button" class="link">Não, obrigado</button></div>' : "");
+    var b = el(".ck__up button");
+    if (!b) return;
+    el(".ck__up .link").onclick = function () { el(".ck__up").remove(); };
+    b.onclick = function () {
+      b.disabled = true; b.textContent = "Gerando o Pix…";
+      api("/api/pedido", { upsellDe: id, pagina: location.href }).then(esperar).catch(function (x) { b.disabled = false; b.textContent = x.message; });
+    };
   }
 })();

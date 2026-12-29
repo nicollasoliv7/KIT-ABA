@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condição especial: Kit ABA por R$ 27</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="43 documentos de ABA e 7 bônus para adaptar: anamnese, avaliação funcional, PEI, plano de ensino e folhas de registro. Pagamento único.">
+<meta name="theme-color" content="#14302b">
+<script>try { if (localStorage.getItem("kit_comprou") === "1") location.replace("obrigado.html"); } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  (function () {
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+    var s = document.createElement("script");
+    s.src = "/_vercel/insights/script.js";
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
+</script>
+</head>
+<body data-funil="downsell">
+
+<header class="top">
+  <div class="urgencia" id="urgencia">Condição especial encerra em <strong id="urgTempo">08:00</strong></div>
+</header>
+
+<main class="wrap volta">
+  <p class="volta__tag">Ficou pesado pagar R$&nbsp;37?</p>
+  <h1>Leve o mesmo kit por R$&nbsp;27</h1>
+  <p>Você ia sair sem o kit. Se o preço foi o motivo, esta é a condição: os mesmos arquivos, R$&nbsp;10 a menos. Dá cerca de R$&nbsp;0,63 por documento.</p>
+  <p class="volta__preco"><s>R$&nbsp;37</s> <strong>R$&nbsp;27</strong><span>pagamento único</span></p>
+  <a class="btn btn--xl" data-oferta="downsell" href="#">Quero o kit por R$&nbsp;27</a>
+  <ul>
+    <li>É o mesmo kit, sem retirar nada: 43 documentos e 7 bônus</li>
+    <li>Avaliação, planejamento, intervenção e registro</li>
+    <li>Word, PDF preenchível e 2 planilhas em Excel</li>
+  </ul>
+  <img src="assets/capa-pagina.webp" width="560" height="640" loading="lazy" alt="Capa do Kit de Documentos para Terapia ABA">
+  <p class="fine"><strong>7 dias de garantia.</strong> Se não servir, peça o reembolso. Os arquivos chegam no seu e-mail depois do pagamento.</p>
+  <a class="btn btn--xl" data-oferta="downsell" href="#">Quero o kit por R$&nbsp;27</a>
+  <a class="link volta__nao" data-recusa href="index.html">Não, obrigado</a>
+  <p class="fine">São modelos de apoio. Adapte cada um ao seu contexto e às normas da sua categoria.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__in">
+    <p class="foot__brand">Kit ABA © 2026 · Todos os direitos reservados.</p>
+    <p><a href="termos.html">Termos de uso</a> · <a href="privacidade.html">Privacidade</a></p>
+    <p id="footSuporte" hidden>Dúvidas? Escreva para <a href="mailto:"><span data-suporte></span></a></p>
+    <p class="foot__legal">Este site não é afiliado ao Facebook nem a qualquer entidade do Facebook. Depois que você sair do Facebook, a responsabilidade não é deles, e sim do nosso site. A compra deste material não garante nenhum tipo de resultado individual.</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="funil.js"></script>
+<script src="oferta.js"></script>
+<script src="checkout.js" defer></script>
+<script>
+  (function () {
+    var F = window.FUNIL, ck = F.config.checkout;
+    // Sem o checkout próprio, o botão usa o link reserva do config.js.
+    var link = F.configurado(ck.downsell) ? ck.downsell : ck.kit;
+    var url = F.montarUrlCheckout(link);
+    if (F.configurado(F.config.emailSuporte)) document.getElementById("footSuporte").hidden = false;
+    document.querySelectorAll("[data-oferta]").forEach(function (a) {
+      if (url) a.href = url;
+      a.addEventListener("click", function () {
+        F.evento("CliqueComprar", { content_name: "Condição especial: Kit ABA por R$ 27", value: 27, currency: "BRL" }, true);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
