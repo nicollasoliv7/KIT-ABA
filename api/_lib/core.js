@@ -105,7 +105,7 @@ async function entregar(id, p) {
     headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "entrega-" + id },
     body: JSON.stringify({ from: env.EMAIL_FROM, to: [p.cliente.email], reply_to: env.EMAIL_SUPORTE || undefined,
       subject: "Seu painel do Kit ABA está liberado",
-      html: `<p>Olá, ${esc(p.cliente.name.split(" ")[0])}. Pagamento confirmado.</p><ul>${lista}</ul><p>O painel abre no celular ou no computador; na primeira vez ele pergunta o seu nome. Guarde este e-mail para voltar.</p><p>Você tem 7 dias de garantia: se não servir, responda este e-mail.</p>` }) });
+      html: `<p>Olá, ${esc(p.cliente.name.split(" ")[0])}. Pagamento confirmado.</p><ul>${lista}</ul><p>O painel abre no celular ou no computador; na primeira vez ele pergunta o seu nome. Guarde este e-mail para voltar.</p><p>Você tem 7 dias de garantia: se não servir, responda este e-mail.</p><p>Depois de usar, responda este e-mail contando em uma frase o que achou. Se puder, diga se podemos publicar sua mensagem com seu primeiro nome e profissão.</p>` }) });
   if (!r.ok) throw new Error("e-mail " + r.status);
 }
 

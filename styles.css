@@ -664,3 +664,19 @@ html{scroll-padding-top:7rem}
 .ck__seguro{margin:-.35rem 0 .9rem;font-size:.9rem;font-weight:600;line-height:1.4;color:var(--moss)}
 .ck__info a{color:var(--moss)}
 
+/* ---------- Depoimentos reais (seção oculta enquanto depoimentos.js estiver vazio) ---------- */
+.dep{background:var(--paper-2)}
+.dep[hidden]{display:none}
+.dep__kicker{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;color:var(--moss)}
+.dep__lista{margin-top:1.5rem;display:grid;gap:1rem}
+.dep__item{display:flex;margin:0}
+.dep__card{margin:0;flex:1;display:flex;flex-direction:column;gap:.9rem;justify-content:space-between;padding:1.2rem;border-radius:var(--r);background:#fff;box-shadow:0 0 0 1.5px var(--line),0 18px 34px -24px rgba(20,48,43,.45)}
+.dep__card blockquote{margin:0;font:600 1.08rem/1.5 var(--sans);color:var(--ink)}
+.dep__card figcaption{display:flex;align-items:center;gap:.6rem}
+.dep__av{flex:none;width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:var(--ink);font-weight:800;font-size:.85rem}
+.dep__who{display:grid;line-height:1.3;min-width:0}
+.dep__who strong{font-size:.95rem}
+.dep__who small{font-size:.8rem;color:var(--ink-3)}
+.dep__fine{margin-top:.5rem;font-size:.85rem;color:var(--ink-3)}
+@media (min-width:48rem){.dep__lista{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}}
+
