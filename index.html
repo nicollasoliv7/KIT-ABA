@@ -15,9 +15,10 @@
 <meta property="og:url" content="https://drarafaela.online/">
 <meta property="og:image" content="https://drarafaela.online/assets/capa-pagina.webp">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/vsl-capa-v7-4x5.webp" type="image/webp" media="(max-width: 47.99rem)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/vsl-capa-v7.webp" type="image/webp" media="(min-width: 48rem)" fetchpriority="high">
+<link rel="preload" href="styles.css" as="style">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 <script>
@@ -76,7 +77,7 @@
       <p class="hero__vsl-kicker" id="vsl-t">Veja o kit por dentro em 2:47</p>
       <div class="player" id="player">
         <button class="player__btn" id="playBtn" type="button" aria-describedby="vsl-t" aria-label="Assistir ao vídeo de apresentação do kit, 2 minutos e 47 segundos">
-          <picture><source media="(max-width: 47.99rem)" srcset="assets/vsl-capa-v7-4x5.jpg" width="864" height="1080"><img class="player__capa" src="assets/vsl-capa-v7.jpg" width="1920" height="1080" alt="" decoding="async" fetchpriority="high"></picture>
+          <picture><source media="(max-width: 47.99rem)" srcset="assets/vsl-capa-v7-4x5.webp" type="image/webp" width="720" height="900"><img class="player__capa" src="assets/vsl-capa-v7.webp" width="1280" height="720" alt="" decoding="async" fetchpriority="high"></picture>
           <span class="player__ring" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
           <span class="player__label">Assistir · 2:47</span>
         </button>
@@ -84,7 +85,7 @@
       </div>
       <div class="hero__cta">
         <!-- Âncora de preço + selo 71% OFF (127-37)/127 -->
-        <p class="depor">De <s>R$&nbsp;127</s> por <strong>R$&nbsp;37</strong>, pagamento único <span class="selo">71% OFF</span></p>
+        <p class="depor"><span>De <s>R$&nbsp;127</s> por <strong>R$&nbsp;37</strong>, pagamento único</span> <span class="selo">71% OFF</span></p>
         <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;37 <svg><use href="#i-arrow"/></svg></a>
         <!-- Aviso de escassez da sessão (texto trocado por oferta.js quando o timer zera) -->
         <p class="sessao-nota" data-sessao-aviso>Oferta válida só nesta sessão — se você sair, o valor de R$&nbsp;37 expira.</p>
@@ -102,7 +103,7 @@
       <p class="hero__conteudo"><strong>Alguns dos documentos:</strong> anamnese, avaliação funcional, PEI clínico e educacional, plano de ensino, plano de conduta, termos, prontuário e folhas de registro.</p>
       <figure class="produto">
         <figcaption class="produto__tipo">Painel online <i>+</i> arquivos para baixar</figcaption>
-        <div class="fone"><img src="assets/app/hoje.webp" width="600" height="1200" alt="Tela inicial do painel Kit ABA no celular, com o próximo passo do caso fictício" loading="lazy"></div>
+        <div class="fone"><img src="assets/app/hoje.webp" width="600" height="1200" alt="Tela inicial do painel Kit ABA no celular, com o próximo passo do caso fictício" loading="lazy" decoding="async" fetchpriority="low"></div>
         <ul class="produto__chips" aria-label="O que vem junto"><li><b>43</b> documentos</li><li><b>7</b> bônus</li><li>Word, PDF e Excel</li></ul>
       </figure>
       <p class="pricebar">De R$&nbsp;127 por R$&nbsp;37 em pagamento único, cerca de R$&nbsp;0,86 por documento.</p>
@@ -564,10 +565,10 @@
 <!-- Notificações ilustrativas de vendas (toast inferior esquerdo): conteúdo e regras em prova.js -->
 <div class="vendas" id="vendas" aria-live="polite" aria-atomic="true" aria-label="Notificações ilustrativas de compras"></div>
 
-<script src="config.js"></script>
-<script src="funil.js"></script>
-<script src="script.js"></script>
-<script src="oferta.js"></script>
+<script src="config.js" defer></script>
+<script src="funil.js" defer></script>
+<script src="script.js" defer></script>
+<script src="oferta.js" defer></script>
 <script src="checkout.js" defer></script>
 <script src="depoimentos.js" defer></script>
 <script src="prova.js" defer></script>

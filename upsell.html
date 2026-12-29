@@ -6,9 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Antes de abrir o kit: biblioteca de programas de ensino</title>
 <meta name="theme-color" content="#14302b">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="styles.css" as="style">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
 <script>
@@ -42,8 +41,8 @@
   <img src="assets/upsell-biblioteca.webp" width="360" height="480" alt="Capa da biblioteca de programas de ensino">
 </div>
 </main>
-<script src="config.js"></script>
-<script src="funil.js"></script>
+<script src="config.js" defer></script>
+<script src="funil.js" defer></script>
 <script>
 // "Sim": usa upsellAceite do config.js, se preenchido; senão, checkout.upsell (checkout da Biblioteca na Perfect Pay).
 // Repassa TODOS os parâmetros que chegaram na URL desta página (a Perfect Pay pode mandar identificadores

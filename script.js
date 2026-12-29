@@ -1,11 +1,10 @@
 /* ===== VÍDEO: edite aqui ===== */
 const VIDEO_SRC = "assets/vsl-v7-20261229.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
-const VIDEO_POSTER = "assets/vsl-capa-v7.jpg"; // ex.: "assets/vsl-capa.jpg"
+const VIDEO_POSTER = "assets/vsl-capa-v7.webp"; // ex.: "assets/vsl-capa.jpg"
 // No celular entra a versão em pé (4:5), com o mesmo áudio.
 const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
 const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261229-4x5.mp4" : VIDEO_SRC;
-const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.jpg" : VIDEO_POSTER;
-const VSL_ESPERA_MS = 1500;
+const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.webp" : VIDEO_POSTER;
 /* O link de checkout fica em config.js */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -53,6 +52,17 @@ function openTab(i) {
 (function vitrine() {
   const caixa = document.getElementById("vitrine");
   if (!caixa) return;
+  const iniciar = () => iniciarVitrine(caixa);
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => {
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      iniciar();
+    }, { rootMargin: "320px 0px" });
+    io.observe(caixa);
+  } else iniciar();
+})();
+function iniciarVitrine(caixa) {
   const trilho = $(".vitrine__trilho", caixa);
   const originais = $$(".vitrine__item", trilho);
   const n = originais.length;
@@ -147,7 +157,7 @@ function openTab(i) {
   });
   zoom.addEventListener("click", e => { if (e.target.tagName !== "IMG") zoom.close(); });
   zoom.addEventListener("close", pausar);
-})();
+}
 
 /* ---------- Quiz ---------- */
 const Q = [
@@ -270,15 +280,10 @@ function ligarVideo(video) {
   });
 }
 
-/* Quem já deu play ou pausou nesta visita não recebe play automático de novo. */
 let barraVsl = null;
 let somBtn = null;
-let vslEspera = null;
 function lembrarVsl() {
   try { sessionStorage.setItem("vsl_usou", "1"); } catch (e) {}
-}
-function jaUsouVsl() {
-  try { return sessionStorage.getItem("vsl_usou") === "1"; } catch (e) { return false; }
 }
 
 function ligarSom() {
@@ -298,21 +303,10 @@ function ligarSom() {
   video.focus({ preventScroll: true });
 }
 
-function playAutomatico() {
-  if (vslStarted || jaUsouVsl() || $("#player").hidden) return;
-  if (navigator.connection && navigator.connection.saveData) return; // economia de dados ligada
-  if (document.hidden) {
-    document.addEventListener("visibilitychange", playAutomatico, { once: true });
-    return;
-  }
-  iniciarVsl({ mudo: true });
-}
-
 function iniciarVsl(opcoes) {
   const mudo = !!(opcoes && opcoes.mudo === true);
   if (!VIDEO_SRC || vslStarted) return;
   vslStarted = true;
-  clearTimeout(vslEspera);
   if (!mudo) { lembrarVsl(); etapa("vsl-play"); }
   player.classList.add("is-loading");
   mostrarStatus("Carregando o vídeo…");
@@ -383,8 +377,6 @@ function iniciarVsl(opcoes) {
 }
 
 if (playBtn) {
-  const agendar = () => { vslEspera = setTimeout(playAutomatico, VSL_ESPERA_MS); };
-  if (document.readyState === "complete") agendar(); else window.addEventListener("load", agendar, { once: true });
   playBtn.addEventListener("click", iniciarVsl);
   playBtn.addEventListener("keydown", e => {
     if (e.key === " " || e.key === "Enter") {

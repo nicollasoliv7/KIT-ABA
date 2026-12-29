@@ -7,13 +7,41 @@
 
   /* ---------- Pixel da Meta ---------- */
   var pixelOk = /^\d{5,20}$/.test(String(C.pixelMetaId || "").trim());
+  function prepararFilaPixel() {
+    if (window.fbq) return;
+    var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = [];
+  }
+  function carregarPixel() {
+    if (!pixelOk) return;
+    if (window.fbq && window.fbq.callMethod) return;
+    prepararFilaPixel();
+    if (document.querySelector('script[src="https://connect.facebook.net/en_US/fbevents.js"]')) return;
+    var t = document.createElement("script");
+    t.async = true;
+    t.src = "https://connect.facebook.net/en_US/fbevents.js";
+    var s = document.getElementsByTagName("script")[0];
+    s.parentNode.insertBefore(t, s);
+  }
+  function agendarPixel() {
+    if (!pixelOk) return;
+    var ja = false;
+    var go = function () { if (ja) return; ja = true; carregarPixel(); };
+    try {
+      var obs = new PerformanceObserver(function (lista) {
+        if (lista.getEntries().length) { obs.disconnect(); go(); }
+      });
+      obs.observe({ type: "largest-contentful-paint", buffered: true });
+    } catch (e) {}
+    if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 2000 });
+    window.addEventListener("load", function () { setTimeout(go, 900); }, { once: true });
+    setTimeout(go, 2800);
+  }
   if (pixelOk) {
-    !function (f, b, e, v, n, t, s) {
-      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
-      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = [];
-      t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
-    }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    prepararFilaPixel();
     fbq("init", String(C.pixelMetaId).trim(), { external_id: visitante() });
+    agendarPixel();
   }
   // Identificador aleatório deste navegador (sem dado pessoal). O pixel e a API de Conversões usam o mesmo.
   function visitante() {
