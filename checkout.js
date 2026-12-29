@@ -56,7 +56,9 @@
       "<p><strong>Garantia:</strong> 7 dias. Se não servir, peça o reembolso.</p>" +
       "<p><strong>Suporte:</strong> <a href=\"mailto:" + C.emailSuporte + '">' + C.emailSuporte + "</a></p>" +
       '<p><a href="termos.html" target="_blank">Termos de uso</a> · <a href="privacidade.html" target="_blank">Privacidade</a> · Pagamento processado pela SyncPay.</p></div></div>' +
+      // Aviso de sessão no rodapé fixo do checkout (texto ajustado em atualizar() conforme a oferta)
       '<div class="ck__barra"><p class="ck__erro" role="alert"></p>' +
+      '<p class="ck__aviso ck__aviso--sessao" hidden></p>' +
       '<details><summary><span>Total</span><strong class="ck__total"></strong></summary><ul class="ck__resumo"></ul></details>' +
       '<button class="btn btn--xl ck__pagar" type="submit">Gerar Pix</button></div></form>' +
       '<div class="ck__fim" hidden></div>';
@@ -93,8 +95,21 @@
     }).join("");
     if (cfg.cartao) el(".ck__card").hidden = !cartao();
     el(".ck__pagar").textContent = cartao() ? "Pagar " + brl(soma()) : "Gerar Pix de " + brl(soma());
+    // Aviso de expiração da oferta desta sessão (só aparece nas ofertas kit/downsell/saida, não no upsell)
+    var aviso = el(".ck__aviso--sessao");
+    if (aviso) {
+      var ehUpsell = oferta === "upsell";
+      aviso.hidden = ehUpsell;
+      if (!ehUpsell) {
+        aviso.textContent = oferta === "kit"
+          ? "Oferta de R$ 37 válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira e volta para R$ 127."
+          : "Condição de " + brl(cfg.produtos[oferta].valor) + " válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira.";
+      }
+    }
   }
   function abrir(o) {
+    // Fecha o pop-up de saída (quando existe) para ele não reaparecer atrás do checkout.
+    var sd = document.getElementById("saida"); if (sd && sd.open) sd.close();
     oferta = o;
     if (el(".ck__fim").hidden || !pedido) { pedido = null; voltarAoFormulario(); }
     atualizar();
@@ -174,8 +189,11 @@
     fim.innerHTML = (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado.</p>' : "") + (d.pix
       ? "<h3>Pix gerado: " + brl(d.valor) + "</h3><p>Aponte a câmera do banco para o QR ou use o <b>Pix copia e cola</b>.</p>" +
         '<div class="ck__qr"></div><textarea readonly rows="3" aria-label="Código Pix copia e cola"></textarea>' +
-        '<button type="button" class="btn btn--xl ck__copiar">Copiar código Pix</button><p class="ck__st" role="status">Aguardando o pagamento…</p>'
-      : '<h3>Pagamento em análise</h3><p class="ck__st" role="status">Não pague de novo: a confirmação chega no seu e-mail.</p>');
+        '<button type="button" class="btn btn--xl ck__copiar">Copiar código Pix</button><p class="ck__st" role="status">Aguardando o pagamento…</p>' +
+        // Mensagem de oferta da sessão enquanto o Pix não é pago
+        '<p class="ck__aviso ck__aviso--sessao">Sua oferta de ' + brl(d.valor) + ' só fica garantida depois que o pagamento for confirmado. Se você sair antes de finalizar, ela expira.</p>'
+      : '<h3>Pagamento em análise</h3><p class="ck__st" role="status">Não pague de novo: a confirmação chega no seu e-mail.</p>' +
+        '<p class="ck__aviso ck__aviso--sessao">Sua oferta de ' + brl(d.valor) + ' só fica garantida depois que o pagamento for confirmado. Se você sair antes de finalizar, ela expira.</p>');
     if (d.pix) {
       el("textarea").value = d.pix;
       el(".ck__copiar").onclick = function () {
@@ -234,7 +252,9 @@
     var chave = "funil_purchase_" + id;
     try { if (!sessionStorage.getItem(chave)) { sessionStorage.setItem(chave, "1"); px("Purchase", s.itens, s.valor, id); } } catch (e) {}
     var up = s.itens.indexOf("upsell") === -1, u = cfg.produtos.upsell;
-    el(".ck__fim").innerHTML = "<h3>Pagamento confirmado</h3><p>Os arquivos vão para o seu e-mail. Olhe também o spam.</p>" +
+    // Mensagem após finalizar a compra: a condição valia só para quem finalizasse antes de sair
+    el(".ck__fim").innerHTML = '<p class="ck__aviso ck__aviso--ok">Compra finalizada com a condição desta sessão. Ela era válida somente se você finalizasse a compra agora — se saísse antes, expiraria.</p>' +
+      "<h3>Pagamento confirmado</h3><p>Os arquivos vão para o seu e-mail. Olhe também o spam.</p>" +
       (up ? '<div class="ck__up"><p><strong>Quer os programas já escritos?</strong> ' + u.nome + ": 20 programas, folha de análise de tarefa e checklist, por " + brl(u.valor) +
         '. É uma compra à parte.</p><button type="button" class="btn btn--xl">Sim, gerar Pix de ' + brl(u.valor) + '</button><button type="button" class="link">Não, obrigado</button></div>' : "");
     var b = el(".ck__up button");

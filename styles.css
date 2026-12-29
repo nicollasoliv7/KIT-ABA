@@ -365,9 +365,11 @@ h3{font-size:1.3rem}
 .tabs button{font-size:1rem}
 .receipt__price small,#checkout small,.bump__txt strong{font-size:1rem}
 
-/* Contagem regressiva no topo */
-.urgencia{background:var(--ink);color:#fff;text-align:center;padding:.45rem .75rem;font-size:1rem;font-weight:600;line-height:1.35}
+/* Contagem regressiva no topo (timer de sessão, com barra de progresso) */
+.urgencia{position:relative;background:var(--ink);color:#fff;text-align:center;padding:.45rem .75rem .7rem;font-size:1rem;font-weight:600;line-height:1.35}
 .urgencia strong{color:var(--act);font-variant-numeric:tabular-nums;font-size:1.15em;margin-left:.3rem}
+.urgencia__bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.urgencia__bar span{display:block;height:100%;width:100%;background:var(--act);transform-origin:0 50%;transition:transform .95s linear}
 html{scroll-padding-top:7rem}
 
 /* Pop-up de saída */
@@ -530,4 +532,91 @@ html{scroll-padding-top:7rem}
   .hero .lead,.hero .apoio-linha{order:2;margin-top:0}
   .hero__mais{order:3}
 }
+
+/* =====================================================================
+   OFERTA LOW TICKET R$ 37 — novos componentes (mobile first)
+   Tokens extras: reaproveitam a paleta verde-floresta/laranja do :root.
+   ===================================================================== */
+:root{
+  --alert:#b4472b;            /* vermelho terroso dos avisos (mesmo tom do .saida__tag) */
+  --wa-in:#ffffff;            /* balão recebido */
+  --wa-out:#cfe8d4;           /* balão enviado (verde suave da paleta) */
+  --wa-bg:#e6ede8;            /* fundo do "print" */
+  --shadow:0 14px 30px -12px rgba(20,48,43,.45);
+}
+
+/* ---------- Selo de desconto e aviso de escassez no herói ---------- */
+.selo{display:inline-block;padding:.15rem .55rem;border-radius:999px;background:var(--alert);color:#fff;font-weight:800;font-size:.82rem;letter-spacing:.02em;line-height:1.35;white-space:nowrap;vertical-align:middle}
+.depor .selo{margin-left:.3rem}
+.sessao-nota{margin:0;padding:.5rem .75rem;border-radius:10px;background:#fff4e8;color:var(--alert);box-shadow:inset 0 0 0 1.5px rgba(240,138,60,.55);font-size:.95rem;font-weight:700;line-height:1.4;text-align:center}
+
+/* ---------- Seção da oferta: tag e bloco de âncora (R$ 127 → R$ 37) ---------- */
+.offer__tag{justify-self:start;margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;color:var(--act)}
+.ancora{display:grid;grid-template-columns:auto 1fr;gap:.55rem .75rem;align-items:center;padding:1rem;border-radius:var(--r);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(240,138,60,.55)}
+.ancora__selo{justify-self:start;padding:.25rem .6rem;border-radius:999px;background:var(--act);color:var(--ink);font-weight:800;font-size:.9rem;line-height:1.25;white-space:nowrap}
+.ancora__preco{display:flex;align-items:baseline;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;color:#e3ece7;text-align:right}
+.ancora__preco s{color:#a9bdb5;font-size:1rem}
+.ancora__preco strong{color:#fff;font:800 clamp(1.9rem,7.5vw,2.6rem)/1 var(--sans)}
+.ancora__preco span{font-size:.95rem;color:#c9d6d1}
+.ancora__aviso{grid-column:1 / -1;margin:0;font-size:.95rem;line-height:1.4;color:#f4e3d2}
+
+/* ---------- Pop-up de saída: mensagem de expiração ---------- */
+.saida__msg{color:var(--ink-2);font-size:1rem;line-height:1.45}
+
+/* =====================================================================
+   NOTIFICAÇÕES DE VENDAS — toast fixo no canto inferior esquerdo
+   ===================================================================== */
+.vendas{position:fixed;left:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:25;max-width:min(21rem,calc(100vw - 2.25rem));pointer-events:none;transition:bottom .35s var(--ease)}
+.venda{pointer-events:auto;display:flex;align-items:flex-start;gap:.55rem;padding:.65rem .6rem .65rem .7rem;border-radius:12px;background:var(--paper-3);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);font-size:.9rem;line-height:1.35;opacity:0;translate:-10px 10px;transition:opacity .35s ease,translate .45s var(--ease)}
+.venda--alt{translate:8px 10px;margin-left:.65rem}
+.venda.on{opacity:1;translate:0 0}
+.venda__ico{flex:none;width:1.6rem;height:1.6rem;margin-top:.05rem;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:var(--moss)}
+.venda__ico svg{width:1rem;height:1rem}
+.venda__txt{flex:1;min-width:0;margin:0}
+.venda__txt strong{font-weight:800}
+.venda__cid{color:var(--ink-2)}
+.venda__x{flex:none;width:2rem;height:2rem;margin:-.25rem -.15rem 0 0;border:0;border-radius:50%;background:transparent;color:var(--ink-2);font-size:1.2rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.venda__x:hover{background:var(--paper-2);color:var(--ink)}
+.venda__x:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+@media (max-width:47.99rem){
+  /* No celular, quando a barra fixa de compra (.sticky.on) está visível, o toast sobe para não cobrir o CTA */
+  .vendas.sobe{bottom:calc(5.3rem + env(safe-area-inset-bottom))}
+}
+
+/* =====================================================================
+   PROVA SOCIAL ESTILO WHATSAPP — cards de conversa
+   ===================================================================== */
+.wa{background:var(--paper)}
+.wa__kicker{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;color:var(--moss)}
+.wa__sub{margin-top:.75rem;color:var(--ink-2);max-width:48ch}
+.wa__hint{margin-top:1.1rem;font-size:.88rem;font-weight:600;color:var(--ink-3)}
+.wa__lista{margin-top:.6rem;display:flex;gap:.9rem;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:.25rem .25rem 1rem;margin-inline:-.25rem;scrollbar-width:thin}
+.wa__item{flex:0 0 86%;max-width:22rem;display:flex;scroll-snap-align:center}
+.wa__card{width:100%;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--paper-3);box-shadow:0 0 0 1.5px var(--line),0 18px 34px -22px rgba(20,48,43,.45)}
+.wa__top{display:flex;align-items:center;gap:.7rem;padding:.75rem .9rem;background:var(--moss);color:var(--paper)}
+.wa__av{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;background:var(--sage);color:var(--ink);font-weight:800;font-size:.95rem;letter-spacing:.02em;box-shadow:inset 0 0 0 1px rgba(20,48,43,.15)}
+.wa__who{display:grid;gap:.1rem;min-width:0;line-height:1.25}
+.wa__who strong{font-size:.98rem}
+.wa__who span{font-size:.8rem;color:#d6e5dd}
+.wa__chat{flex:1;display:flex;flex-direction:column;gap:.4rem;padding:.85rem .7rem 1rem;background-color:var(--wa-bg);background-image:radial-gradient(rgba(20,48,43,.06) 1px,transparent 1px);background-size:14px 14px}
+.wa__dia{align-self:center;margin:.05rem 0 .1rem;padding:.15rem .6rem;border-radius:8px;background:rgba(255,255,255,.78);font-size:.72rem;font-weight:700;color:var(--ink-3)}
+.wa__msg{max-width:88%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.35rem;padding:.45rem .6rem .32rem;border-radius:12px;font-size:.92rem;line-height:1.4;box-shadow:0 1px 1px rgba(20,48,43,.14)}
+.wa__msg p{flex:1 1 auto;margin:0}
+.wa__msg span{flex:none;margin-left:auto;font-size:.68rem;line-height:1.2;color:var(--ink-3);white-space:nowrap}
+.wa__msg span i{font-style:normal;font-weight:700;color:var(--moss);letter-spacing:-.18em}
+.wa__msg--in{align-self:flex-start;background:var(--wa-in);color:var(--ink);border-top-left-radius:4px}
+.wa__msg--out{align-self:flex-end;background:var(--wa-out);color:var(--ink);border-top-right-radius:4px}
+.wa__fine{margin-top:.4rem;font-size:.85rem;color:var(--ink-3)}
+@media (min-width:48rem){
+  .wa__hint{display:none}
+  .wa__lista{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;overflow:visible;padding:0;margin:1.75rem 0 0;scroll-snap-type:none}
+  .wa__item{max-width:none}
+}
+
+/* ---------- Aviso de sessão no checkout e na página de obrigado ---------- */
+.ck__aviso{margin:10px 0 6px;padding:10px 12px;border-radius:8px;background:var(--paper-2);color:var(--ink);font-size:.9rem;font-weight:600;line-height:1.4}
+.ck__aviso--sessao{background:#fff4e8;box-shadow:inset 0 0 0 1.5px rgba(240,138,60,.55);margin:0}
+.ck__aviso--ok{background:#e3f0e6;box-shadow:inset 0 0 0 1.5px rgba(47,107,87,.4)}
+.pos__aviso{margin-top:1.25rem;padding:1rem 1.1rem;border-radius:12px;background:var(--paper-2);box-shadow:inset 0 0 0 1.5px var(--line);font-size:1rem;line-height:1.45;color:var(--ink-2)}
+.pos__aviso strong{color:var(--ink)}
 

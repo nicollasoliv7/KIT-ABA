@@ -27,7 +27,11 @@
 <body data-funil="downsell">
 
 <header class="top">
-  <div class="urgencia" id="urgencia">Condição especial encerra em <strong id="urgTempo">08:00</strong></div>
+  <!-- Barra de urgência: timer de 8 min (controlado em oferta.js), com barra de progresso -->
+  <div class="urgencia" id="urgencia">
+    <span>Condição especial encerra em <strong id="urgTempo">08:00</strong></span>
+    <span class="urgencia__bar" aria-hidden="true"><span id="urgBar"></span></span>
+  </div>
 </header>
 
 <main class="wrap volta">

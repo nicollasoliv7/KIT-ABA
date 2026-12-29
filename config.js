@@ -11,9 +11,9 @@ window.CONFIG_FUNIL = {
     kit: "https://go.perfectpay.com.br/PPU38CQIMLP?upsell=true&split=1",
     // Links de checkout próprios de cada bump. Hoje não são usados: na Perfect Pay os bumps
     // aparecem dentro do checkout do kit. Ficam aqui caso um dia sejam vendidos à parte.
-    bump1: "SEU_VALOR_AQUI", // Planilhas de gráficos e acompanhamento, R$ 9
-    bump2: "SEU_VALOR_AQUI", // Organização da rotina do terapeuta, R$ 7
-    bump3: "SEU_VALOR_AQUI", // Textos prontos para família e escola, R$ 12
+    bump1: "SEU_VALOR_AQUI", // Planilhas de gráficos e acompanhamento, R$ 10
+    bump2: "SEU_VALOR_AQUI", // Organização da rotina do terapeuta, R$ 10
+    bump3: "SEU_VALOR_AQUI", // Textos prontos para família e escola, R$ 10
     // Links reserva das páginas de saída (downsell R$ 27 e última condição R$ 19).
     // ATENÇÃO: os links da Perfect Pay abaixo ainda cobram os preços antigos. Atualize antes de publicar.
     downsell: "SEU_VALOR_AQUI",

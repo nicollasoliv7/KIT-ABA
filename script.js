@@ -367,5 +367,5 @@ $$("[data-registro]").forEach(d => {
   });
 });
 
-/* O vídeo atual fala em R$ 17 e "mais de 30 modelos": fica escondido até a nova VSL (config.js). */
+/* Se a VSL ainda não estiver atualizada (config.js: vslAtualizada = false), esconde o player e o kicker. */
 if (!(F.config || {}).vslAtualizada) { $("#player").hidden = true; $("#vsl-t").hidden = true; }

@@ -1,35 +1,69 @@
-/* ===== Contagem regressiva e saída do funil =====
-   Página principal (12 min) -> saiu sem comprar -> downsell.html (8 min) -> recusou -> oferta.html (5 min) -> recusou -> fim.
-   Cada redirecionamento acontece no máximo uma vez por sessão. Quem já comprou nunca vê as duas páginas. */
+/* =====================================================================
+   CONTAGEM REGRESSIVA E SAÍDA DO FUNIL — index.html, downsell.html e oferta.html
+   Fluxo: lp -> (saiu) -> downsell.html (R$ 27) -> (recusou) -> oferta.html (R$ 19) -> fim.
+   Cada redirecionamento acontece no máximo uma vez por sessão. Quem já comprou
+   (localStorage "kit_comprou") nunca vê as duas páginas de saída.
+
+   TIMER: na página principal (data-funil="lp") é um timer de SESSÃO de 20 min
+   que reinicia a cada carregamento. Em downsell/oferta o prazo continua salvo
+   no aparelho (não reinicia ao recarregar; vale por 24 h), como antes.
+
+   SAÍDA (só no LP, desktop):
+   - mouse saindo pelo topo -> pop-up #saida com a oferta desta sessão;
+   - beforeunload -> aviso nativo, uma vez por sessão e só para quem já leu o conteúdo.
+   ===================================================================== */
 (function () {
   var F = window.FUNIL;
   var pagina = document.body.getAttribute("data-funil") || "lp";
-  var MINUTOS = { lp: 12, downsell: 8, volta: 5 }[pagina];
+  var MINUTOS = { lp: 20, downsell: 8, volta: 5 }[pagina];
+  var TOTAL = MINUTOS * 60;
+  var timerSessao = pagina === "lp";
 
   function ler(s, k) { try { return window[s].getItem(k); } catch (e) { return null; } }
   function marcar(s, k, v) { try { window[s].setItem(k, v || "1"); } catch (e) {} }
 
-  /* ---------- Contagem regressiva ----------
-     O prazo fica guardado no aparelho, para recarregar não reiniciar o relógio (vale por 24 h).
-     [PENDENTE] decidir se o preço muda quando zera. Hoje não muda. */
+  /* ---------- Contagem regressiva com barra de progresso ---------- */
   var CHAVE = "kit_prazo_" + pagina;
   var faixa = document.getElementById("urgencia");
   var tempo = document.getElementById("urgTempo");
-  var fim = Number(ler("localStorage", CHAVE)) || 0, timer = 0;
-  if (!fim || Date.now() - fim > 864e5) {
-    fim = Date.now() + MINUTOS * 60000;
-    marcar("localStorage", CHAVE, String(fim));
+  var barra = document.getElementById("urgBar");
+  var fim = 0, timer = 0;
+  if (timerSessao) {
+    try { localStorage.removeItem(CHAVE); } catch (e) {}
+    fim = Date.now() + TOTAL * 1000; // reinicia ao recarregar
+  } else {
+    fim = Number(ler("localStorage", CHAVE)) || 0;
+    if (!fim || Date.now() - fim > 864e5) {
+      fim = Date.now() + TOTAL * 1000;
+      marcar("localStorage", CHAVE, String(fim));
+    }
   }
+
+  function encerrarSessao() {
+    // LP: o prazo da sessão acabou, mas os botões continuam levando ao kit por R$ 37.
+    if (faixa) faixa.innerHTML = 'Oferta desta sessão encerrada — <strong>garanta o seu por R$&nbsp;37</strong>';
+    var avisos = document.querySelectorAll("[data-sessao-aviso]");
+    for (var i = 0; i < avisos.length; i++) {
+      avisos[i].textContent = "O prazo desta sessão acabou. O valor de R$ 37 só vale se a compra for finalizada agora — ao sair, expira.";
+    }
+  }
+
   function relogio() {
-    var s = Math.max(0, Math.round((fim - Date.now()) / 1000));
-    if (s === 0) { clearInterval(timer); faixa.textContent = "Garanta seu kit agora"; return; }
-    tempo.textContent = ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + (s % 60)).slice(-2);
+    var s = Math.max(0, Math.ceil((fim - Date.now()) / 1000));
+    if (tempo) tempo.textContent = ("0" + Math.floor(s / 60)).slice(-2) + ":" + ("0" + (s % 60)).slice(-2);
+    if (barra) barra.style.transform = "scaleX(" + (s / TOTAL).toFixed(4) + ")";
+    if (s <= 0) {
+      clearInterval(timer);
+      if (timerSessao) encerrarSessao();
+      else if (faixa) faixa.textContent = "Garanta seu kit agora";
+    }
   }
   timer = setInterval(relogio, 1000);
   relogio();
 
   /* ---------- Saída pelo botão voltar ---------- */
   var saindo = false;
+  var saindoDoFunil = false; // navegação interna (recusa/redirecionamento): não dispara beforeunload
   var comprou = ler("localStorage", "kit_comprou") === "1";
   var destino = pagina === "lp" ? "downsell.html" : pagina === "downsell" ? "oferta.html" : "";
   var visto = destino === "downsell.html" ? "kit_ds" : "kit_br";
@@ -44,6 +78,7 @@
     // Troca a entrada do histórico: depois de recusar, "voltar" sai do site em vez de reabrir a oferta.
     nao.addEventListener("click", function (e) {
       e.preventDefault();
+      saindoDoFunil = true;
       var ir = function () { location.replace(nao.href); };
       if (!(history.state && history.state.kitTopo)) return ir();
       saindo = true;
@@ -52,19 +87,73 @@
     });
   }
 
-  if (!destino || comprou || ler("sessionStorage", visto)) return;
-  if (!(history.state && history.state.kitTopo)) {
-    history.replaceState({ kitBase: true }, "");
-    history.pushState({ kitTopo: true }, "");
+  var funilAtivo = !!destino && !comprou && !ler("sessionStorage", visto);
+  if (funilAtivo) {
+    if (!(history.state && history.state.kitTopo)) {
+      history.replaceState({ kitBase: true }, "");
+      history.pushState({ kitTopo: true }, "");
+    }
+    // Links internos (#quiz, #oferta) disparam popstate sem estado e são ignorados.
+    addEventListener("popstate", function (e) {
+      if (saindo || !e.state || !e.state.kitBase) return;
+      // Com o checkout aberto, "voltar" só fecha o checkout.
+      var ck = document.querySelector("dialog.ck[open]");
+      if (ck) { ck.close(); history.pushState({ kitTopo: true }, ""); return; }
+      if (ler("sessionStorage", visto) || ler("localStorage", "kit_comprou")) { history.back(); return; }
+      saindoDoFunil = true; // não dispara o beforeunload nesta navegação interna
+      marcar("sessionStorage", visto);
+      location.replace(F ? F.urlComUtmInterna(destino) : destino);
+    });
   }
-  // Links internos (#quiz, #oferta) disparam popstate sem estado e são ignorados.
-  addEventListener("popstate", function (e) {
-    if (saindo || !e.state || !e.state.kitBase) return;
-    // Com o checkout aberto, "voltar" só fecha o checkout.
-    var ck = document.querySelector("dialog.ck[open]");
-    if (ck) { ck.close(); history.pushState({ kitTopo: true }, ""); return; }
-    if (ler("sessionStorage", visto) || ler("localStorage", "kit_comprou")) { history.back(); return; }
-    marcar("sessionStorage", visto);
-    location.replace(F ? F.urlComUtmInterna(destino) : destino);
+
+  /* ---------- Pop-up de saída + beforeunload (somente na página principal) ---------- */
+  if (pagina !== "lp" || comprou) return;
+
+  function jaViuSaida() { return ler("sessionStorage", "kit_saida") === "1"; }
+  function modalAberto() { return !!document.querySelector("dialog[open]"); }
+
+  var caixa = document.getElementById("saida");
+  var inicio = Date.now();
+  if (caixa && typeof caixa.showModal === "function") {
+    caixa.querySelectorAll("[data-fechar]").forEach(function (b) {
+      b.addEventListener("click", function () { caixa.close(); });
+    });
+    document.addEventListener("mouseout", function (e) {
+      if (e.relatedTarget || e.clientY > 0) return;
+      if (Date.now() - inicio < 3000 || jaViuSaida() || modalAberto() || caixa.open) return;
+      marcar("sessionStorage", "kit_saida");
+      var video = document.querySelector("#player video");
+      if (video) video.pause();
+      caixa.showModal();
+      if (F) F.evento("VerOfertaSaida", {}, true);
+    });
+  }
+
+  // Clique em qualquer CTA de compra: fecha o pop-up (se aberto) e marca que o usuário está indo comprar.
+  var indoComprar = false;
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[data-cta]") : null;
+    if (!a) return;
+    indoComprar = true;
+    if (caixa && caixa.open) caixa.close();
+  }, true);
+
+  /* beforeunload: último aviso ao fechar/recarregar a aba.
+     Cuidados para não irritar:
+     - só em computador (mouse/trackpad);
+     - só depois de 25 s na página e de rolar pelo menos 25% do conteúdo;
+     - uma vez por sessão; nunca se o pop-up já apareceu, há modal aberto,
+       o usuário clicou em comprar ou está navegando pelo próprio funil. */
+  var saidaNativa = false;
+  addEventListener("beforeunload", function (e) {
+    if (saidaNativa || saindoDoFunil || indoComprar || jaViuSaida() || modalAberto()) return;
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (Date.now() - inicio < 25000) return;
+    var rolavel = document.documentElement.scrollHeight - innerHeight;
+    if (rolavel <= 0 || (scrollY || document.documentElement.scrollTop) / rolavel < 0.25) return;
+    saidaNativa = true;
+    e.preventDefault();
+    e.returnValue = "A oferta de R$ 37 é válida somente se você finalizar a compra agora. Ao sair, ela expira e você volta para o valor de R$ 127.";
+    return e.returnValue;
   });
 })();

@@ -37,7 +37,11 @@
 <a class="skip" href="#oferta">Ir direto para a oferta</a>
 
 <header class="top">
-  <div class="urgencia" id="urgencia">Oferta especial encerra em <strong id="urgTempo">12:00</strong></div>
+  <!-- Barra de urgência: timer de sessão de 20 min (controlado em oferta.js) -->
+  <div class="urgencia" id="urgencia">
+    <span>Oferta desta sessão termina em <strong id="urgTempo">20:00</strong></span>
+    <span class="urgencia__bar" aria-hidden="true"><span id="urgBar"></span></span>
+  </div>
   <div class="wrap top__in">
     <a class="logo" href="#topo" aria-label="Kit de Documentos para Terapia ABA">
       <span class="logo__mark" aria-hidden="true"></span>
@@ -59,7 +63,8 @@
     </div>
 
     <div class="hero__vsl" id="video">
-      <p class="hero__vsl-kicker" id="vsl-t">Veja o kit em 1 minuto</p>
+      <!-- Copy da VSL: kicker com a duração real do vídeo (1:14) -->
+      <p class="hero__vsl-kicker" id="vsl-t">Veja o kit por dentro em 1:14</p>
       <div class="player" id="player">
         <button class="player__btn" id="playBtn" type="button" aria-describedby="vsl-t" aria-label="Assistir ao vídeo de apresentação do kit, 1 minuto e 14 segundos">
           <picture><source media="(max-width: 47.99rem)" srcset="assets/vsl-capa-4x5.jpg" width="864" height="1080"><img class="player__capa" src="assets/vsl-capa.jpg" width="1920" height="1080" alt="" decoding="async" fetchpriority="high"></picture>
@@ -69,8 +74,11 @@
         <p class="player__status" id="playerStatus" role="status" hidden></p>
       </div>
       <div class="hero__cta">
-        <p class="depor">De <s>R$&nbsp;127</s> por <strong>R$&nbsp;37</strong>, pagamento único</p>
+        <!-- Âncora de preço + selo 71% OFF (127-37)/127 -->
+        <p class="depor">De <s>R$&nbsp;127</s> por <strong>R$&nbsp;37</strong>, pagamento único <span class="selo">71% OFF</span></p>
         <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;37 <svg><use href="#i-arrow"/></svg></a>
+        <!-- Aviso de escassez da sessão (texto trocado por oferta.js quando o timer zera) -->
+        <p class="sessao-nota" data-sessao-aviso>Oferta válida só nesta sessão — se você sair, o valor de R$&nbsp;37 expira.</p>
         <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
         <a class="link" href="#quiz">ou fazer o quiz de 30 segundos</a>
       </div>
@@ -358,9 +366,99 @@
   </div>
 </section>
 
+<!-- ===== Prova social estilo WhatsApp (simulada) — inserida entre "Sobre os modelos" e a oferta =====
+     Nomes, horários e conversas são fictícios (ver aviso no fim da seção). -->
+<section class="wa" id="conversas" aria-labelledby="wa-t">
+  <div class="wrap">
+    <p class="wa__kicker">Quem já usa</p>
+    <h2 id="wa-t">Conversas de quem já abriu o kit</h2>
+    <p class="wa__sub">“Não vou dar tempo”, “estou de férias”, “será que vale?”. Veja o que respondem as terapeutas que compraram.</p>
+    <p class="wa__hint" aria-hidden="true">Arraste as conversas para o lado →</p>
+
+    <ul class="wa__lista">
+      <!-- Card 1: quebra a objeção "não vou ter tempo antes da supervisão" -->
+      <li class="wa__item">
+        <article class="wa__card">
+          <header class="wa__top">
+            <span class="wa__av" aria-hidden="true">CR</span>
+            <div class="wa__who"><strong>Camila Rocha</strong><span>Terapeuta ABA · há 2 h</span></div>
+          </header>
+          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Camila Rocha">
+            <p class="wa__dia">Hoje</p>
+            <div class="wa__msg wa__msg--in"><p>Oi! Achei que não ia dar tempo de montar o PEI antes da supervisão de amanhã…</p><span>09:12</span></div>
+            <div class="wa__msg wa__msg--in"><p>Mas abri o PEI clínico com o mini guia e já estou preenchendo. Me salvou 🙌</p><span>09:13</span></div>
+            <div class="wa__msg wa__msg--out"><p>Que bom, Camila! Qualquer dúvida me chama.</p><span>09:15 <i>✓✓</i></span></div>
+            <div class="wa__msg wa__msg--in"><p>Obrigada! Já mandei o link pra minha equipe.</p><span>09:16</span></div>
+          </div>
+        </article>
+      </li>
+
+      <!-- Card 2: quebra a objeção "será que vale o preço?" e cita o orderbump de Planilhas de Gráficos -->
+      <li class="wa__item">
+        <article class="wa__card">
+          <header class="wa__top">
+            <span class="wa__av" aria-hidden="true">RM</span>
+            <div class="wa__who"><strong>Rodrigo Martins</strong><span>Psicólogo · há 5 h</span></div>
+          </header>
+          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Rodrigo Martins">
+            <p class="wa__dia">Hoje</p>
+            <div class="wa__msg wa__msg--in"><p>Fechei o kit ontem e peguei junto o adicional das Planilhas de Gráficos e Acompanhamento.</p><span>14:02</span></div>
+            <div class="wa__msg wa__msg--in"><p>Joguei os dados da sessão e o gráfico saiu pronto. Não preciso mais montar do zero.</p><span>14:03</span></div>
+            <div class="wa__msg wa__msg--out"><p>Boa, Rodrigo! O registro e o acompanhamento ficam no mesmo lugar.</p><span>14:06</span></div>
+            <div class="wa__msg wa__msg--in"><p>Valeu cada centavo. Já usei com dois pacientes.</p><span>14:07</span></div>
+          </div>
+        </article>
+      </li>
+
+      <!-- Card 3: quebra as objeções "estou de férias / deixo para depois" e "R$ 37 é pouco, será que vem bastante?" -->
+      <li class="wa__item">
+        <article class="wa__card">
+          <header class="wa__top">
+            <span class="wa__av" aria-hidden="true">JP</span>
+            <div class="wa__who"><strong>Juliana Prado</strong><span>Analista do Comportamento · há 1 dia</span></div>
+          </header>
+          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Juliana Prado">
+            <p class="wa__dia">Ontem</p>
+            <div class="wa__msg wa__msg--in"><p>Tô de férias e quase deixei pra comprar quando voltasse kkk</p><span>08:40</span></div>
+            <div class="wa__msg wa__msg--in"><p>Ainda bem que não. Abri o painel pelo celular e já usei o plano de ensino hoje.</p><span>08:41</span></div>
+            <div class="wa__msg wa__msg--out"><p>Aproveita as férias e volta com tudo pronto 😄</p><span>08:44 <i>✓✓</i></span></div>
+            <div class="wa__msg wa__msg--in"><p>Por R$ 37 achei que viria pouca coisa. São 43 documentos e 7 bônus, né? É bem mais do que eu esperava kkk</p><span>08:45</span></div>
+          </div>
+        </article>
+      </li>
+
+      <!-- Card 4: quebra a objeção de quem supervisiona equipe; cita os orderbumps de Textos prontos e Rotina -->
+      <li class="wa__item">
+        <article class="wa__card">
+          <header class="wa__top">
+            <span class="wa__av" aria-hidden="true">FL</span>
+            <div class="wa__who"><strong>Fernanda Lima</strong><span>Supervisora ABA · há 1 dia</span></div>
+          </header>
+          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Fernanda Lima">
+            <p class="wa__dia">Ontem</p>
+            <div class="wa__msg wa__msg--in"><p>Fernanda aqui, da clínica. Peguei o kit com o adicional de Textos prontos pra família e escola e o de Organização da rotina.</p><span>19:20</span></div>
+            <div class="wa__msg wa__msg--in"><p>Mandei o combinado sobre faltas e atrasos pra uma mãe e ela entendeu de primeira.</p><span>19:21</span></div>
+            <div class="wa__msg wa__msg--out"><p>Que ótimo! A agenda semanal e o checklist de materiais também ajudam na rotina.</p><span>19:24 <i>✓✓</i></span></div>
+            <div class="wa__msg wa__msg--in"><p>Já imprimi os dois. E o painel abriu certinho no celular, obrigada!</p><span>19:25</span></div>
+          </div>
+        </article>
+      </li>
+    </ul>
+
+    <p class="wa__fine">Conversas ilustrativas, com nomes e horários fictícios, para mostrar situações reais de uso do kit.</p>
+  </div>
+</section>
+
 <section class="offer" id="oferta" aria-labelledby="offer-t">
   <div class="wrap offer__in">
-    <h2 id="offer-t">De <s>R$&nbsp;127</s> por R$&nbsp;37</h2>
+    <p class="offer__tag">Oferta só nesta sessão</p>
+    <h2 id="offer-t">R$&nbsp;37, uma vez só</h2>
+    <!-- Âncora de preço: R$ 127 riscado → R$ 37 à vista. Selo 71% OFF = (127-37)/127. -->
+    <div class="ancora" aria-label="De 127 reais por 37 reais à vista, 71% de desconto">
+      <span class="ancora__selo">71% OFF</span>
+      <p class="ancora__preco"><s>R$&nbsp;127</s> <strong>R$&nbsp;37</strong><span>à vista</span></p>
+      <p class="ancora__aviso" data-sessao-aviso>Oferta válida apenas nesta sessão — se você sair, o valor de R$&nbsp;37 expira e volta para R$&nbsp;127.</p>
+    </div>
     <p class="offer__sub">Modelos para avaliação, planejamento, intervenção e registro, com apoio para organizar resultados do <strong>VB-MAPP</strong> e do <strong>Portage</strong>.</p>
     <img class="mock mock--oferta" src="assets/capa-pagina.webp" width="560" height="640" loading="lazy" alt="Capa do kit com folhas de anamnese e PEI">
     <div class="receipt">
@@ -413,12 +511,25 @@
   <a class="btn btn--sm" href="#" data-cta data-checkout tabindex="-1">Quero meu kit</a>
 </div>
 
+<!-- Pop-up de saída (mouse saindo pelo topo no computador): a oferta de R$ 37 expira ao sair -->
+<dialog class="saida" id="saida" aria-labelledby="saida-t">
+  <button class="saida__x" type="button" data-fechar aria-label="Fechar">×</button>
+  <p class="saida__tag">Oferta só nesta sessão</p>
+  <h2 id="saida-t">Espere! Sua oferta de R$&nbsp;37 expira ao sair</h2>
+  <p class="saida__msg">A oferta de R$&nbsp;37 é válida somente se você finalizar a compra agora. Ao sair, ela expira e você volta para o valor de R$&nbsp;127.</p>
+  <p class="saida__preco"><s>R$&nbsp;127,00</s> <strong>R$&nbsp;37,00</strong></p>
+  <a class="btn btn--xl" id="saidaBtn" href="#" data-cta>Quero garantir por R$&nbsp;37</a>
+  <button class="link" type="button" data-fechar>Não, obrigado</button>
+</dialog>
 
+<!-- Notificações de vendas (toast inferior esquerdo): conteúdo e regras em prova.js -->
+<div class="vendas" id="vendas" aria-live="polite" aria-atomic="true"></div>
 
 <script src="config.js"></script>
 <script src="funil.js"></script>
 <script src="script.js"></script>
 <script src="oferta.js"></script>
 <script src="checkout.js" defer></script>
+<script src="prova.js" defer></script>
 </body>
 </html>
