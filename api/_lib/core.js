@@ -94,13 +94,14 @@ async function entregar(id, p) {
   const lista = p.itens.map(i => {
     const url = env[PRODUTOS[i].link];
     if (!url) throw new Error("falta " + PRODUTOS[i].link);
-    return `<li><a href="${esc(url)}">${esc(PRODUTOS[i].nome)}</a></li>`;
+    const rotulo = PRODUTOS[i].link === "LINK_KIT" ? "Abrir meu painel do Kit ABA" : PRODUTOS[i].nome;
+    return `<li><a href="${esc(url)}">${esc(rotulo)}</a></li>`;
   }).join("");
   const r = await fetch("https://api.resend.com/emails", { method: "POST",
     headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "entrega-" + id },
     body: JSON.stringify({ from: env.EMAIL_FROM, to: [p.cliente.email], reply_to: env.EMAIL_SUPORTE || undefined,
-      subject: "Seus arquivos do Kit ABA",
-      html: `<p>Olá, ${esc(p.cliente.name.split(" ")[0])}. Pagamento confirmado.</p><p>Baixe aqui:</p><ul>${lista}</ul><p>Você tem 7 dias de garantia: se não servir, responda este e-mail.</p>` }) });
+      subject: "Seu painel do Kit ABA está liberado",
+      html: `<p>Olá, ${esc(p.cliente.name.split(" ")[0])}. Pagamento confirmado.</p><ul>${lista}</ul><p>O painel abre no celular ou no computador; na primeira vez ele pergunta o seu nome. Guarde este e-mail para voltar.</p><p>Você tem 7 dias de garantia: se não servir, responda este e-mail.</p>` }) });
   if (!r.ok) throw new Error("e-mail " + r.status);
 }
 
