@@ -13,13 +13,34 @@
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = [];
       t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
     }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-    fbq("init", String(C.pixelMetaId).trim());
+    fbq("init", String(C.pixelMetaId).trim(), { external_id: visitante() });
   }
+  // Identificador aleatório deste navegador (sem dado pessoal). O pixel e a API de Conversões usam o mesmo.
+  function visitante() {
+    var v = "";
+    try { v = localStorage.getItem("kit_vid") || ""; } catch (e) {}
+    if (!/^[0-9a-f]{64}$/.test(v)) {
+      v = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+      try { localStorage.setItem("kit_vid", v); } catch (e) {}
+    }
+    return v;
+  }
+  // Guarda o clique do anúncio no cookie _fbc (formato da Meta), caso o pixel seja bloqueado ou demore.
+  (function () {
+    var id = new URLSearchParams(location.search).get("fbclid");
+    if (!id || !/^[\w.-]+$/.test(id)) return;
+    var m = document.cookie.match("(?:^|; )_fbc=([^;]*)");
+    if (m && m[1].split(".").slice(3).join(".") === id) return;
+    document.cookie = "_fbc=fb.1." + Date.now() + "." + id + "; max-age=" + 90 * 86400 + "; path=/; SameSite=Lax";
+  })();
   function evento(nome, dados, personalizado) {
     if (!pixelOk || typeof window.fbq !== "function") return;
     fbq(personalizado ? "trackCustom" : "track", nome, dados || {});
   }
   evento("PageView");
+  // ViewContent nas páginas de venda, com a oferta e o valor de cada uma.
+  var OFERTA = { lp: "kit", downsell: "downsell", volta: "saida" }[document.body && document.body.getAttribute("data-funil")];
+  if (OFERTA) evento("ViewContent", { content_ids: [OFERTA], content_type: "product", content_name: C.produto, value: precos[OFERTA], currency: "BRL" });
 
   /* ---------- UTMs e parâmetros de rastreio ---------- */
   var RASTREIO = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "src", "sck", "fbclid"];
@@ -65,7 +86,7 @@
   }
 
   window.FUNIL = {
-    config: C, configurado: ok, evento: evento, pixelAtivo: pixelOk,
+    config: C, configurado: ok, evento: evento, pixelAtivo: pixelOk, visitante: visitante,
     montarUrlCheckout: montarUrlCheckout, urlCheckoutKit: urlCheckoutKit,
     urlComUtmInterna: urlComUtmInterna, utms: utmsGuardadas, precos: precos
   };

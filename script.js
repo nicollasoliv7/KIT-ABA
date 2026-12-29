@@ -44,9 +44,7 @@ if (F.configurado((F.config || {}).emailSuporte)) {
   $("#footSuporte").hidden = false;
 }
 
-const PRECO_KIT = (F.precos || {}).kit || 37;
-
-F.evento("ViewContent", { content_name: (F.config || {}).produto, value: PRECO_KIT, currency: "BRL" });
+// ViewContent sai do funil.js (vale para todas as páginas de venda).
 
 /* ---------- Abas do kit ---------- */
 const tabs = $$('[role=tab]');

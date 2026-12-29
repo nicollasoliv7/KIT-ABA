@@ -73,18 +73,23 @@ export async function sync(caminho, corpo) {
 
 /* ---------- Meta: API de Conversões (mesmo event_id do pixel, para não contar duas vezes) ---------- */
 const hash = v => crypto.createHash("sha256").update(v).digest("hex");
-export async function meta(evento, id, p) {
-  if (demo() || !env.META_CAPI_TOKEN || !env.META_PIXEL_ID) return;
+// Devolve true só quando a Meta aceitou o evento.
+export async function meta(evento, id, p, quando) {
+  if (demo() || !env.META_CAPI_TOKEN || !env.META_PIXEL_ID) return false;
   const fone = p.cliente.phone.length <= 11 ? "55" + p.cliente.phone : p.cliente.phone;
-  const corpo = { data: [{ event_name: evento, event_time: Math.floor(Date.now() / 1000), event_id: id, action_source: "website",
+  const nomes = p.cliente.name.toLowerCase().replace(/[^\p{L}\p{M}\s]/gu, "").trim().split(/\s+/);
+  const corpo = { data: [{ event_name: evento, event_time: Math.floor((Date.parse(quando) || Date.now()) / 1000), event_id: id, action_source: "website",
     event_source_url: p.pagina,
-    user_data: { em: [hash(p.cliente.email)], ph: [hash(fone)], client_ip_address: p.ip, client_user_agent: p.ua, fbp: p.fbp || undefined, fbc: p.fbc || undefined },
-    custom_data: { currency: "BRL", value: p.valor, content_ids: p.itens, content_type: "product" } }],
+    user_data: { em: [hash(p.cliente.email)], ph: [hash(fone)], fn: [hash(nomes[0] || "")], ln: [hash(nomes.length > 1 ? nomes[nomes.length - 1] : "")],
+      country: [hash("br")], external_id: p.vid ? [p.vid] : undefined,
+      client_ip_address: p.ip, client_user_agent: p.ua, fbp: p.fbp || undefined, fbc: p.fbc || undefined },
+    custom_data: { currency: "BRL", value: p.valor, content_ids: p.itens, content_type: "product", num_items: p.itens.length, order_id: evento === "Purchase" ? id : undefined } }],
     access_token: env.META_CAPI_TOKEN };
   if (env.META_TEST_CODE) corpo.test_event_code = env.META_TEST_CODE;
   const r = await fetch(`https://graph.facebook.com/${env.META_API_VERSION || "v23.0"}/${env.META_PIXEL_ID}/events`,
-    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo), signal: AbortSignal.timeout(4000) });
   if (!r.ok) console.error("CAPI", evento, r.status);
+  return r.ok;
 }
 
 /* ---------- Entrega por e-mail (Resend) ---------- */
@@ -115,12 +120,16 @@ export async function aplicarStatus(id, status) {
     if (status === "completed") p.pagoEm = p.pagoEm || new Date().toISOString();
     await gravar("pedido:" + id, p);
   }
+  // Purchase para a Meta: não depende do e-mail de entrega. A trava vira a marca de "já enviado".
+  if (p.status === "completed" && await travar("capi:" + id, DIAS_90)) {
+    const ok = await meta("Purchase", id, p, p.pagoEm).catch(e => console.error("CAPI", e.message));
+    if (!ok) await apagar("capi:" + id);
+  }
   if (p.status === "completed" && !p.entregue && await travar("entrega:" + id, 120)) {
     try {
       await entregar(id, p);
       p.entregue = true;
       await gravar("pedido:" + id, p);
-      await meta("Purchase", id, p).catch(e => console.error("CAPI", e.message));
     } finally { await apagar("entrega:" + id); }
   }
   return p;

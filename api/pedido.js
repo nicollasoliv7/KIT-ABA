@@ -42,7 +42,7 @@ export async function POST(req) {
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "src", "sck", "fbclid"])
     if (b.utm && b.utm[k]) utm[k] = txt(b.utm[k]);
   const p = { status: "pending", metodo, itens, valor: total(itens), cliente, utm: base ? base.utm : utm,
-    fbp: txt(b.fbp), fbc: txt(b.fbc), ip, ua: txt(req.headers.get("user-agent"), 512), pagina: txt(b.pagina, 500),
+    fbp: txt(b.fbp) || base?.fbp || "", fbc: txt(b.fbc) || base?.fbc || "", vid: /^[0-9a-f]{64}$/.test(b.vid) ? b.vid : base?.vid || "", ip, ua: txt(req.headers.get("user-agent"), 512), pagina: txt(b.pagina, 500),
     criadoEm: new Date().toISOString() };
   const descricao = "Kit ABA " + itens.join("+");
 
@@ -69,7 +69,9 @@ export async function POST(req) {
     }
     await gravar("pedido:" + id, p);
     await indexar(id);
-    if (!base) await meta("InitiateCheckout", txt(b.eventoCheckout, 60) || "ic-" + id, p).catch(() => {});
+    // Os mesmos IDs do navegador, para a Meta contar uma vez só.
+    await Promise.all([meta("InitiateCheckout", txt(b.eventoCheckout, 60) || "ic-" + id, p), meta("AddPaymentInfo", "api-" + id, p)])
+      .catch(e => console.error("CAPI", e.message));
     return json({ id, status: "pending", valor: p.valor, itens, pix: pix || null });
   } catch (e) {
     console.error("pedido", e.message);

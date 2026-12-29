@@ -17,7 +17,13 @@
     return fetch(u, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : {})
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.erro || "Erro. Tente de novo."); return d; }); });
   }
-  function px(nome, dados, id) { if (window.fbq) fbq("track", nome, dados, { eventID: id }); }
+  function px(nome, lista, valor, id) {
+    if (window.fbq) fbq("track", nome, { content_ids: lista, content_type: "product", num_items: lista.length, value: valor, currency: "BRL" }, { eventID: id });
+  }
+  // Dados de rastreio que vão junto com o pedido (o servidor repassa à Meta).
+  function rastreio() {
+    return { utm: F.utms(), fbp: cookie("_fbp"), fbc: cookie("_fbc"), vid: F.visitante(), pagina: location.href };
+  }
 
   api("/api/config").then(function (d) { if (d.ativo) { cfg = d; montar(); } }).catch(function () {});
 
@@ -94,7 +100,7 @@
     atualizar();
     if (!eventoIC) {
       eventoIC = "ic-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10);
-      px("InitiateCheckout", { value: soma(), currency: "BRL" }, eventoIC);
+      px("InitiateCheckout", itens(), soma(), eventoIC);
     }
     dlg.showModal();
   }
@@ -153,10 +159,11 @@
     botao.textContent = cartao() ? "Processando o cartão…" : "Gerando o Pix…";
     var corpo = { nome: f.nome.value, email: f.email.value, cpf: f.cpf.value, telefone: f.telefone.value,
       oferta: oferta, bumps: itens().slice(1), metodo: cartao() ? "cartao" : "pix",
-      utm: F.utms(), fbp: cookie("_fbp"), fbc: cookie("_fbc"), pagina: location.href, eventoCheckout: eventoIC };
+      eventoCheckout: eventoIC };
+    Object.assign(corpo, rastreio());
     (cartao() ? tokenizar(f).then(function (t) { corpo.cardToken = t; }) : Promise.resolve())
       .then(function () { return api("/api/pedido", corpo); })
-      .then(function (d) { botao.disabled = false; atualizar(); esperar(d); })
+      .then(function (d) { botao.disabled = false; atualizar(); if (d.id) px("AddPaymentInfo", d.itens, d.valor, "api-" + d.id); esperar(d); })
       .catch(function (x) { botao.disabled = false; atualizar(); erro.textContent = x.message === "Failed to fetch" ? "Sem conexão. Confira a internet e tente de novo." : x.message; });
   }
 
@@ -225,7 +232,7 @@
     clearInterval(timer); clearTimeout(prazoPix);
     try { localStorage.setItem("kit_comprou", "1"); } catch (e) {}
     var chave = "funil_purchase_" + id;
-    try { if (!sessionStorage.getItem(chave)) { sessionStorage.setItem(chave, "1"); px("Purchase", { value: s.valor, currency: "BRL" }, id); } } catch (e) {}
+    try { if (!sessionStorage.getItem(chave)) { sessionStorage.setItem(chave, "1"); px("Purchase", s.itens, s.valor, id); } } catch (e) {}
     var up = s.itens.indexOf("upsell") === -1, u = cfg.produtos.upsell;
     el(".ck__fim").innerHTML = "<h3>Pagamento confirmado</h3><p>Os arquivos vão para o seu e-mail. Olhe também o spam.</p>" +
       (up ? '<div class="ck__up"><p><strong>Quer os programas já escritos?</strong> ' + u.nome + ": 20 programas, folha de análise de tarefa e checklist, por " + brl(u.valor) +
@@ -235,7 +242,11 @@
     el(".ck__up .link").onclick = function () { el(".ck__up").remove(); };
     b.onclick = function () {
       b.disabled = true; b.textContent = "Gerando o Pix…";
-      api("/api/pedido", { upsellDe: id, pagina: location.href }).then(esperar).catch(function (x) { b.disabled = false; b.textContent = x.message; });
+      var ic = "ic-up-" + id;
+      px("InitiateCheckout", ["upsell"], u.valor, ic);
+      api("/api/pedido", Object.assign({ upsellDe: id, eventoCheckout: ic }, rastreio()))
+        .then(function (d) { if (d.id) px("AddPaymentInfo", d.itens, d.valor, "api-" + d.id); esperar(d); })
+        .catch(function (x) { b.disabled = false; b.textContent = x.message; });
     };
   }
 })();
