@@ -46,26 +46,73 @@ if (F.configurado((F.config || {}).emailSuporte)) {
 
 // ViewContent sai do funil.js (vale para todas as páginas de venda).
 
-/* ---------- Abas do kit ---------- */
-const tabs = $$('[role=tab]');
-function openTab(i, focus) {
-  tabs.forEach((t, n) => {
-    const on = n === i;
-    t.setAttribute("aria-selected", on);
-    t.tabIndex = on ? 0 : -1;
-    const p = $("#" + t.getAttribute("aria-controls"));
-    p.hidden = !on;
-    if (on) { p.classList.remove("flash"); void p.offsetWidth; p.classList.add("flash"); }
-  });
-  if (focus) tabs[i].focus();
+/* ---------- Vitrine "Veja o que tem dentro" ---------- */
+function openTab(i) {
+  $$("[data-parte]").forEach(d => d.open = +d.dataset.parte === i);
 }
-tabs.forEach((t, i) => {
-  t.addEventListener("click", () => openTab(i));
-  t.addEventListener("keydown", e => {
-    const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (k) { e.preventDefault(); openTab((i + k + tabs.length) % tabs.length, true); }
+(function vitrine() {
+  const caixa = document.getElementById("vitrine");
+  if (!caixa) return;
+  const trilho = $(".vitrine__trilho", caixa);
+  const originais = $$(".vitrine__item", trilho);
+  const n = originais.length;
+  const reduz = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Uma cópia de cada lado deixa o carrossel sem fim.
+  const copia = li => {
+    const c = li.cloneNode(true);
+    c.setAttribute("aria-hidden", "true");
+    c.querySelector("button").tabIndex = -1;
+    return c;
+  };
+  originais.slice().reverse().forEach(li => trilho.prepend(copia(li)));
+  originais.forEach(li => trilho.append(copia(li)));
+  const itens = $$(".vitrine__item", trilho);
+  const alvo = i => itens[i].offsetLeft - (trilho.clientWidth - itens[i].offsetWidth) / 2;
+  const atual = () => {
+    let melhor = 0;
+    itens.forEach((_, i) => { if (Math.abs(alvo(i) - trilho.scrollLeft) < Math.abs(alvo(melhor) - trilho.scrollLeft)) melhor = i; });
+    return melhor;
+  };
+  const ir = (i, suave) => trilho.scrollTo({ left: alvo(i), behavior: suave && !reduz.matches ? "smooth" : "instant" });
+  ir(n);
+  window.addEventListener("resize", () => ir(atual()));
+
+  let espera = null;
+  trilho.addEventListener("scroll", () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => {
+      const i = atual();
+      if (i < n) ir(i + n); else if (i >= 2 * n) ir(i - n);
+    }, 140);
+  }, { passive: true });
+
+  let visivel = false, pausaAte = 0, emCima = false;
+  const pausar = () => { pausaAte = Date.now() + 6000; };
+  ["pointerdown", "touchstart", "wheel", "keydown", "focusin"].forEach(e => caixa.addEventListener(e, pausar, { passive: true }));
+  caixa.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") emCima = true; });
+  caixa.addEventListener("pointerleave", () => { emCima = false; });
+  new IntersectionObserver(es => { visivel = es[0].isIntersecting; }, { threshold: .4 }).observe(caixa);
+  setInterval(() => {
+    if (!visivel || emCima || document.hidden || reduz.matches || zoom.open || Date.now() < pausaAte) return;
+    ir(atual() + 1, true);
+  }, 3000);
+
+  $(".vitrine__seta--ant", caixa).addEventListener("click", () => { pausar(); ir(atual() - 1, true); });
+  $(".vitrine__seta--prox", caixa).addEventListener("click", () => { pausar(); ir(atual() + 1, true); });
+
+  const zoom = document.getElementById("zoom");
+  trilho.addEventListener("click", e => {
+    const img = e.target.closest("button")?.querySelector("img");
+    if (!img) return;
+    pausar();
+    const grande = $("img", zoom);
+    grande.src = img.src;
+    grande.alt = img.alt;
+    zoom.showModal();
   });
-});
+  zoom.addEventListener("click", e => { if (e.target.tagName !== "IMG") zoom.close(); });
+  zoom.addEventListener("close", pausar);
+})();
 
 /* ---------- Quiz ---------- */
 const Q = [

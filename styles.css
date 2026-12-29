@@ -620,3 +620,36 @@ html{scroll-padding-top:7rem}
 .pos__aviso{margin-top:1.25rem;padding:1rem 1.1rem;border-radius:12px;background:var(--paper-2);box-shadow:inset 0 0 0 1.5px var(--line);font-size:1rem;line-height:1.45;color:var(--ink-2)}
 .pos__aviso strong{color:var(--ink)}
 
+/* Vitrine "Veja o que tem dentro" */
+.kit__topo{text-align:center}
+.kit__selo{display:inline-block;margin-bottom:.9rem;padding:.35rem 1rem;border-radius:999px;background:var(--ink);color:var(--paper);font-size:.85rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.kit__topo mark{color:inherit;background:linear-gradient(transparent 68%,var(--act) 68%,var(--act) 92%,transparent 92%)}
+.kit__topo .sub{margin-inline:auto}
+.vitrine{position:relative;margin-top:1.5rem}
+.vitrine__trilho{--w:min(76vw,290px);display:flex;gap:14px;margin:0;padding:12px 0 26px;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.vitrine__trilho::-webkit-scrollbar{display:none}
+.vitrine__item{flex:0 0 var(--w);scroll-snap-align:center}
+.vitrine__item button{display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:#fff;cursor:zoom-in;box-shadow:0 16px 26px -16px rgba(20,48,43,.55),0 0 0 1px rgba(20,48,43,.1)}
+.vitrine__item img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:contain}
+.vitrine__seta{display:none;position:absolute;top:50%;z-index:2;width:3rem;height:3rem;margin-top:-2rem;border:0;border-radius:50%;background:var(--ink);color:var(--paper);font:400 2rem/1 var(--sans);cursor:pointer;box-shadow:0 8px 18px -6px rgba(0,0,0,.5)}
+.vitrine__seta--ant{left:max(.75rem,calc(50% - 36rem))}
+.vitrine__seta--prox{right:max(.75rem,calc(50% - 36rem))}
+.kit__frase{text-align:center;font-weight:700;color:var(--moss);margin-inline:auto;max-width:40ch}
+.passos{display:grid;gap:.8rem;margin:1.5rem 0 0;padding:0;list-style:none;text-align:center}
+.passos li{padding:1.25rem 1rem;border-radius:16px;background:#fff;box-shadow:0 14px 28px -20px rgba(20,48,43,.55),0 0 0 1px rgba(20,48,43,.08)}
+.passos svg{width:3rem;height:3rem;padding:.65rem;border-radius:12px;background:var(--ink);color:var(--act)}
+.passos h3{margin-top:.6rem;font-size:1.15rem}
+.passos p{margin-top:.3rem;color:var(--ink-2);font-size:1rem}
+.kit__listas{margin-top:2rem;display:grid;gap:.6rem}
+.kit__listas>p{font-weight:700}
+.kit__listas details{border-radius:12px;background:var(--ink);color:var(--paper);padding:.9rem 1.1rem}
+.kit__listas summary{cursor:pointer;font-weight:700;color:inherit}
+.zoom{padding:0;border:0;background:transparent;max-width:min(94vw,600px);max-height:92vh;overflow:visible}
+.zoom::backdrop{background:rgba(10,28,24,.86)}
+.zoom img{display:block;width:auto;height:auto;max-width:94vw;max-height:88vh;margin:auto;border-radius:14px}
+.zoom__fechar{position:fixed;top:.75rem;right:.75rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:var(--paper);color:var(--ink);font-size:1.7rem;line-height:1;cursor:pointer}
+@media (min-width:48rem){
+  .vitrine__seta{display:block}
+  .passos{grid-template-columns:repeat(3,1fr)}
+}
+

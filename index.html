@@ -134,28 +134,37 @@
 </section>
 
 <section class="kit" id="kit" aria-labelledby="kit-t">
+  <div class="wrap kit__topo">
+    <p class="kit__selo">Por dentro do kit</p>
+    <h2 id="kit-t">Veja o que tem <mark>dentro</mark></h2>
+    <p class="sub">43 documentos e 7 bônus na ordem do caso, da primeira entrevista ao registro da evolução.</p>
+  </div>
+
+  <div class="vitrine" id="vitrine" role="region" aria-roledescription="carrossel" aria-label="Páginas e telas do kit">
+    <button type="button" class="vitrine__seta vitrine__seta--ant" aria-label="Cartão anterior">&#8249;</button>
+    <ul class="vitrine__trilho" tabindex="0">
+      <li class="vitrine__item"><button type="button" aria-label="Ampliar: Capa do kit, com 43 documentos e 7 bônus"><img src="assets/dentro/01.webp" width="600" height="800" alt="Capa do kit, com 43 documentos e 7 bônus" loading="lazy" decoding="async"></button></li>
+      <li class="vitrine__item"><button type="button" aria-label="Ampliar: Exemplo fictício preenchido do formulário ABC"><img src="assets/dentro/02.webp" width="600" height="800" alt="Exemplo fictício preenchido do formulário ABC" loading="lazy" decoding="async"></button></li>
+      <li class="vitrine__item"><button type="button" aria-label="Ampliar: Exemplo fictício preenchido do PEI clínico"><img src="assets/dentro/03.webp" width="600" height="800" alt="Exemplo fictício preenchido do PEI clínico" loading="lazy" decoding="async"></button></li>
+      <li class="vitrine__item"><button type="button" aria-label="Ampliar: Exemplo fictício preenchido do plano de conduta"><img src="assets/dentro/04.webp" width="600" height="800" alt="Exemplo fictício preenchido do plano de conduta" loading="lazy" decoding="async"></button></li>
+      <li class="vitrine__item"><button type="button" aria-label="Ampliar: Exemplo fictício da folha de registro"><img src="assets/dentro/05.webp" width="600" height="800" alt="Exemplo fictício da folha de registro" loading="lazy" decoding="async"></button></li>
+      <li class="vitrine__item"><button type="button" aria-label="Ampliar: Painel do kit aberto no celular"><img src="assets/dentro/06.webp" width="600" height="800" alt="Painel do kit aberto no celular" loading="lazy" decoding="async"></button></li>
+      <li class="vitrine__item"><button type="button" aria-label="Ampliar: Os 7 bônus do kit"><img src="assets/dentro/07.webp" width="600" height="800" alt="Os 7 bônus do kit" loading="lazy" decoding="async"></button></li>
+    </ul>
+    <button type="button" class="vitrine__seta vitrine__seta--prox" aria-label="Próximo cartão">&#8250;</button>
+  </div>
+  <dialog class="zoom" id="zoom" aria-label="Cartão ampliado"><button type="button" class="zoom__fechar" aria-label="Fechar">&#215;</button><img alt=""></dialog>
+
   <div class="wrap">
-    <h2 id="kit-t">Veja o que tem dentro</h2>
-    <p class="sub">43 documentos em quatro partes. Escolha uma e toque na folha.</p>
-
-    <div class="tabs" role="tablist" aria-label="Partes do kit">
-      <button role="tab" id="t0" aria-controls="p0" aria-selected="true">Avaliação</button>
-      <button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1">Planejamento e ensino</button>
-      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1">Intervenção e manejo</button>
-      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1">Registro e monitoramento</button>
-    </div>
-
-    <div class="panel" role="tabpanel" id="p0" aria-labelledby="t0">
-      <div class="demo" data-demo>
-        <p class="demo__barra"><span>Formulário ABC · documento 6</span><b>Exemplo fictício</b></p>
-        <p class="demo__quem">Léo (nome inventado), 5 anos</p>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Registra a situação que veio logo antes. É onde aparecem os gatilhos."><small>O que acontecia antes</small><span>A mãe avisou que era hora do banho e pegou o tablet.</span></button>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Descreve o que dá para ver, sem “fez birra”. Quem lê entende igual."><small>O que ele fez</small><span>Chorou e jogou a capa do tablet no sofá.</span></button>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Mostra o que o comportamento conseguiu. Ajuda a levantar a hipótese."><small>O que aconteceu depois</small><span>Ganhou mais 5 minutos de tablet.</span></button>
-        <p class="demo__ajuda" aria-live="polite">Toque num campo para ver para que ele serve.</p>
-        <div class="demo__res"><small>O que este registro ajuda a enxergar</small><p>Hipótese para investigar: o choro mantém o tablet por mais tempo.</p><p class="demo__nota">A hipótese quem fecha é você, com mais registros e o documento 7.</p></div>
-      </div>
-      <details class="demo__lista"><summary>Ver os 13 documentos desta parte</summary>
+    <p class="kit__frase">Modelos em Word e PDF preenchível: abra, adapte ao aprendiz e imprima.</p>
+    <ol class="passos">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><h3>1. Avalie</h3><p>Anamnese, entrevista funcional, ABC e preferências para entender o caso.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 17.5h4"/></svg><h3>2. Planeje</h3><p>PEI clínico e escolar, planos de ensino e plano de conduta.</p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-4M12 16V8M17 16V5"/></svg><h3>3. Registre</h3><p>Folhas de registro e relatórios para acompanhar a evolução.</p></li>
+    </ol>
+    <div class="kit__listas">
+      <p>Lista completa dos 43 documentos</p>
+      <details class="demo__lista" data-parte="0"><summary>Avaliação: 13 documentos</summary>
       <ul class="docs">
         <li><b>Anamnese completa</b>: a primeira entrevista com a família</li>
         <li><b>Anamnese simplificada</b>: triagem ou encaminhamento em 20 minutos</li>
@@ -172,18 +181,7 @@
         <li><b>Mini e-book sobre preferências</b>: leitura de dez minutos antes da primeira avaliação</li>
       </ul>
       </details>
-    </div>
-    <div class="panel" role="tabpanel" id="p1" aria-labelledby="t1" hidden>
-      <div class="demo" data-demo>
-        <p class="demo__barra"><span>PEI clínico · documento 14</span><b>Exemplo fictício</b></p>
-        <p class="demo__quem">Léo (nome inventado), 5 anos</p>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Começa pelo que o aprendiz já tem, para o plano não partir do déficit."><small>Jeito de se comunicar</small><span>Aponta, usa palavras soltas e adora dinossauros.</span></button>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Liga o objetivo à vida da família, não só à sessão."><small>O que a família quer</small><span>Desligar o tablet sem choro.</span></button>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Deixa escrito quando parar. A equipe inteira passa a olhar os mesmos sinais."><small>Como mostra que quer parar</small><span>Empurra o material e vira o corpo.</span></button>
-        <p class="demo__ajuda" aria-live="polite">Toque num campo para ver para que ele serve.</p>
-        <div class="demo__res"><small>Vira um objetivo do ciclo</small><p>Pedir “mais um” com palavra ou figura.</p><p class="demo__nota">Revisão com data marcada.</p></div>
-      </div>
-      <details class="demo__lista"><summary>Ver os 10 documentos desta parte</summary>
+      <details class="demo__lista" data-parte="1"><summary>Planejamento e ensino: 10 documentos</summary>
       <ul class="docs">
         <li><b>PEI clínico</b>: poucos objetivos por ciclo, com data de revisão</li>
         <li><b>PEI educacional</b>: para construir com a escola e a família</li>
@@ -197,18 +195,7 @@
         <li><b>Orientação e prática com cuidadores</b>: uma habilidade por encontro</li>
       </ul>
       </details>
-    </div>
-    <div class="panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>
-      <div class="demo" data-demo>
-        <p class="demo__barra"><span>Plano de conduta · documento 25</span><b>Exemplo fictício</b></p>
-        <p class="demo__quem">Léo (nome inventado), 5 anos</p>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="Junta o que você observou e os dados que sustentam a hipótese."><small>Hipótese de função</small><span>Chora e joga a capa para continuar com o tablet.</span></button>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="É o que ele aprende a fazer para conseguir o mesmo resultado."><small>Habilidade alternativa</small><span>Pedir “mais um” com a figura.</span></button>
-        <button type="button" class="demo__parte" aria-pressed="false" data-ajuda="A equipe e a família respondem do mesmo jeito."><small>Como o adulto responde</small><span>Entrega mais 1 minuto na hora, com o relógio à vista.</span></button>
-        <p class="demo__ajuda" aria-live="polite">Toque num campo para ver para que ele serve.</p>
-        <div class="demo__res"><small>Na rotina de casa</small><ol class="demo__linha"><li>Avisar 2 minutos antes</li><li>Léo mostra a figura</li><li>Adulto dá mais 1 minuto</li></ol></div>
-      </div>
-      <details class="demo__lista"><summary>Ver os 11 documentos desta parte</summary>
+      <details class="demo__lista" data-parte="2"><summary>Intervenção e manejo: 11 documentos</summary>
       <ul class="docs">
         <li><b>Guia de intervenção funcional</b>: leitura da equipe antes de montar o plano</li>
         <li><b>Plano de conduta e intervenção funcional</b>: o que a equipe vai fazer, por escrito</li>
@@ -223,20 +210,7 @@
         <li><b>Registro de assentimento</b>: o sim e o não do aprendiz em cada sessão</li>
       </ul>
       </details>
-    </div>
-    <div class="panel" role="tabpanel" id="p3" aria-labelledby="t3" hidden>
-      <div class="demo" data-demo data-registro>
-        <p class="demo__barra"><span>Folha de registro · documento 35</span><b>Exemplo fictício</b></p>
-        <p class="demo__quem">Léo (nome inventado), sessão de hoje</p>
-        <p class="demo__alvo">Alvo: pedir “mais um” com a figura</p>
-        <p class="demo__legenda">Toque numa tentativa para trocar: <b>I</b> sozinho, <b>A</b> com ajuda, <b>E</b> erro, <b>R</b> recusa.</p>
-        <div class="demo__casas"><button type="button" data-t="I" aria-label="Tentativa 1">I</button><button type="button" data-t="A" aria-label="Tentativa 2">A</button><button type="button" data-t="I" aria-label="Tentativa 3">I</button><button type="button" data-t="E" aria-label="Tentativa 4">E</button><button type="button" data-t="A" aria-label="Tentativa 5">A</button><button type="button" data-t="I" aria-label="Tentativa 6">I</button><button type="button" data-t="I" aria-label="Tentativa 7">I</button><button type="button" data-t="A" aria-label="Tentativa 8">A</button><button type="button" data-t="I" aria-label="Tentativa 9">I</button><button type="button" data-t="I" aria-label="Tentativa 10">I</button></div>
-        <div class="demo__res"><small>Respostas sozinho (% I)</small>
-          <p class="demo__graf" aria-live="polite"><span style="--v:20"><b>20%</b><i>S1</i></span><span style="--v:30"><b>30%</b><i>S2</i></span><span style="--v:50"><b>50%</b><i>S3</i></span><span style="--v:60" data-hoje><b>60%</b><i>Hoje</i></span></p>
-          <p class="demo__nota">O gráfico é só desta demonstração. No kit, você preenche a folha; gráficos automáticos ficam nas Planilhas, um adicional à parte.</p>
-        </div>
-      </div>
-      <details class="demo__lista"><summary>Ver os 9 documentos desta parte</summary>
+      <details class="demo__lista" data-parte="3"><summary>Registro e monitoramento: 9 documentos</summary>
       <ul class="docs">
         <li><b>Folhas de registro para 1, 2 e 3 alvos</b>: três modelos para imprimir</li>
         <li><b>Folha de registro digital (Excel)</b>: uma linha por tentativa, com resumo por alvo</li>
