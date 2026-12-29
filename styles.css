@@ -510,3 +510,24 @@ html{scroll-padding-top:7rem}
 .apoio__nota{margin-top:1.2rem;font-size:.95rem;color:var(--ink-3)}
 .receipt li.destaque{background:#fdebdc;border-bottom:0;border-radius:10px;padding-inline:.7rem;font-weight:800}
 .volta .apoio-selos{justify-content:center;margin:0}
+
+/* Card da VSL: moldura, aviso de som e versão em pé no celular */
+.hero .player{margin:8px;border-radius:18px;box-shadow:0 0 0 6px #14302b,0 0 0 8px var(--act),0 26px 44px -20px rgba(20,48,43,.6)}
+.hero .player video{object-fit:contain;background:#14302b}
+.player__som{position:absolute;inset:0;width:100%;z-index:2;display:grid;align-content:end;justify-items:center;padding:0 0 20%;border:0;background:none;cursor:pointer;font:inherit}
+.player__som span{display:inline-flex;align-items:center;gap:.6rem;padding:.95rem 1.5rem;border-radius:999px;background:var(--act);color:var(--ink);font-size:1.2rem;font-weight:800;white-space:nowrap;box-shadow:0 12px 28px -8px rgba(0,0,0,.6);animation:pulsa 1.8s ease-in-out infinite}
+.player__som svg{width:1.8rem;height:1.8rem}
+.player__som:focus-visible span{outline:3px solid #fff;outline-offset:2px}
+.player__barra{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:3;background:rgba(255,255,255,.28);pointer-events:none}
+.player__barra i{display:block;height:100%;background:var(--act);transform-origin:left;transform:scaleX(0)}
+@keyframes pulsa{50%{transform:scale(1.06)}}
+@media (max-width:47.99rem){.hero .player{aspect-ratio:4/5}}
+@media (prefers-reduced-motion:reduce){.player__som span{animation:none}}
+/* Celular: o vídeo sobe para logo abaixo do título; o texto de apoio vem depois do botão */
+@media (max-width:47.99rem){
+  .hero .hero__copy{display:contents}
+  .hero__vsl{order:1}
+  .hero .lead,.hero .apoio-linha{order:2;margin-top:0}
+  .hero__mais{order:3}
+}
+

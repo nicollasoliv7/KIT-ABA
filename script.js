@@ -1,6 +1,11 @@
 /* ===== VÍDEO: edite aqui ===== */
-const VIDEO_SRC = "assets/vsl-20261224.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
+const VIDEO_SRC = "assets/vsl-v6-20261229.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
 const VIDEO_POSTER = "assets/vsl-capa.jpg"; // ex.: "assets/vsl-capa.jpg"
+// No celular entra a versão em pé (4:5), com o mesmo áudio.
+const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
+const VSL_SRC = VSL_CELULAR ? "assets/vsl-v6-20261229-4x5.mp4" : VIDEO_SRC;
+const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-4x5.jpg" : VIDEO_POSTER;
+const VSL_ESPERA_MS = 1500;
 /* O link de checkout fica em config.js */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -168,10 +173,13 @@ function ligarVideo(video) {
     if (!video.paused) mostrarStatus("Carregando o vídeo…");
   });
   video.addEventListener("timeupdate", () => {
-    if (video.duration && video.currentTime / video.duration >= 0.5) etapa("vsl-50");
+    if (video.duration && barraVsl) barraVsl.style.transform = `scaleX(${video.currentTime / video.duration})`;
+    // Sem som (play automático) não conta como vídeo assistido.
+    if (!video.muted && video.duration && video.currentTime / video.duration >= 0.5) etapa("vsl-50");
   });
+  video.addEventListener("pause", () => { if (!video.muted && !video.ended) lembrarVsl(); });
   video.addEventListener("ended", () => {
-    etapa("vsl-fim");
+    if (!video.muted) etapa("vsl-fim");
     player.classList.add("is-ended");
   });
   video.addEventListener("error", () => {
@@ -182,10 +190,50 @@ function ligarVideo(video) {
   });
 }
 
-function iniciarVsl() {
+/* Quem já deu play ou pausou nesta visita não recebe play automático de novo. */
+let barraVsl = null;
+let somBtn = null;
+let vslEspera = null;
+function lembrarVsl() {
+  try { sessionStorage.setItem("vsl_usou", "1"); } catch (e) {}
+}
+function jaUsouVsl() {
+  try { return sessionStorage.getItem("vsl_usou") === "1"; } catch (e) { return false; }
+}
+
+function ligarSom() {
+  const video = vslVideo;
+  if (!video) return;
+  somBtn.remove();
+  somBtn = null;
+  barraVsl.parentElement.remove();
+  barraVsl = null;
+  player.classList.remove("is-mudo", "is-ended");
+  lembrarVsl();
+  etapa("vsl-play");
+  video.muted = false;
+  video.currentTime = 0;
+  video.controls = true;
+  video.play().catch(() => mostrarStatus("Toque em play no vídeo para assistir com som."));
+  video.focus({ preventScroll: true });
+}
+
+function playAutomatico() {
+  if (vslStarted || jaUsouVsl() || $("#player").hidden) return;
+  if (navigator.connection && navigator.connection.saveData) return; // economia de dados ligada
+  if (document.hidden) {
+    document.addEventListener("visibilitychange", playAutomatico, { once: true });
+    return;
+  }
+  iniciarVsl({ mudo: true });
+}
+
+function iniciarVsl(opcoes) {
+  const mudo = !!(opcoes && opcoes.mudo === true);
   if (!VIDEO_SRC || vslStarted) return;
   vslStarted = true;
-  etapa("vsl-play");
+  clearTimeout(vslEspera);
+  if (!mudo) { lembrarVsl(); etapa("vsl-play"); }
   player.classList.add("is-loading");
   mostrarStatus("Carregando o vídeo…");
   playBtn.hidden = true;
@@ -203,19 +251,43 @@ function iniciarVsl() {
   }
 
   const video = document.createElement("video");
-  video.src = VIDEO_SRC;
-  video.controls = true;
+  video.src = VSL_SRC;
+  video.controls = !mudo;
   video.playsInline = true;
   video.setAttribute("playsinline", "");
   video.setAttribute("webkit-playsinline", "");
   video.preload = "auto";
-  video.muted = false;
-  video.defaultMuted = false;
-  if (VIDEO_POSTER) video.poster = VIDEO_POSTER;
+  video.muted = mudo;
+  video.defaultMuted = mudo;
+  if (VSL_CAPA) video.poster = VSL_CAPA;
   video.setAttribute("aria-label", "Vídeo de apresentação do kit");
   player.appendChild(video);
   vslVideo = video;
   ligarVideo(video);
+
+  if (mudo) {
+    player.classList.add("is-mudo");
+    somBtn = document.createElement("button");
+    somBtn.type = "button";
+    somBtn.className = "player__som";
+    somBtn.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Toque para ouvir</span>';
+    somBtn.addEventListener("click", ligarSom);
+    const trilho = document.createElement("div");
+    trilho.className = "player__barra";
+    barraVsl = document.createElement("i");
+    trilho.appendChild(barraVsl);
+    player.append(somBtn, trilho);
+    video.play().catch(() => {
+      // o navegador bloqueou o play automático: volta para a capa
+      somBtn.remove(); trilho.remove(); video.remove();
+      somBtn = barraVsl = vslVideo = null;
+      vslStarted = false;
+      player.classList.remove("is-mudo", "is-loading");
+      mostrarStatus("");
+      playBtn.hidden = false;
+    });
+    return;
+  }
 
   const tentativa = video.play();
   if (tentativa && typeof tentativa.then === "function") {
@@ -231,6 +303,8 @@ function iniciarVsl() {
 }
 
 if (playBtn) {
+  const agendar = () => { vslEspera = setTimeout(playAutomatico, VSL_ESPERA_MS); };
+  if (document.readyState === "complete") agendar(); else window.addEventListener("load", agendar, { once: true });
   playBtn.addEventListener("click", iniciarVsl);
   playBtn.addEventListener("keydown", e => {
     if (e.key === " " || e.key === "Enter") {
