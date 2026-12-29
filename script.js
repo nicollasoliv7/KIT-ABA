@@ -57,6 +57,32 @@ function openTab(i) {
   const originais = $$(".vitrine__item", trilho);
   const n = originais.length;
   const reduz = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Card vivo: janela + partes da arte que se preenchem em ordem (sem movimento se o aparelho pedir menos).
+  if (!reduz.matches) {
+    caixa.classList.add("vitrine--viva");
+    originais.forEach(li => {
+      const botao = $("button", li), img = $("img", botao);
+      const apoio = img.src.includes("apoio-");          // essas artes têm a faixa VB-MAPP/Portage
+      const cortes = apoio ? [346, 436, 690, 800] : [308, 394, 690, 800];
+      const tela = document.createElement("span");
+      tela.className = "tela";
+      tela.append(img);
+      cortes.slice(0, -1).forEach((topo, i) => {
+        const v = document.createElement("span");
+        v.className = "veu veu--" + (i + 1);
+        v.style.top = topo / 8 + "%";
+        v.style.height = (cortes[i + 1] - topo) / 8 + "%";
+        v.setAttribute("aria-hidden", "true");
+        v.innerHTML = "<i></i><i></i><i></i>";
+        tela.append(v);
+      });
+      const barra = document.createElement("span"), selo = document.createElement("span");
+      barra.className = "janela"; barra.innerHTML = "<i></i><i></i><i></i>";
+      selo.className = "estado"; selo.innerHTML = "<span>Preenchendo…</span><span>Pronto ✓</span>";
+      barra.setAttribute("aria-hidden", "true"); selo.setAttribute("aria-hidden", "true");
+      botao.append(barra, tela, selo);
+    });
+  }
   // Uma cópia de cada lado deixa o carrossel sem fim.
   const copia = li => {
     const c = li.cloneNode(true);
@@ -75,6 +101,14 @@ function openTab(i) {
   };
   const ir = (i, suave) => trilho.scrollTo({ left: alvo(i), behavior: suave && !reduz.matches ? "smooth" : "instant" });
   ir(n);
+  // só o card do centro (e as cópias dele) se preenche
+  let visto = false;
+  const acender = () => {
+    if (!visto) return;
+    const k = atual() % n;
+    itens.forEach((li, i) => li.classList.toggle("vivo", i % n === k));
+  };
+  new IntersectionObserver(es => { if (es[0].isIntersecting) { visto = true; acender(); } }, { threshold: .35 }).observe(trilho);
   window.addEventListener("resize", () => ir(atual()));
 
   let espera = null;
@@ -83,6 +117,7 @@ function openTab(i) {
     espera = setTimeout(() => {
       const i = atual();
       if (i < n) ir(i + n); else if (i >= 2 * n) ir(i - n);
+      acender();
     }, 140);
   }, { passive: true });
 
@@ -95,7 +130,7 @@ function openTab(i) {
   setInterval(() => {
     if (!visivel || emCima || document.hidden || reduz.matches || zoom.open || Date.now() < pausaAte) return;
     ir(atual() + 1, true);
-  }, 4000);
+  }, 5000);
 
   $(".vitrine__seta--ant", caixa).addEventListener("click", () => { pausar(); ir(atual() - 1, true); });
   $(".vitrine__seta--prox", caixa).addEventListener("click", () => { pausar(); ir(atual() + 1, true); });

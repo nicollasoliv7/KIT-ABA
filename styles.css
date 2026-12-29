@@ -644,6 +644,35 @@ html{scroll-padding-top:7rem}
 .kit__listas>p{font-weight:700}
 .kit__listas details{border-radius:12px;background:var(--ink);color:var(--paper);padding:.9rem 1.1rem}
 .kit__listas summary{cursor:pointer;font-weight:700;color:inherit}
+/* card vivo: moldura de janela, partes que se preenchem e selo de status */
+.vitrine--viva .vitrine__trilho{--w:min(76vw,300px);padding-bottom:40px}
+.vitrine--viva .vitrine__item button{position:relative;overflow:visible;padding:0 7px 7px;background:var(--ink);border-radius:20px;transition:transform .5s var(--ease),box-shadow .5s;transform:scale(.95)}
+.vitrine--viva .vivo button{transform:none;box-shadow:0 26px 34px -18px rgba(20,48,43,.6),0 0 0 1.5px var(--act)}
+.janela{display:flex;gap:6px;height:28px;align-items:center;padding-left:6px}
+.janela i{width:9px;height:9px;border-radius:50%;background:#e8775c}
+.janela i:nth-child(2){background:#f5c75d}.janela i:nth-child(3){background:#7db28b}
+.tela{position:relative;display:block;overflow:hidden;border-radius:14px;background:var(--paper-3)}
+.tela::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-120%)}
+.vivo .tela::after{animation:brilho 1.3s .15s ease-out}
+.veu{position:absolute;left:0;right:0;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:0 9%;background:var(--paper-3);pointer-events:none}
+.veu i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--paper-2) 30%,#f4f8f4 50%,var(--paper-2) 70%) 0 0/250% 100%;animation:espera 1.4s linear infinite}
+.veu i:nth-child(2){width:74%}.veu i:nth-child(3){width:52%}
+.veu--1 i{height:9px}.veu--1 i:nth-child(3){display:none}
+.veu--2 i{height:22px}.veu--2 i:nth-child(2){width:100%}.veu--2 i:nth-child(3){width:100%}
+.veu--3{flex-direction:row;align-items:center;gap:3%;padding:0 2%}.veu--3 i{flex:1;height:68%;border-radius:10px}.veu--3 i:nth-child(n){width:auto}
+.vivo .veu{animation:revela .55s var(--ease) forwards}
+.vivo .veu--1{animation-delay:.45s}.vivo .veu--2{animation-delay:1.05s}.vivo .veu--3{animation-delay:1.75s}
+.estado{position:absolute;right:14px;bottom:-13px;display:grid;padding:.3rem .8rem;border-radius:999px;background:var(--act);color:var(--ink);font-size:.78rem;font-weight:800;box-shadow:0 8px 16px -8px rgba(20,48,43,.7);opacity:0;transition:opacity .3s}
+.estado span{grid-area:1/1;text-align:center}.estado span+span{opacity:0}
+.vivo .estado{opacity:1}
+.vivo .estado span:first-child{animation:some 0s 2.2s forwards}
+.vivo .estado span+span{animation:surge 0s 2.2s forwards}
+@keyframes revela{to{clip-path:inset(0 0 0 100%);opacity:.4;visibility:hidden}}
+@keyframes espera{to{background-position:-250% 0}}
+@keyframes brilho{to{transform:translateX(120%)}}
+@keyframes some{to{opacity:0}}
+@keyframes surge{to{opacity:1}}
+.veu{clip-path:inset(0)}
 .zoom{padding:0;border:0;background:transparent;max-width:min(96vw,720px);max-height:92vh;overflow:visible}
 .zoom::backdrop{background:rgba(10,28,24,.86)}
 .zoom img{display:block;width:auto;height:auto;max-width:min(96vw,720px);max-height:88vh;margin:auto;border-radius:14px}
