@@ -451,3 +451,14 @@ $$("[data-registro]").forEach(d => {
 
 /* Se a VSL ainda não estiver atualizada (config.js: vslAtualizada = false), esconde o player e o kicker. */
 if (!(F.config || {}).vslAtualizada) { $("#player").hidden = true; $("#vsl-t").hidden = true; }
+
+/* Telas do painel no cartão da oferta */
+$$("[data-telas]").forEach(caixa => {
+  const img = $(".fone img", caixa), leg = $(".telas__leg", caixa);
+  $$("[data-tela]", caixa).forEach(b => b.addEventListener("click", () => {
+    $$("[data-tela]", caixa).forEach(x => x.setAttribute("aria-pressed", x === b));
+    img.src = `assets/app/${b.dataset.tela}.webp`;
+    img.alt = `Tela ${b.textContent} do painel Kit ABA, com caso fictício`;
+    leg.textContent = b.dataset.leg;
+  }));
+});
