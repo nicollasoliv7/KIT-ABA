@@ -67,32 +67,76 @@ document.querySelectorAll("[data-prog] button").forEach(function (b) {
 </script>
 <script src="config.js"></script>
 <script src="funil.js"></script>
+<script src="vendor/qrcode.js" defer></script>
 <script>
-// "Sim": usa upsellAceite do config.js, se preenchido; senão, checkout.upsell (checkout da Biblioteca na Perfect Pay).
-// Repassa TODOS os parâmetros que chegaram na URL desta página (a Perfect Pay pode mandar identificadores
-// da compra para a cobrança com um clique). Um segundo clique no "Sim" não abre outra compra.
+// "Sim": com checkout próprio, cobra o upsell na SyncPay ligado ao pedido original, sem pedir os dados de novo.
+// Sem checkout próprio, usa upsellAceite ou checkout.upsell. Um segundo clique no "Sim" não abre outra compra.
 (function () {
   var F = window.FUNIL, C = F.config, ck = C.checkout || {};
   var aceite = F.configurado(C.upsellAceite) ? C.upsellAceite : (F.configurado(ck.upsell) ? ck.upsell : "");
   var recusa = F.configurado(C.upsellRecusa) ? C.upsellRecusa : "obrigado.html";
   var sim = document.getElementById("sim");
+  var proprio = !!C.checkoutProprio;
   function comParametrosDaPagina(link) {
     var url = new URL(link, location.href);
     new URLSearchParams(location.search).forEach(function (v, k) {
-      // split (parcelas pré-selecionadas) vem do link do config: não duplica nem troca pelo que chegou na página.
       if (k.toLowerCase() === "split" && url.searchParams.has(k)) return;
       url.searchParams.append(k, v);
     });
     return url.toString();
   }
   document.getElementById("nao").href = F.urlComUtmInterna(recusa);
-  var indo = false;
-  if (aceite) sim.href = comParametrosDaPagina(aceite);
-  else sim.hidden = true;
+  var indo = false, timer = 0;
+  if (!proprio) {
+    if (aceite) sim.href = comParametrosDaPagina(aceite);
+    else sim.hidden = true;
+  }
+  function cookie(n) { var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return m ? m[1] : ""; }
+  function pedidoOriginal() { try { return localStorage.getItem("kit_pedido_id") || ""; } catch (e) { return ""; } }
+  function mostrarPix(d) {
+    var box = document.createElement("div");
+    box.className = "pos__acoes";
+    box.innerHTML = "<p>Pix gerado: R$&nbsp;27,00. Pague para liberar a biblioteca.</p><div class=\"ck__qr\"></div><textarea readonly rows=\"3\" aria-label=\"Código Pix copia e cola\"></textarea><p role=\"status\">Aguardando o pagamento…</p>";
+    sim.parentNode.appendChild(box);
+    box.querySelector("textarea").value = d.pix || "";
+    if (d.pix && window.qrcode) {
+      var q = window.qrcode(0, "M"); q.addData(d.pix); q.make();
+      box.querySelector(".ck__qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    }
+    timer = setInterval(function () {
+      if (!d.id && !d.pedidoLocalId) return;
+      var u = d.id ? "/api/status?id=" + d.id : "/api/status?local=" + d.pedidoLocalId;
+      fetch(u).then(function (r) { return r.json(); }).then(function (s) {
+        if (s.status !== "completed") return;
+        clearInterval(timer);
+        var chave = "funil_purchase_" + (s.id || d.id);
+        try { if (!localStorage.getItem(chave)) { localStorage.setItem(chave, "1"); if (window.fbq) fbq("track", "Purchase", { value: 27, currency: "BRL", content_ids: ["upsell"], content_type: "product" }, { eventID: s.id || d.id }); } } catch (e) {
+          if (window.fbq) fbq("track", "Purchase", { value: 27, currency: "BRL" }, { eventID: s.id || d.id });
+        }
+        location.href = F.urlComUtmInterna(recusa);
+      }).catch(function () {});
+    }, 5000);
+  }
   sim.addEventListener("click", function (e) {
     e.preventDefault();
     if (indo) return;
-    if (!aceite) return; // sem link configurado, o botão não faz nada
+    if (proprio) {
+      var orig = pedidoOriginal();
+      if (!orig) return;
+      indo = true;
+      sim.setAttribute("aria-disabled", "true");
+      F.evento("UpsellAceito", { content_name: "Biblioteca de Programas de Ensino", value: (F.precos || {}).upsell, currency: "BRL" }, true);
+      var a = F.atribuicao ? F.atribuicao() : { utm: F.utms() };
+      fetch("/api/pedido", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        upsellDe: orig, eventoCheckout: "ic-up-" + orig, utm: a.utm, atribuicao: a,
+        fbp: cookie("_fbp"), fbc: F.fbc ? F.fbc() : cookie("_fbc"), vid: F.visitante(), pagina: location.href,
+        contexto: { paginaId: "upsell", posicao: "upsell_modal", ctaId: "sim", paginaEntrada: a.paginaEntrada, paginaPrimeiroToque: a.paginaPrimeiroToque }
+      }) }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.erro || "Erro"); return d; }); })
+        .then(mostrarPix)
+        .catch(function () { indo = false; sim.removeAttribute("aria-disabled"); });
+      return;
+    }
+    if (!aceite) return;
     indo = true;
     sim.setAttribute("aria-disabled", "true");
     F.evento("UpsellAceito", { content_name: "Biblioteca de Programas de Ensino", value: (F.precos || {}).upsell, currency: "BRL" }, true);

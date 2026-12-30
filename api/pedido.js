@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import { json, demo, pronto, total, sync, meta, ler, gravar, travar, indexar } from "./_lib/core.js";
+import { json, demo, pronto, total, sync, meta, ler, gravar, travar, linhasDe, descricaoPedido, idCartao, vincularPedido, completarPedidoBase, processarFila } from "./_lib/core.js";
+import { lerCookies, paginaHttps, txtLimitado } from "./_lib/rastreio.js";
 
 const digitos = v => String(v || "").replace(/\D/g, "");
 const txt = (v, n = 200) => String(v || "").slice(0, n);
@@ -21,34 +22,68 @@ export async function POST(req) {
   for (let i = 0; i < 8 && !livre; i++) livre = await travar(`limite:${ip}:${minuto}:${i}`, 90);
   if (!livre) return json({ erro: "Muitas tentativas. Espere um minuto." }, 429);
 
-  // Upsell: reaproveita os dados de um pedido já pago, sem digitar de novo.
   let cliente, itens, base = null;
   const metodo = b.metodo === "cartao" ? "cartao" : "pix";
   if (b.upsellDe) {
-    base = await ler("pedido:" + txt(b.upsellDe, 60));
-    // No preview de teste cada função da Vercel tem memória própria: o upsell aceita o pedido simulado.
-    if (demo() && process.env.VERCEL_ENV === "preview" && base?.status !== "completed") base = { status: "completed", utm: {}, cliente: { name: "Cliente Teste", email: "teste@exemplo.com", } };
-    if (!base || base.status !== "completed") return json({ erro: "Pedido original não encontrado." }, 404);
+    const chave = txt(b.upsellDe, 60);
+    base = await ler("pedido:" + chave);
+    if (!base) {
+      const mapa = await ler("mapa_local:" + chave);
+      if (mapa?.syncpay_id) base = await ler("pedido:" + mapa.syncpay_id);
+    }
+    if (demo() && process.env.VERCEL_ENV === "preview" && base?.status !== "completed") base = { status: "completed", utm: {}, cliente: { name: "Cliente Teste", email: "teste@exemplo.com" }, ja_foi_pago: true };
+    if (!base || (base.status !== "completed" && !base.ja_foi_pago)) return json({ erro: "Pedido original não encontrado." }, 404);
     cliente = base.cliente; itens = ["upsell"];
     if (metodo === "cartao" && !cliente.cpf) return json({ erro: "Pague este item com Pix." }, 400);
   } else {
     cliente = { name: txt(b.nome).trim(), email: txt(b.email).trim().toLowerCase() };
     if (cliente.name.split(/\s+/).length < 2) return json({ erro: "Digite nome e sobrenome." }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cliente.email)) return json({ erro: "Confira o e-mail." }, 400);
-    // CPF só no cartão, porque a SyncPay exige. No Pix bastam nome e e-mail.
     if (metodo === "cartao") {
       cliente.cpf = digitos(b.cpf);
       if (!cpfValido(cliente.cpf)) return json({ erro: "Confira o CPF." }, 400);
     }
     itens = [["downsell", "saida"].includes(b.oferta) ? b.oferta : "kit", ...["bump1", "bump2", "bump3"].filter(k => (b.bumps || []).includes(k))];
   }
-  const utm = {};
-  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "src", "sck", "fbclid"])
-    if (b.utm && b.utm[k]) utm[k] = txt(b.utm[k]);
-  const p = { status: "pending", metodo, itens, valor: total(itens), cliente, utm: base ? base.utm : utm,
-    fbp: txt(b.fbp) || base?.fbp || "", fbc: txt(b.fbc) || base?.fbc || "", vid: /^[0-9a-f]{64}$/.test(b.vid) ? b.vid : base?.vid || "", ip, ua: txt(req.headers.get("user-agent"), 512), pagina: txt(b.pagina, 500),
-    criadoEm: new Date().toISOString() };
-  const descricao = "Kit ABA " + itens.join("+");
+
+  const cookies = lerCookies(req);
+  const rast = await completarPedidoBase(b, req, {
+    cookies,
+    utm: base ? (base.utm || {}) : undefined,
+    fbp: base ? (txtLimitado(b.fbp, 1000).ok && b.fbp ? b.fbp : base.fbp || "") : undefined,
+    fbc: base ? (txtLimitado(b.fbc, 1000).ok && b.fbc ? b.fbc : base.fbc || "") : undefined
+  });
+  if (base) {
+    rast.ctx.pagina_entrada = base.pagina_entrada || rast.ctx.pagina_entrada;
+    rast.ctx.pagina_primeiro_toque = base.pagina_primeiro_toque || rast.ctx.pagina_primeiro_toque;
+    rast.ctx.posicao = "upsell_modal";
+    if (!rast.fbp) rast.fbp = base.fbp || "";
+    if (!rast.fbc) rast.fbc = base.fbc || "";
+  }
+  const localId = crypto.randomUUID();
+  const pagina = typeof b.pagina === "string" ? b.pagina.slice(0, 2000) : "";
+  const p = {
+    status: "pending", metodo, itens, valor: total(itens), valor_centavos: Math.round(total(itens) * 100),
+    moeda: "BRL", cliente, utm: rast.utm, fbp: rast.fbp, fbc: rast.fbc,
+    vid: /^[0-9a-f]{64}$/.test(b.vid) ? b.vid : base?.vid || "",
+    ip, ua: txt(req.headers.get("user-agent"), 512), pagina,
+    criadoEm: new Date().toISOString(),
+    pedido_local_id: localId,
+    pedido_original_id: base ? (base.pedido_local_id || txt(b.upsellDe, 60)) : null,
+    linhas: linhasDe(itens),
+    pagina_compra: base ? (rast.ctx.pagina_compra === "desconhecida" ? "upsell" : rast.ctx.pagina_compra) : rast.ctx.pagina_compra,
+    pagina_entrada: rast.ctx.pagina_entrada,
+    pagina_primeiro_toque: rast.ctx.pagina_primeiro_toque,
+    posicao: rast.ctx.posicao,
+    cta_id: rast.ctx.cta_id,
+    atribuicao: base?.atribuicao || b.atribuicao || { ultimo: { utm: rast.utm } },
+    origem: "api",
+    descartes_rastreio: rast.descartes,
+    descricao: ""
+  };
+  p.descricao = descricaoPedido(itens, localId);
+  await gravar("intencao:" + localId, p, 86400);
+  await gravar("desc:" + p.descricao, { pedido_local_id: localId }, 86400);
 
   try {
     let id, pix;
@@ -57,29 +92,33 @@ export async function POST(req) {
       id = crypto.randomUUID();
       if (metodo === "pix") pix = "PIX-DE-TESTE-NAO-PAGAR-" + id;
     } else if (metodo === "pix") {
-      const d = await sync("/api/partner/v1/cash-in", { amount: p.valor, description: descricao, client: cliente });
+      const d = await sync("/api/partner/v1/cash-in", { amount: p.valor, description: p.descricao, client: cliente });
       id = d.identifier; pix = d.pix_code;
     } else {
       if (!/^card_token\./.test(b.cardToken || "")) return json({ erro: "Cartão não validado." }, 400);
-      const d = await sync("/api/partner/v1/credit-card", { amount: p.valor, installments: 1, description: descricao,
+      const metadata = { itens: itens.join("+"), pedido_local_id: localId, pagina: p.pagina_compra };
+      const d = await sync("/api/partner/v1/credit-card", { amount: p.valor, installments: 1, description: p.descricao,
         card: { token: b.cardToken },
         client: { name: cliente.name, email: cliente.email, document: { type: "cpf", number: cliente.cpf } },
-        device: { ip, user_agent: p.ua, page_url: p.pagina, metadata: { itens: itens.join("+") } } });
-      id = d.transaction_id;
-      if (!id) { // documentado: cobrança feita sem referência; o webhook chega depois. Não repetir.
+        device: { ip, user_agent: p.ua, page_url: paginaHttps(p.pagina), metadata } });
+      id = idCartao(d);
+      if (!id) {
         await gravar(`solto:${cliente.email}:${p.valor}`, p, 86400);
-        return json({ id: null, status: "pending", valor: p.valor });
+        await gravar("incerto:" + localId, p, 86400);
+        return json({ id: null, pedidoLocalId: localId, status: "pending", valor: p.valor, itens });
       }
     }
-    await gravar("pedido:" + id, p);
-    await indexar(id);
-    // Os mesmos IDs do navegador, para a Meta contar uma vez só.
-    await Promise.all([meta("InitiateCheckout", txt(b.eventoCheckout, 60) || "ic-" + id, p), meta("AddPaymentInfo", "api-" + id, p)])
-      .catch(e => console.error("CAPI", e.message));
-    return json({ id, status: "pending", valor: p.valor, itens, pix: pix || null });
+    await vincularPedido(id, p);
+    await Promise.all([
+      meta("InitiateCheckout", txt(b.eventoCheckout, 60) || "ic-" + id, p).catch(e => console.error("CAPI", e.message)),
+      meta("AddPaymentInfo", "api-" + id, p).catch(e => console.error("CAPI", e.message))
+    ]);
+    await processarFila(5).catch(() => {});
+    return json({ id, pedidoLocalId: localId, status: "pending", valor: p.valor, itens, pix: pix || null });
   } catch (e) {
     console.error("pedido", e.message);
+    await gravar("incerto:" + localId, p, 86400);
     if (metodo === "cartao" && e.status >= 400 && e.status < 500) return json({ erro: "Cartão recusado. Confira os dados, tente outro cartão ou pague com Pix." }, 402);
-    return json({ erro: "Não foi possível gerar a cobrança. Tente de novo." }, 502);
+    return json({ erro: "Não foi possível gerar a cobrança. Tente de novo.", pedidoLocalId: localId }, 502);
   }
 }
