@@ -339,7 +339,7 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 
 /* Capa da VSL antes do play */
 .player__capa{background:#14302b}
-.player.is-previa .player__ring{opacity:0}
+
 .player.is-previa .player__label{bottom:19%;background:var(--act);color:var(--ink);white-space:nowrap;box-shadow:0 8px 20px -6px rgba(0,0,0,.6)}
 
 /* ===== Leitura fácil: fonte simples, texto maior, títulos em negrito ===== */
@@ -544,6 +544,14 @@ html{scroll-padding-top:7rem}
 .player__barra{position:absolute;left:0;right:0;bottom:0;height:5px;z-index:3;background:rgba(255,255,255,.28);pointer-events:none}
 .player__barra i{display:block;height:100%;background:var(--act);transform-origin:left;transform:scaleX(0)}
 @keyframes pulsa{50%{transform:scale(1.06)}}
+/* play pulsando: avisa que é um vídeo, na capa e enquanto toca sem som */
+.player__ring{animation:pulsa 1.8s ease-in-out infinite}
+.player__ring::before,.player__ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--act);animation:onda 1.8s ease-out infinite;pointer-events:none}
+.player__ring::after{animation-delay:.9s}
+.player.is-previa .player__ring,.player__som .player__ring{position:absolute;top:50%;left:50%;translate:-50% -50%}
+.player__som .player__ring svg{width:1.9rem;height:1.9rem}
+@keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(1.75);opacity:0}}
+@media (prefers-reduced-motion:reduce){.player__ring,.player__ring::before,.player__ring::after{animation:none;opacity:1}.player__ring::before,.player__ring::after{display:none}}
 @media (max-width:47.99rem){.hero .player{aspect-ratio:4/5}}
 @media (prefers-reduced-motion:reduce){.player__som span{animation:none}}
 /* Celular: o vídeo sobe para logo abaixo do título; o texto de apoio vem depois do botão */
