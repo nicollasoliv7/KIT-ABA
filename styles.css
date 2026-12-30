@@ -336,6 +336,8 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 
 /* Capa da VSL antes do play */
 .player__capa{background:#14302b}
+.player.is-previa .player__ring{opacity:0}
+.player.is-previa .player__label{bottom:19%;background:var(--act);color:var(--ink);white-space:nowrap;box-shadow:0 8px 20px -6px rgba(0,0,0,.6)}
 
 /* ===== Leitura fácil: fonte simples, texto maior, títulos em negrito ===== */
 body{font-size:1.125rem;line-height:1.55}

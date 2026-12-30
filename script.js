@@ -228,6 +228,16 @@ function armarToque() {
   addEventListener("click", tentar);
 }
 
+// iPhone em Modo Pouca Energia trava qualquer vídeo automático, mas imagem animada continua rodando.
+function mostrarPrevia() {
+  const capa = $(".player__capa"), rotulo = $(".player__label");
+  if (!VSL_CELULAR || !capa) return;
+  capa.parentElement.querySelector("source")?.remove();
+  capa.src = "assets/vsl-previa-v7.webp";
+  if (rotulo) rotulo.textContent = "Toque para ouvir";
+  player.classList.add("is-previa");
+}
+
 function comecarSemSom(video) {
   video.muted = video.defaultMuted = true;
   video.setAttribute("muted", "");
@@ -252,6 +262,7 @@ function comecarSemSom(video) {
     player.classList.remove("is-mudo", "is-loading");
     mostrarStatus("");
     playBtn.hidden = false;
+    mostrarPrevia();
   });
   armarToque();
 }
