@@ -803,14 +803,15 @@ html{scroll-padding-top:7rem}
 .guarantee{padding:1.15rem 1.2rem}
 .guarantee p{line-height:1.5}
 
-/* Cards dos 3 passos: o título e o texto ocupam a largura inteira do card */
-.passos{display:grid;gap:.85rem;margin:1.5rem 0 0;padding:0;list-style:none;text-align:left;counter-reset:none}
-.passos li{display:grid;grid-template-columns:auto 1fr;column-gap:.85rem;row-gap:.25rem;align-items:start;padding:1.1rem 1.05rem;border-radius:16px;background:#fff;box-shadow:0 14px 28px -20px rgba(20,48,43,.55),0 0 0 1px rgba(20,48,43,.08);counter-increment:none}
-.passos li::before{content:none;display:none}
-.passos svg{grid-row:1 / span 2;width:2.75rem;height:2.75rem;padding:.55rem;margin:0}
-.passos h3{grid-column:2;margin:0;font-size:1.15rem;line-height:1.3;letter-spacing:0}
-.passos p{grid-column:2;margin:0;color:var(--ink-2);font-size:1rem;line-height:1.45;letter-spacing:0}
-.passos span{grid-column:2}
+/* Cards dos 3 passos do kit: o título e o texto ocupam a largura inteira do card */
+.kit .passos{display:grid;gap:.85rem;margin:1.5rem 0 0;padding:0;list-style:none;text-align:left}
+.kit .passos li{display:grid;grid-template-columns:auto 1fr;column-gap:.85rem;row-gap:.25rem;align-items:start;padding:1.1rem 1.05rem;border-radius:16px;background:#fff;box-shadow:0 14px 28px -20px rgba(20,48,43,.55),0 0 0 1px rgba(20,48,43,.08)}
+.kit .passos li::before{content:none;display:none}
+.kit .passos svg{grid-row:1 / span 2;width:2.75rem;height:2.75rem;padding:.55rem;margin:0}
+.kit .passos h3{grid-column:2;margin:0;font-size:1.15rem;line-height:1.3;letter-spacing:0}
+.kit .passos p{grid-column:2;margin:0;color:var(--ink-2);font-size:1rem;line-height:1.45;letter-spacing:0}
+.kit .passos span{grid-column:2}
+.fio .passos li::before,.receive .passos li::before{display:grid}
 
 /* Bolhas do WhatsApp: texto e horário com folga, sem comprimir os tiques */
 .wa__msg{max-width:92%;gap:.2rem .45rem;padding:.55rem .7rem .4rem;font-size:.95rem;line-height:1.45;letter-spacing:0}

@@ -10,7 +10,7 @@ export const pronto = () => demo() || !!(env.SYNCPAY_CLIENT_ID && env.SYNCPAY_CL
   env.SYNCPAY_WEBHOOK_SECRET && env.RESEND_API_KEY && env.EMAIL_FROM && env.LINK_KIT && env.LINK_BUMP1 && env.LINK_BUMP2 && env.LINK_BUMP3 && env.LINK_UPSELL);
 
 export const PRODUTOS = {
-  kit:    { nome: "Kit de Documentos para Terapia ABA", valor: 37, link: "LINK_KIT" },
+  kit:    { nome: "Painel e Documentos para Terapia ABA", valor: 37, link: "LINK_KIT" },
   downsell: { nome: "Kit ABA - Condição especial", valor: 27, link: "LINK_KIT" },
   saida:  { nome: "Kit ABA - Última condição", valor: 19, link: "LINK_KIT" },
   bump1:  { nome: "Planilhas de gráficos e acompanhamento", valor: 10, link: "LINK_BUMP1" },

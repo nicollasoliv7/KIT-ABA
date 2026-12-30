@@ -12,6 +12,7 @@
 <link rel="preload" href="styles.css" as="style">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="compacta.css">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   (function () {
@@ -40,6 +41,11 @@
   <p class="apoio-selos"><span>Apoio para</span><b>VB-MAPP</b><b>Portage</b></p>
   <p class="volta__preco"><s>R$&nbsp;37</s> <strong>R$&nbsp;27</strong><span>pagamento único</span></p>
   <a class="btn btn--xl" data-oferta="downsell" href="#">Quero o kit por R$&nbsp;27</a>
+  <div class="volta__cartoes">
+    <h2>Veja o que tem <mark>dentro</mark></h2>
+    <p>Arraste para o lado e toque para ampliar.</p>
+    <div class="vitrine" id="vitrine" data-auto role="region" aria-roledescription="carrossel" aria-label="Páginas e telas do kit"></div>
+  </div>
   <ul>
     <li>É o mesmo kit, sem retirar nada: 43 documentos e 7 bônus</li>
     <li>Painel interativo, no celular ou no computador, com os 43 documentos e 7 bônus</li>
@@ -47,7 +53,7 @@
     <li>Avaliação, planejamento, intervenção e registro</li>
     <li>Word, PDF preenchível e 2 planilhas em Excel</li>
   </ul>
-  <img src="assets/capa-pagina.webp" width="560" height="640" loading="lazy" alt="Capa do Kit de Documentos para Terapia ABA">
+  <img src="assets/capa-painel.webp" width="720" height="900" loading="lazy" alt="Capa do Painel e Documentos para Terapia ABA">
   <p class="fine"><strong>7 dias de garantia.</strong> Se não servir, peça o reembolso. Os arquivos chegam no seu e-mail depois do pagamento.</p>
   <a class="btn btn--xl" data-oferta="downsell" href="#">Quero o kit por R$&nbsp;27</a>
   <a class="link volta__nao" data-recusa href="index.html">Não, obrigado</a>
@@ -63,9 +69,10 @@
   </div>
 </footer>
 
-<script src="config.js" defer></script>
-<script src="funil.js" defer></script>
-<script src="oferta.js" defer></script>
+<script src="config.js"></script>
+<script src="funil.js"></script>
+<script src="oferta.js"></script>
+<script src="vitrine.js" defer></script>
 <script src="checkout.js" defer></script>
 <script>
   (function () {

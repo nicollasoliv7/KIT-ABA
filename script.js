@@ -1,10 +1,11 @@
 /* ===== VÍDEO: edite aqui ===== */
-const VIDEO_SRC = "assets/vsl-v7-20261229.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
+const VIDEO_SRC = "assets/vsl-v7-20261229c.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
 const VIDEO_POSTER = "assets/vsl-capa-v7.webp"; // ex.: "assets/vsl-capa.jpg"
 // No celular entra a versão em pé (4:5), com o mesmo áudio.
 const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
-const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261229-4x5.mp4" : VIDEO_SRC;
+const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261230-cel.mp4" : VIDEO_SRC;
 const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.webp" : VIDEO_POSTER;
+const VSL_ESPERA_MS = 1500;
 /* O link de checkout fica em config.js */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -32,6 +33,7 @@ $$('a[data-cta][href="#"]').forEach(a => {
   // Clique em comprar: evento personalizado. O InitiateCheckout é enviado pelo checkout da Perfect Pay com o mesmo pixel;
   // a página não envia InitiateCheckout para não contar duas vezes.
   a.addEventListener("click", () => {
+    if (window.KIT_AUTO) return; // clique automático do trajeto até o checkout
     etapa("clique-comprar");
     if (temCheckout) F.evento("CliqueComprar", { content_name: F.config.produto, value: (F.precos || {}).kit, currency: "BRL" }, true);
   });
@@ -44,120 +46,6 @@ if (F.configurado((F.config || {}).emailSuporte)) {
 }
 
 // ViewContent sai do funil.js (vale para todas as páginas de venda).
-
-/* ---------- Vitrine "Veja o que tem dentro" ---------- */
-function openTab(i) {
-  $$("[data-parte]").forEach(d => d.open = +d.dataset.parte === i);
-}
-(function vitrine() {
-  const caixa = document.getElementById("vitrine");
-  if (!caixa) return;
-  const iniciar = () => iniciarVitrine(caixa);
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(es => {
-      if (!es[0].isIntersecting) return;
-      io.disconnect();
-      iniciar();
-    }, { rootMargin: "320px 0px" });
-    io.observe(caixa);
-  } else iniciar();
-})();
-function iniciarVitrine(caixa) {
-  const trilho = $(".vitrine__trilho", caixa);
-  const originais = $$(".vitrine__item", trilho);
-  const n = originais.length;
-  const reduz = window.matchMedia("(prefers-reduced-motion: reduce)");
-  // Card vivo: janela + partes da arte que se preenchem em ordem (sem movimento se o aparelho pedir menos).
-  if (!reduz.matches) {
-    caixa.classList.add("vitrine--viva");
-    originais.forEach(li => {
-      const botao = $("button", li), img = $("img", botao);
-      const apoio = img.src.includes("apoio-");          // essas artes têm a faixa VB-MAPP/Portage
-      const cortes = apoio ? [346, 436, 690, 800] : [308, 394, 690, 800];
-      const tela = document.createElement("span");
-      tela.className = "tela";
-      tela.append(img);
-      cortes.slice(0, -1).forEach((topo, i) => {
-        const v = document.createElement("span");
-        v.className = "veu veu--" + (i + 1);
-        v.style.top = topo / 8 + "%";
-        v.style.height = (cortes[i + 1] - topo) / 8 + "%";
-        v.setAttribute("aria-hidden", "true");
-        v.innerHTML = "<i></i><i></i><i></i>";
-        tela.append(v);
-      });
-      const barra = document.createElement("span"), selo = document.createElement("span");
-      barra.className = "janela"; barra.innerHTML = "<i></i><i></i><i></i>";
-      selo.className = "estado"; selo.innerHTML = "<span>Preenchendo…</span><span>Pronto ✓</span>";
-      barra.setAttribute("aria-hidden", "true"); selo.setAttribute("aria-hidden", "true");
-      botao.append(barra, tela, selo);
-    });
-  }
-  // Uma cópia de cada lado deixa o carrossel sem fim.
-  const copia = li => {
-    const c = li.cloneNode(true);
-    c.setAttribute("aria-hidden", "true");
-    c.querySelector("button").tabIndex = -1;
-    return c;
-  };
-  originais.slice().reverse().forEach(li => trilho.prepend(copia(li)));
-  originais.forEach(li => trilho.append(copia(li)));
-  const itens = $$(".vitrine__item", trilho);
-  const alvo = i => itens[i].offsetLeft - (trilho.clientWidth - itens[i].offsetWidth) / 2;
-  const atual = () => {
-    let melhor = 0;
-    itens.forEach((_, i) => { if (Math.abs(alvo(i) - trilho.scrollLeft) < Math.abs(alvo(melhor) - trilho.scrollLeft)) melhor = i; });
-    return melhor;
-  };
-  const ir = (i, suave) => trilho.scrollTo({ left: alvo(i), behavior: suave && !reduz.matches ? "smooth" : "instant" });
-  ir(n);
-  // só o card do centro (e as cópias dele) se preenche
-  let visto = false;
-  const acender = () => {
-    if (!visto) return;
-    const k = atual() % n;
-    itens.forEach((li, i) => li.classList.toggle("vivo", i % n === k));
-  };
-  new IntersectionObserver(es => { if (es[0].isIntersecting) { visto = true; acender(); } }, { threshold: .35 }).observe(trilho);
-  window.addEventListener("resize", () => ir(atual()));
-
-  let espera = null;
-  trilho.addEventListener("scroll", () => {
-    clearTimeout(espera);
-    espera = setTimeout(() => {
-      const i = atual();
-      if (i < n) ir(i + n); else if (i >= 2 * n) ir(i - n);
-      acender();
-    }, 140);
-  }, { passive: true });
-
-  let visivel = false, pausaAte = 0, emCima = false;
-  const pausar = () => { pausaAte = Date.now() + 6000; };
-  ["pointerdown", "touchstart", "wheel", "keydown", "focusin"].forEach(e => caixa.addEventListener(e, pausar, { passive: true }));
-  caixa.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") emCima = true; });
-  caixa.addEventListener("pointerleave", () => { emCima = false; });
-  new IntersectionObserver(es => { visivel = es[0].isIntersecting; }, { threshold: .4 }).observe(caixa);
-  setInterval(() => {
-    if (!visivel || emCima || document.hidden || reduz.matches || zoom.open || Date.now() < pausaAte) return;
-    ir(atual() + 1, true);
-  }, 5000);
-
-  $(".vitrine__seta--ant", caixa).addEventListener("click", () => { pausar(); ir(atual() - 1, true); });
-  $(".vitrine__seta--prox", caixa).addEventListener("click", () => { pausar(); ir(atual() + 1, true); });
-
-  const zoom = document.getElementById("zoom");
-  trilho.addEventListener("click", e => {
-    const img = e.target.closest("button")?.querySelector("img");
-    if (!img) return;
-    pausar();
-    const grande = $("img", zoom);
-    grande.src = img.dataset.grande || img.src;
-    grande.alt = img.alt;
-    zoom.showModal();
-  });
-  zoom.addEventListener("click", e => { if (e.target.tagName !== "IMG") zoom.close(); });
-  zoom.addEventListener("close", pausar);
-}
 
 /* ---------- Quiz ---------- */
 const Q = [
@@ -181,7 +69,7 @@ const FOCUS = [
     text: "Termo de consentimento, prontuário e plano de conduta pedem cuidado, e ninguém quer inventar isso sozinho. Os modelos dão o ponto de partida para você adaptar e levar à revisão jurídica.",
     mod: "parte Intervenção e manejo", tab: 2 },
   { tag: "Dados", title: "Seus dados estão espalhados",
-    text: "Quando o registro vive entre caderno, planilha e arquivo solto, fica difícil ver a evolução do aprendiz. Folhas padronizadas e duas planilhas em Excel ajudam a juntar tudo no mesmo formato.",
+    text: "Quando o registro vive entre caderno, planilha e arquivo solto, fica difícil ver a evolução da criança. Folhas padronizadas e duas planilhas em Excel ajudam a juntar tudo no mesmo formato.",
     mod: "parte Registro e monitoramento", tab: 3 }
 ];
 
@@ -282,8 +170,12 @@ function ligarVideo(video) {
 
 let barraVsl = null;
 let somBtn = null;
+let vslEspera = null;
 function lembrarVsl() {
   try { sessionStorage.setItem("vsl_usou", "1"); } catch (e) {}
+}
+function jaUsouVsl() {
+  try { return sessionStorage.getItem("vsl_usou") === "1"; } catch (e) { return false; }
 }
 
 function ligarSom() {
@@ -303,10 +195,37 @@ function ligarSom() {
   video.focus({ preventScroll: true });
 }
 
+function playAutomatico() {
+  if (vslStarted || jaUsouVsl() || $("#player").hidden) return;
+  if (navigator.connection && navigator.connection.saveData) return; // economia de dados ligada
+  if (document.hidden) {
+    document.addEventListener("visibilitychange", playAutomatico, { once: true });
+    return;
+  }
+  iniciarVsl({ mudo: true });
+}
+
+let toqueArmado = false;
+function tentarNoToque() {
+  if (toqueArmado) return;
+  toqueArmado = true;
+  const tentar = e => {
+    if (player.contains(e.target)) return; // o toque no vídeo já abre com som
+    const r = player.getBoundingClientRect();
+    if (r.bottom < 80 || r.top > innerHeight - 80) return;
+    removeEventListener("touchend", tentar);
+    removeEventListener("click", tentar);
+    playAutomatico();
+  };
+  addEventListener("touchend", tentar, { passive: true });
+  addEventListener("click", tentar);
+}
+
 function iniciarVsl(opcoes) {
   const mudo = !!(opcoes && opcoes.mudo === true);
   if (!VIDEO_SRC || vslStarted) return;
   vslStarted = true;
+  clearTimeout(vslEspera);
   if (!mudo) { lembrarVsl(); etapa("vsl-play"); }
   player.classList.add("is-loading");
   mostrarStatus("Carregando o vídeo…");
@@ -359,6 +278,7 @@ function iniciarVsl(opcoes) {
       player.classList.remove("is-mudo", "is-loading");
       mostrarStatus("");
       playBtn.hidden = false;
+      tentarNoToque();
     });
     return;
   }
@@ -377,6 +297,21 @@ function iniciarVsl(opcoes) {
 }
 
 if (playBtn) {
+  // A capa fica como LCP. O autoplay mudo começa depois dela, como na produção.
+  const agendar = () => {
+    let feito = false;
+    const go = () => { if (feito) return; feito = true; playAutomatico(); };
+    try {
+      const obs = new PerformanceObserver(lista => {
+        if (!lista.getEntries().length) return;
+        obs.disconnect();
+        vslEspera = setTimeout(go, 200);
+      });
+      obs.observe({ type: "largest-contentful-paint", buffered: true });
+    } catch (e) {}
+    vslEspera = setTimeout(go, VSL_ESPERA_MS);
+  };
+  agendar();
   playBtn.addEventListener("click", iniciarVsl);
   playBtn.addEventListener("keydown", e => {
     if (e.key === " " || e.key === "Enter") {

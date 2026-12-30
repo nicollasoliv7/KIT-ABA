@@ -28,5 +28,5 @@ window.CONFIG_FUNIL = {
   precos: { kit: 37, downsell: 27, saida: 19, bump1: 10, bump2: 10, bump3: 10, upsell: 27 },
   // false = esconde o vídeo.
   vslAtualizada: true,
-  produto: "Kit de Documentos para Terapia ABA"
+  produto: "Painel e Documentos para Terapia ABA"
 };

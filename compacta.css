@@ -1,0 +1,87 @@
+/* Página compacta até a oferta. Carregado depois do styles.css. */
+
+/* "1. Avalie / 2. Planeje / 3. Registre": a grade numerada de "Como você usa" não pode valer aqui. */
+.kit .passos{gap:.55rem;margin-top:1rem;text-align:left}
+.kit .passos li{display:grid;grid-template-columns:2.75rem minmax(0,1fr);column-gap:.75rem;align-content:center;padding:.75rem .85rem}
+.kit .passos li::before{content:none}
+.kit .passos svg{grid-column:1;grid-row:1 / span 2;width:2.75rem;height:2.75rem;padding:.6rem;align-self:center}
+.kit .passos h3{grid-column:2;margin:0}
+.kit .passos p{grid-column:2;margin:0;line-height:1.4}
+
+/* Lista dos 43 documentos: mesma largura e mais baixa */
+.kit__listas{margin-top:1.25rem;gap:.4rem}
+.kit__listas details.demo__lista{width:100%;margin:0 auto;padding:0 .9rem}
+.kit__listas summary.demo__lista,.kit__listas .demo__lista summary{justify-content:space-between;min-height:2.75rem;padding:.35rem 0;font-size:1rem;line-height:1.3}
+.kit__listas .demo__lista[open]{padding-bottom:.4rem}
+.kit__listas .docs li{padding-block:.5rem}
+.kit__listas .docs li::before{top:.75rem}
+
+/* Aviso flutuante: entra deslizando, sempre com fundo sólido (sem fade) */
+.venda,.venda--alt{opacity:1;translate:calc(-100% - 3rem) 0;visibility:hidden;background:#fff;transition:translate .45s var(--ease),visibility 0s .45s}
+.venda.on{translate:0 0;visibility:visible;transition:translate .45s var(--ease)}
+
+/* Cartões vivos nas páginas de oferta */
+.volta{grid-template-columns:minmax(0,1fr)}
+.volta__cartoes{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem}
+.volta__cartoes h2{font-size:1.6rem}
+.volta__cartoes mark{color:inherit;background:linear-gradient(transparent 68%,var(--act) 68%,var(--act) 92%,transparent 92%)}
+.volta__cartoes .vitrine{margin-top:.25rem}
+.volta__cartoes .vitrine__seta{display:none}
+.volta .vitrine img{max-width:100%}
+
+/* Cartão tocável do upsell */
+.prog{margin:1.25rem 0;padding:0 7px 7px;border-radius:20px;background:var(--ink);box-shadow:0 26px 34px -22px rgba(20,48,43,.6),0 0 0 1.5px var(--act)}
+.prog__corpo{display:grid;gap:.75rem;padding:1rem .85rem;border-radius:14px;background:var(--paper-3)}
+.prog__t{font-weight:800}
+.prog__abas,.prog__areas{display:flex;flex-wrap:wrap;gap:.35rem;margin:0;padding:0;list-style:none}
+.prog__abas button{min-height:2.75rem;padding:0 .8rem;border:0;border-radius:999px;background:var(--paper-2);color:var(--ink);font:700 .95rem var(--sans);cursor:pointer}
+.prog__abas button[aria-pressed="true"]{background:var(--act)}
+.pos .prog__res{margin:0;min-height:3.2em;padding:.75rem .85rem;border-radius:12px;background:#fff;box-shadow:0 0 0 1.5px var(--line);font-weight:600}
+.prog__areas li{padding:.2rem .65rem;border-radius:999px;background:var(--sage);font-size:.85rem;font-weight:700}
+
+/* Menos rolagem até a oferta (a seção de bônus fica como está) */
+@media (max-width:47.99rem){
+  .pain,.swap,.kit,.wa,.offer{padding-block:2rem}
+  .quiz,.benefits,.ethic,.receive,.apoio,.proof,.faq{padding-block:2.5rem}
+  .hero{padding-bottom:1.5rem}
+  .pain__grid{gap:1rem}
+  .questions{gap:0}
+  .questions li{padding:.7rem 0;font-size:1.08rem}
+  .swap__col{padding:1.1rem}
+  .swap__col h3{margin-bottom:.4rem}
+  .swap__col li{padding:.35rem 0;font-size:1.05rem;line-height:1.45}
+  .swap__aviso{margin-top:.75rem;font-size:.9rem}
+  .kit__selo{margin-bottom:.5rem}
+  .vitrine{margin-top:.75rem}
+  .kit__frase{font-size:1.05rem}
+  .hero__mais{gap:.85rem}
+  .produto{margin-top:.5rem;gap:.6rem;padding:1rem .75rem}
+  .produto .fone{width:11rem}
+  .pricebar{margin-top:0;padding-top:.75rem}
+  .wa__hint{margin-top:.6rem}
+  .offer__in{gap:1rem}
+}
+/* a lista com marcadores das páginas de oferta não pode valer no carrossel */
+.volta ul.vitrine__trilho{display:flex;gap:14px;padding:12px 0 40px;list-style:none}
+
+/* "Como você usa": um passo por linha, texto ao lado do número (em três colunas ficava uma palavra por linha) */
+.receive .passos{grid-template-columns:minmax(0,1fr);text-align:left}
+.receive .passos li{align-content:start}
+.receive .passos li>b,.receive .passos li>span{grid-column:2}
+@media (min-width:48rem) and (max-width:63.99rem){.kit .passos{grid-template-columns:minmax(0,1fr)}}
+
+.hero__nome{margin:0 0 .5rem;font-weight:700;font-size:1rem;color:var(--ink-2)}
+.h1-sub{display:block;margin-top:.6rem;font-size:.6em;line-height:1.3}
+.fio{padding-block:2.5rem}
+.fio__sub{margin-top:.6rem;max-width:60ch}
+.fio .passos{grid-template-columns:minmax(0,1fr)}
+.fio .passos li{align-content:start;text-align:left}
+.fio .passos li>b,.fio .passos li>span{grid-column:2}
+
+.ck .ck__bump{display:grid;grid-template-columns:auto 5rem minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:.7rem}
+.ck__bump input{grid-column:1;grid-row:1 / span 2}
+.ck__bump img{grid-column:2;grid-row:1 / span 2;width:100%;height:auto;border-radius:8px;box-shadow:0 8px 16px -10px var(--ink)}
+.ck__bump span{grid-column:3;grid-row:1}
+.ck__bump b{grid-column:3;grid-row:2;margin-top:.35rem;color:var(--ink)}
+
+@media (max-width:63.99rem){.hero .hero__copy .lead{order:0;margin-top:.7rem}}
