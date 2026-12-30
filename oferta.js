@@ -8,9 +8,9 @@
    que reinicia a cada carregamento. Em downsell/oferta o prazo continua salvo
    no aparelho (não reinicia ao recarregar; vale por 24 h), como antes.
 
-   SAÍDA (só no LP, desktop):
-   - mouse saindo pelo topo -> pop-up #saida com a oferta desta sessão;
-   - beforeunload -> aviso nativo, uma vez por sessão e só para quem já leu o conteúdo.
+   SAÍDA (LP, downsell e oferta, desktop):
+   - mouse saindo pelo topo -> pop-up #saida da própria página (uma vez por página na sessão);
+   - beforeunload -> aviso nativo, só no LP, uma vez por sessão.
    ===================================================================== */
 (function () {
   var F = window.FUNIL;
@@ -106,10 +106,12 @@
     });
   }
 
-  /* ---------- Pop-up de saída + beforeunload (somente na página principal) ---------- */
-  if (pagina !== "lp" || comprou) return;
+  /* ---------- Pop-up de saída (LP, downsell e oferta) + beforeunload (só no LP) ---------- */
+  if (comprou) return;
 
-  function jaViuSaida() { return ler("sessionStorage", "kit_saida") === "1"; }
+  function chaveSaida() { return pagina === "lp" ? "kit_saida" : pagina === "downsell" ? "kit_saida_ds" : "kit_saida_br"; }
+  function jaViuSaida() { return ler("sessionStorage", chaveSaida()) === "1"; }
+  function marcarSaidaVista() { marcar("sessionStorage", chaveSaida()); }
   function modalAberto() { return !!document.querySelector("dialog[open]"); }
 
   var caixa = document.getElementById("saida");
@@ -118,10 +120,11 @@
     caixa.querySelectorAll("[data-fechar]").forEach(function (b) {
       b.addEventListener("click", function () { caixa.close(); });
     });
+    // Mesmo gatilho da página principal: mouse saindo pelo topo, depois de 3 s, uma vez por página na sessão.
     document.addEventListener("mouseout", function (e) {
       if (e.relatedTarget || e.clientY > 0) return;
       if (Date.now() - inicio < 3000 || jaViuSaida() || modalAberto() || caixa.open) return;
-      marcar("sessionStorage", "kit_saida");
+      marcarSaidaVista();
       var video = document.querySelector("#player video");
       if (video) video.pause();
       caixa.showModal();
@@ -132,11 +135,14 @@
   // Clique em qualquer CTA de compra: fecha o pop-up (se aberto) e marca que o usuário está indo comprar.
   var indoComprar = false;
   document.addEventListener("click", function (e) {
-    var a = e.target && e.target.closest ? e.target.closest("a[data-cta]") : null;
+    var a = e.target && e.target.closest ? e.target.closest("a[data-cta], a[data-oferta]") : null;
     if (!a) return;
     indoComprar = true;
     if (caixa && caixa.open) caixa.close();
   }, true);
+
+  // O aviso nativo beforeunload continua só na página principal (LP).
+  if (pagina !== "lp") return;
 
   /* beforeunload: último aviso ao fechar/recarregar a aba.
      Cuidados para não irritar:

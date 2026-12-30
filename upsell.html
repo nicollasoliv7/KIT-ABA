@@ -56,6 +56,18 @@
   <img src="assets/upsell-biblioteca-v2.webp" width="720" height="960" alt="Capa da Biblioteca de Programas de Ensino: 20 programas para adaptar">
 </div>
 </main>
+
+<!-- Pop-up de saída da página de upsell: só abre quando a pessoa clica para sair da página ("Não, obrigado") -->
+<dialog class="saida" id="saida" aria-labelledby="saida-t">
+  <button class="saida__x" type="button" data-fechar aria-label="Fechar">×</button>
+  <p class="saida__tag">Última chance</p>
+  <h2 id="saida-t">Espere! Leve a Biblioteca por R$&nbsp;27</h2>
+  <p class="saida__msg">A oferta da Biblioteca de Programas de Ensino por R$&nbsp;27 é só desta página. Se você sair agora, ela não fica para depois.</p>
+  <p class="saida__preco"><strong>R$&nbsp;27,00</strong></p>
+  <button class="btn btn--xl" type="button" id="saidaUpsellSim">Sim, adicionar por R$&nbsp;27</button>
+  <button class="link" type="button" id="saidaUpsellNao">Não, obrigado, quero só o kit</button>
+</dialog>
+
 <script>
 document.querySelectorAll("[data-prog] button").forEach(function (b) {
   b.addEventListener("click", function () {
@@ -141,6 +153,39 @@ document.querySelectorAll("[data-prog] button").forEach(function (b) {
     sim.setAttribute("aria-disabled", "true");
     F.evento("UpsellAceito", { content_name: "Biblioteca de Programas de Ensino", value: (F.precos || {}).upsell, currency: "BRL" }, true);
     setTimeout(function () { location.href = comParametrosDaPagina(aceite); }, 250);
+  });
+})();
+</script>
+<script>
+/* Pop-up de saída da página de upsell: só abre quando a pessoa clica para sair da página ("Não, obrigado"). */
+(function () {
+  var F = window.FUNIL;
+  var caixa = document.getElementById("saida");
+  var nao = document.getElementById("nao");
+  var sim = document.getElementById("sim");
+  if (!caixa || !nao || typeof caixa.showModal !== "function") return;
+  function jaViu() { try { return sessionStorage.getItem("kit_saida_up") === "1"; } catch (e) { return false; } }
+  function marcar() { try { sessionStorage.setItem("kit_saida_up", "1"); } catch (e) {} }
+  caixa.querySelectorAll("[data-fechar]").forEach(function (b) {
+    b.addEventListener("click", function () { caixa.close(); });
+  });
+  // O link "Não, obrigado. Quero só o kit." é o clique de saída da página.
+  nao.addEventListener("click", function (e) {
+    if (jaViu() || caixa.open) return; // já viu o pop-up nesta sessão: segue para obrigado.html
+    e.preventDefault();
+    marcar();
+    caixa.showModal();
+    if (F) F.evento("VerOfertaSaida", {}, true);
+  });
+  var bSim = document.getElementById("saidaUpsellSim");
+  if (bSim) bSim.addEventListener("click", function () {
+    caixa.close();
+    if (sim && !sim.hidden) sim.click(); // mesma ação do botão "Sim, adicionar" da página
+    else location.href = nao.href;
+  });
+  var bNao = document.getElementById("saidaUpsellNao");
+  if (bNao) bNao.addEventListener("click", function () {
+    location.href = nao.href;
   });
 })();
 </script>

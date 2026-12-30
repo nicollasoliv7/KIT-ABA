@@ -69,6 +69,17 @@
   </div>
 </footer>
 
+<!-- Pop-up de saída (mesmo gatilho da página principal): a última condição de R$ 19 expira ao sair -->
+<dialog class="saida" id="saida" aria-labelledby="saida-t">
+  <button class="saida__x" type="button" data-fechar aria-label="Fechar">×</button>
+  <p class="saida__tag">Última condição</p>
+  <h2 id="saida-t">Espere! O kit por R$&nbsp;19 expira ao sair</h2>
+  <p class="saida__msg">A condição de R$&nbsp;19 é válida somente se você finalizar a compra agora. Ao sair, ela expira.</p>
+  <p class="saida__preco"><s>R$&nbsp;37,00</s> <strong>R$&nbsp;19,00</strong></p>
+  <a class="btn btn--xl" id="saidaBtn" href="#" data-oferta="saida">Quero garantir por R$&nbsp;19</a>
+  <button class="link" type="button" data-fechar>Não, obrigado</button>
+</dialog>
+
 <script src="config.js"></script>
 <script src="funil.js"></script>
 <script src="oferta.js"></script>
