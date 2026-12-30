@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { json, demo, pronto, total, sync, meta, ler, gravar, travar, linhasDe, descricaoPedido, idCartao, vincularPedido, completarPedidoBase, processarFila } from "./_lib/core.js";
+import { json, demo, pronto, total, sync, meta, ler, gravar, travar, linhasDe, descricaoPedido, idCartao, vincularPedido, completarPedidoBase, processarFila, agendarLembrete } from "./_lib/core.js";
 import { lerCookies, paginaHttps, txtLimitado } from "./_lib/rastreio.js";
 
 const digitos = v => String(v || "").replace(/\D/g, "");
@@ -109,6 +109,8 @@ export async function POST(req) {
       }
     }
     await vincularPedido(id, p);
+    // Pix do kit (não do upsell): lembrete em 15 min. Falha aqui não atrapalha a compra.
+    if (metodo === "pix" && !b.upsellDe) await agendarLembrete(id, p, pix).catch(e => console.error("lembrete", e.message));
     await Promise.all([
       meta("InitiateCheckout", txt(b.eventoCheckout, 60) || "ic-" + id, p).catch(e => console.error("CAPI", e.message)),
       meta("AddPaymentInfo", "api-" + id, p).catch(e => console.error("CAPI", e.message))

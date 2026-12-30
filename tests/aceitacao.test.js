@@ -44,6 +44,21 @@ describe("rastreamento SyncPay", () => {
     resetMem();
   });
 
+  it("lembrete de Pix agenda e é cancelado quando paga", async () => {
+    resetEnv({ SYNCPAY_CLIENT_ID: "x", RESEND_API_KEY: "envio", RESEND_FULL_API_KEY: "total", EMAIL_FROM: "a@b.c" });
+    globalThis.fetch = async url => { chamadas.push(String(url)); return Response.json({ id: "email-1" }); };
+    const { agendarLembrete, aplicarStatus, gravar } = await import("../api/_lib/core.js");
+    const p = { status: "pending", valor: 37, valor_centavos: 3700, cliente: { name: "Ana Teste", email: "ana@exemplo.test" }, linhas: [], itens: ["kit"] };
+    await gravar("pedido:lem1", p);
+    await agendarLembrete("lem1", p, "codigo-pix");
+    assert.ok(chamadas.some(u => u === "https://api.resend.com/emails"));
+    await aplicarStatus("lem1", "completed", { fonte: "consulta" });
+    assert.ok(chamadas.some(u => u.endsWith("/emails/email-1/cancel")));
+    chamadas.length = 0;
+    await agendarLembrete("lem1", p, "codigo-pix");
+    assert.equal(chamadas.length, 0);
+  });
+
   it("assinatura HMAC e timestamp antigo", () => {
     const corpo = '{"ok":true}';
     const segredo = "segredo-teste";

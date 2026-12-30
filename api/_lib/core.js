@@ -363,6 +363,35 @@ export async function correlacionar(t, customer) {
   return id && await ler("pedido:" + id) ? id : null;
 }
 
+/* ---------- Lembrete de Pix não pago: agendado na Resend para 15 min e cancelado se pagar ---------- */
+const chaveLembrete = email => "lembrete:" + email;
+// Só agenda com uma chave da Resend que também cancela (acesso total): quem paga não pode receber cobrança.
+export async function cancelarLembrete(email) {
+  if (demo() || !env.RESEND_FULL_API_KEY) return;
+  const id = await ler(chaveLembrete(email));
+  if (!id) return;
+  const r = await fetch(`https://api.resend.com/emails/${id}/cancel`, { method: "POST",
+    headers: { Authorization: "Bearer " + env.RESEND_FULL_API_KEY }, signal: AbortSignal.timeout(4000) });
+  if (r.status === 422) return; // ainda na fila da Resend (primeiros segundos): guarda o id para o próximo aviso tentar de novo
+  if (!r.ok && r.status !== 404) throw new Error("lembrete cancelar " + r.status);
+  await apagar(chaveLembrete(email));
+}
+export async function agendarLembrete(id, p, pix, minutos = 15) {
+  if (demo() || !pix || !env.RESEND_FULL_API_KEY) return;
+  if ((await ler("pedido:" + id))?.ja_foi_pago) return; // pago antes de agendar
+  await cancelarLembrete(p.cliente.email); // um lembrete por pessoa: vale o Pix mais novo
+  const valor = "R$ " + p.valor.toFixed(2).replace(".", ",");
+  const r = await fetch("https://api.resend.com/emails", { method: "POST",
+    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "lembrete-" + id },
+    body: JSON.stringify({ from: env.EMAIL_FROM, to: [p.cliente.email], reply_to: env.EMAIL_SUPORTE || undefined,
+      scheduled_at: new Date(Date.now() + minutos * 60000).toISOString(),
+      subject: "Sua condição especial do Kit ABA ainda está aberta",
+      html: `<p>Olá, ${esc(p.cliente.name.split(" ")[0])}.</p><p>Você gerou o Pix do Kit ABA (painel e documentos para terapia ABA), mas o pagamento ainda não apareceu por aqui.</p><p>Sua condição especial: <b>${valor}</b>, pagamento único, com 7 dias de garantia.</p><p>Para concluir, copie o código abaixo e cole no app do seu banco, na opção Pix Copia e Cola:</p><p style="font-family:monospace;word-break:break-all;background:#f2f4f1;padding:12px">${esc(pix)}</p><p>Se o código não funcionar mais, <a href="https://drarafaela.online/#oferta">gere um novo na página</a>.</p><p>O acesso chega neste e-mail assim que o pagamento for confirmado. Se você já pagou, pode ignorar esta mensagem.</p>` }),
+    signal: AbortSignal.timeout(4000) });
+  if (!r.ok) throw new Error("lembrete " + r.status);
+  await gravar(chaveLembrete(p.cliente.email), (await r.json()).id, 86400);
+}
+
 /* ---------- Mudança de status. Entrega e Purchase uma vez só. ---------- */
 function ocorreu(extra) {
   return extra?.occurred_at || extra?.paid_at || new Date().toISOString();
@@ -411,6 +440,8 @@ export async function aplicarStatus(id, status, extra = {}) {
     if (extra.occurred_at) p.ultimo_evento_em = extra.occurred_at;
     await gravar("pedido:" + id, p);
     await gravarAnalitico(id, p).catch(() => {});
+    // Pagou: derruba o lembrete agendado. Falha aqui não atrapalha a entrega.
+    if (p.ja_foi_pago && p.cliente?.email) await cancelarLembrete(p.cliente.email).catch(e => console.error("lembrete", e.message));
 
     const primeiroAvisoEstorno = ["refunded", "chargeback"].includes(status) && !p.capi_enviado && extra.primeiro;
     if (p.ja_foi_pago && p.status === "completed") {
