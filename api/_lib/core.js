@@ -363,7 +363,7 @@ export async function correlacionar(t, customer) {
   return id && await ler("pedido:" + id) ? id : null;
 }
 
-/* ---------- Lembrete de Pix não pago: agendado na Resend para 15 min e cancelado se pagar ---------- */
+/* ---------- Lembrete de Pix não pago: agendado na Resend para 8 min e cancelado se pagar ---------- */
 const chaveLembrete = email => "lembrete:" + email;
 // Só agenda com uma chave da Resend que também cancela (acesso total): quem paga não pode receber cobrança.
 export async function cancelarLembrete(email) {
@@ -376,7 +376,7 @@ export async function cancelarLembrete(email) {
   if (!r.ok && r.status !== 404) throw new Error("lembrete cancelar " + r.status);
   await apagar(chaveLembrete(email));
 }
-export async function agendarLembrete(id, p, pix, minutos = 15) {
+export async function agendarLembrete(id, p, pix, minutos = 8) {
   if (demo() || !pix || !env.RESEND_FULL_API_KEY) return;
   if ((await ler("pedido:" + id))?.ja_foi_pago) return; // pago antes de agendar
   await cancelarLembrete(p.cliente.email); // um lembrete por pessoa: vale o Pix mais novo
