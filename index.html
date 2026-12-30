@@ -18,9 +18,9 @@
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/vsl-capa-v7-4x5.webp" type="image/webp" media="(max-width: 47.99rem)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/vsl-capa-v7.webp" type="image/webp" media="(min-width: 48rem)" fetchpriority="high">
-<link rel="preload" href="styles.css?v=20261230g" as="style">
+<link rel="preload" href="styles.css?v=20261230h" as="style">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=20261230g">
+<link rel="stylesheet" href="styles.css?v=20261230h">
 <link rel="stylesheet" href="compacta.css">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -76,12 +76,12 @@
 
     <div class="hero__vsl" id="video">
       <!-- Copy da VSL: kicker com a duração real do vídeo (2:38) -->
-      <p class="hero__vsl-kicker" id="vsl-t">Veja o kit por dentro em 2:38</p>
+      <p class="hero__vsl-kicker" id="vsl-t">Dê o play e pare de começar do zero</p>
       <div class="player" id="player">
         <button class="player__btn" id="playBtn" type="button" aria-describedby="vsl-t" aria-label="Assistir ao vídeo de apresentação do kit, 2 minutos e 38 segundos">
           <picture><source media="(max-width: 47.99rem)" srcset="assets/vsl-capa-v7-4x5.webp" type="image/webp" width="720" height="900"><img class="player__capa" src="assets/vsl-capa-v7.webp" width="1280" height="720" alt="" decoding="async" fetchpriority="high"></picture>
           <span class="player__ring" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-          <span class="player__label">Assistir · 2:38</span>
+          <span class="player__label">Assistir</span>
         </button>
         <p class="player__status" id="playerStatus" role="status" hidden></p>
       </div>
@@ -585,6 +585,7 @@
 <script src="vitrine.js" defer></script>
 <script src="script.js?v=20261230g" defer></script>
 <script src="oferta.js?v=20261230" defer></script>
+<script src="trajeto.js?v=20261230h" defer></script>
 <script src="checkout.js" defer></script>
 <script src="depoimentos.js" defer></script>
 <script src="prova.js?v=20261230" defer></script>

@@ -548,7 +548,11 @@ html{scroll-padding-top:7rem}
 .player__ring{animation:pulsa 1.8s ease-in-out infinite}
 .player__ring::before,.player__ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--act);animation:onda 1.8s ease-out infinite;pointer-events:none}
 .player__ring::after{animation-delay:.9s}
-.player.is-previa .player__ring,.player__som .player__ring{position:absolute;top:50%;left:50%;translate:-50% -50%}
+/* play no alto do vídeo, para aparecer já na primeira tela do celular */
+.player .player__ring{position:absolute;top:34%;left:50%;translate:-50% -50%}
+.player.is-pausado::after,.player.is-ended:not(.is-mudo)::after{top:34%;animation:pulsa 1.8s ease-in-out infinite}
+@media (min-width:48rem){.player .player__ring,.player.is-pausado::after,.player.is-ended:not(.is-mudo)::after{top:38%}.player__som{padding-bottom:2.6rem}}
+@media (prefers-reduced-motion:reduce){.player.is-pausado::after,.player.is-ended::after{animation:none}}
 .player__som .player__ring svg{width:1.9rem;height:1.9rem}
 @keyframes onda{from{transform:scale(1);opacity:.9}to{transform:scale(1.75);opacity:0}}
 @media (prefers-reduced-motion:reduce){.player__ring,.player__ring::before,.player__ring::after{animation:none;opacity:1}.player__ring::before,.player__ring::after{display:none}}
@@ -875,3 +879,5 @@ html{scroll-padding-top:7rem}
   .oferta-card{padding:1.05rem}
   .produto{padding:1.25rem .9rem}
 }
+/* no celular o vídeo e o play sobem para aparecer ao abrir a página */
+@media (max-width:47.99rem){.hero__grid{gap:.55rem}.hero__vsl{gap:.3rem}.hero__vsl-kicker{line-height:1.2}.player .player__ring,.player.is-pausado::after,.player.is-ended:not(.is-mudo)::after{top:33%}.player .player__ring{width:4rem;height:4rem}.player .player__ring svg,.player__som .player__ring svg{width:1.6rem;height:1.6rem}}
