@@ -56,7 +56,7 @@
   // Guarda o clique do anúncio no cookie _fbc (formato da Meta), caso o pixel seja bloqueado ou demore.
   (function () {
     var id = new URLSearchParams(location.search).get("fbclid");
-    if (!id || !/^[\w.-]+$/.test(id)) return;
+    if (!id) return;
     var m = document.cookie.match("(?:^|; )_fbc=([^;]*)");
     if (m && m[1].split(".").slice(3).join(".") === id) return;
     document.cookie = "_fbc=fb.1." + Date.now() + "." + id + "; max-age=" + 90 * 86400 + "; path=/; SameSite=Lax";
@@ -72,21 +72,127 @@
 
   /* ---------- UTMs e parâmetros de rastreio ---------- */
   var RASTREIO = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "src", "sck", "fbclid"];
+  var ATR_CHAVE = "kit_atribuicao_v1", ATR_MS = 30 * 86400 * 1000;
+  function storageGet(k) {
+    try { var v = localStorage.getItem(k); if (v) return v; } catch (e) {}
+    try { return sessionStorage.getItem(k); } catch (e) { return null; }
+  }
+  function storageSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+    try { sessionStorage.setItem(k, v); } catch (e) {}
+  }
   function parametrosRastreio(busca) {
     var atual = new URLSearchParams(busca != null ? busca : location.search), saida = {};
     RASTREIO.forEach(function (k) { if (atual.get(k)) saida[k] = atual.get(k); });
     return saida;
   }
-  function guardarUtms() {
+  function paginaIdAtual() {
+    var path = (location.pathname || "/").replace(/\/+$/, "") || "/";
+    var v = new URLSearchParams(location.search).get("v");
+    if (path === "/" || path === "/index.html") {
+      if (!v) return "principal";
+      if (v === "2") return "principal_v2";
+      return "desconhecida";
+    }
+    if (path === "/downsell.html" || path === "/downsell") return "downsell";
+    if (path === "/oferta.html" || path === "/oferta") return "oferta_saida";
+    if (path === "/upsell.html" || path === "/upsell") return "upsell";
+    return "desconhecida";
+  }
+  function urlSanitizada() {
     try {
-      var p = parametrosRastreio();
-      if (Object.keys(p).length) sessionStorage.setItem("funil_utms", JSON.stringify(p));
-    } catch (e) {}
+      var u = new URL(location.href), q = new URLSearchParams();
+      if (u.searchParams.get("v")) q.set("v", u.searchParams.get("v"));
+      RASTREIO.forEach(function (k) { if (u.searchParams.get(k)) q.set(k, u.searchParams.get(k)); });
+      var s = q.toString();
+      return u.origin + u.pathname + (s ? "?" + s : "");
+    } catch (e) { return location.pathname; }
+  }
+  function referrerSanitizado() {
+    try {
+      if (!document.referrer) return "";
+      var u = new URL(document.referrer);
+      return u.origin + u.pathname;
+    } catch (e) { return ""; }
+  }
+  function mesmoToque(a, b) {
+    if (!a || !b) return false;
+    return RASTREIO.every(function (k) { return String(a[k] || "") === String(b[k] || ""); });
+  }
+  function lerAtribuicao() {
+    var bruto = storageGet(ATR_CHAVE), dados = null;
+    try { dados = bruto ? JSON.parse(bruto) : null; } catch (e) { dados = null; }
+    if (!dados) {
+      try {
+        var antigo = JSON.parse(sessionStorage.getItem("funil_utms") || "null");
+        if (antigo && typeof antigo === "object") {
+          dados = { primeiro: { utm: antigo, em: Date.now(), pagina: paginaIdAtual() }, ultimo: { utm: antigo, em: Date.now(), pagina: paginaIdAtual() } };
+        }
+      } catch (e) {}
+    }
+    if (dados && dados.primeiro && dados.primeiro.em && Date.now() - dados.primeiro.em > ATR_MS) dados = null;
+    return dados || { primeiro: null, ultimo: null };
+  }
+  function guardarUtms() {
+    var atual = parametrosRastreio();
+    var dados = lerAtribuicao();
+    var agora = Date.now();
+    var pagina = paginaIdAtual();
+    var entradaUrl = new URLSearchParams(location.search).get("entrada");
+    if (!dados.primeiro) {
+      dados.primeiro = { utm: atual, em: agora, pagina: pagina, url: urlSanitizada(), referrer: referrerSanitizado(), fbclidEm: atual.fbclid ? agora : 0 };
+    }
+    var campanhaNova = Object.keys(atual).length && !mesmoToque(atual, (dados.ultimo && dados.ultimo.utm) || {});
+    if (campanhaNova) {
+      dados.ultimo = { utm: atual, em: agora, pagina: pagina, url: urlSanitizada(), referrer: referrerSanitizado(), fbclidEm: atual.fbclid ? agora : ((dados.ultimo && dados.ultimo.fbclidEm) || 0) };
+    } else if (!dados.ultimo) {
+      dados.ultimo = dados.primeiro;
+    }
+    if (entradaUrl && /^(principal|principal_v2|downsell|oferta_saida|upsell)$/.test(entradaUrl)) dados.entrada = entradaUrl;
+    else if (!dados.entrada) dados.entrada = (dados.ultimo && dados.ultimo.pagina) || pagina;
+    if (!dados.primeiroToque) dados.primeiroToque = (dados.primeiro && dados.primeiro.pagina) || pagina;
+    storageSet(ATR_CHAVE, JSON.stringify(dados));
+    try { if (Object.keys(atual).length) sessionStorage.setItem("funil_utms", JSON.stringify(atual)); } catch (e) {}
   }
   function utmsGuardadas() {
-    var p = parametrosRastreio();
-    if (Object.keys(p).length) return p;
-    try { return JSON.parse(sessionStorage.getItem("funil_utms") || "{}"); } catch (e) { return {}; }
+    var dados = lerAtribuicao();
+    var u = (dados.ultimo && dados.ultimo.utm) || {};
+    if (Object.keys(u).length) return u;
+    return parametrosRastreio();
+  }
+  function atribuicao() {
+    var dados = lerAtribuicao();
+    return {
+      utm: utmsGuardadas(),
+      primeiro: dados.primeiro || null,
+      ultimo: dados.ultimo || null,
+      paginaEntrada: dados.entrada || paginaIdAtual(),
+      paginaPrimeiroToque: dados.primeiroToque || paginaIdAtual()
+    };
+  }
+  function cookie(n) {
+    var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)");
+    return m ? m[1] : "";
+  }
+  function fbcAtual() {
+    var c = cookie("_fbc");
+    if (c) return c;
+    var dados = lerAtribuicao();
+    var fbclid = (dados.ultimo && dados.ultimo.utm && dados.ultimo.utm.fbclid) || (dados.primeiro && dados.primeiro.utm && dados.primeiro.utm.fbclid) || "";
+    if (!fbclid) return "";
+    var ms = (dados.ultimo && dados.ultimo.fbclidEm) || (dados.primeiro && dados.primeiro.fbclidEm) || (dados.primeiro && dados.primeiro.em) || Date.now();
+    return "fb.1." + ms + "." + fbclid;
+  }
+  function contextoClique(el) {
+    var posicao = "cta";
+    if (el && (el.id === "saidaBtn" || (el.closest && el.closest("#saida")))) posicao = "popup_saida";
+    var ctaId = (el && (el.id || el.getAttribute("data-cta-id"))) || "";
+    if (!ctaId && el) {
+      var lista = document.querySelectorAll("a[data-cta], a[data-oferta]");
+      for (var i = 0; i < lista.length; i++) if (lista[i] === el) { ctaId = (el.getAttribute("data-oferta") || "cta") + "-" + (i + 1); break; }
+    }
+    var a = atribuicao();
+    return { paginaId: paginaIdAtual(), posicao: posicao, ctaId: ctaId, paginaEntrada: a.paginaEntrada, paginaPrimeiroToque: a.paginaPrimeiroToque };
   }
   guardarUtms();
 
@@ -109,14 +215,21 @@
     return montarUrlCheckout(ck.kit);
   }
   function urlComUtmInterna(pagina) {
-    var p = utmsGuardadas(), q = new URLSearchParams(p).toString();
-    return q ? pagina + (pagina.indexOf("?") === -1 ? "?" : "&") + q : pagina;
+    var url = new URL(pagina, location.href);
+    var p = utmsGuardadas();
+    Object.keys(p).forEach(function (k) { if (p[k] && !url.searchParams.has(k)) url.searchParams.set(k, p[k]); });
+    var a = atribuicao();
+    if (a.paginaEntrada && !url.searchParams.has("entrada")) url.searchParams.set("entrada", a.paginaEntrada);
+    var atualV = new URLSearchParams(location.search).get("v");
+    if (atualV && !url.searchParams.has("v") && /(?:^|\/)(?:index\.html)?$/.test(url.pathname)) url.searchParams.set("v", atualV);
+    return url.pathname.replace(/^\//, "") + url.search;
   }
 
   window.FUNIL = {
     config: C, configurado: ok, evento: evento, pixelAtivo: pixelOk, visitante: visitante,
     montarUrlCheckout: montarUrlCheckout, urlCheckoutKit: urlCheckoutKit,
-    urlComUtmInterna: urlComUtmInterna, utms: utmsGuardadas, precos: precos
+    urlComUtmInterna: urlComUtmInterna, utms: utmsGuardadas, precos: precos,
+    atribuicao: atribuicao, fbc: fbcAtual, paginaId: paginaIdAtual, contextoClique: contextoClique
   };
 
   /* ---------- E-mail de suporte vindo do config ---------- */

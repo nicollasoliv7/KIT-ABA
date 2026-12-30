@@ -2,7 +2,7 @@
 (function () {
   var F = window.FUNIL, C = F && F.config;
   if (!C || !C.checkoutProprio) return;
-  var cfg = null, dlg, pedido = null, timer = 0, prazoPix = 0, oferta = "kit", eventoIC = "";
+  var cfg = null, dlg, pedido = null, timer = 0, prazoPix = 0, oferta = "kit", eventoIC = "", ultimoCta = null;
   // [PENDENTE] confirmar a validade do Pix na SyncPay. A tela considera 30 minutos.
   var PIX_MIN = 30;
   var ENTREGA = { bump1: ["Veja a evolução da criança em gráfico sem montar a planilha.", "1 planilha em Excel"],
@@ -22,7 +22,13 @@
   }
   // Dados de rastreio que vão junto com o pedido (o servidor repassa à Meta).
   function rastreio() {
-    return { utm: F.utms(), fbp: cookie("_fbp"), fbc: cookie("_fbc"), vid: F.visitante(), pagina: location.href };
+    var a = F.atribuicao ? F.atribuicao() : { utm: F.utms() };
+    return {
+      utm: a.utm || F.utms(), atribuicao: a,
+      fbp: cookie("_fbp"), fbc: F.fbc ? F.fbc() : cookie("_fbc"),
+      vid: F.visitante(), pagina: location.href,
+      contexto: F.contextoClique ? F.contextoClique(ultimoCta) : { paginaId: F.paginaId ? F.paginaId() : "", posicao: "cta" }
+    };
   }
 
   // Clique antes de o servidor responder: guarda a oferta e abre assim que der. Se o servidor falhar, avisa.
@@ -34,6 +40,7 @@
     var a = e.target.closest("a[data-cta], a[data-oferta]");
     if (!a) return;
     e.preventDefault();
+    ultimoCta = a;
     var o = a.getAttribute("data-oferta") || "kit";
     if (cfg) abrir(o); else if (falhou) indisponivel(); else { espera = o; buscarConfig(); }
   }, true);
@@ -237,7 +244,7 @@
       teste(fim, "Simular pagamento (teste)", function () { var ok = function () { confirmado(d.id, { valor: d.valor, itens: d.itens }); }; api("/api/simular", { id: d.id }).then(ok, ok); });
       if (d.pix) teste(fim, "Simular Pix expirado (teste)", function () { expirou(); });
     }
-    if (d.id) timer = setInterval(consultar, 5000);
+    if (d.id || d.pedidoLocalId) timer = setInterval(consultar, 5000);
     if (d.pix) prazoPix = setTimeout(expirou, PIX_MIN * 60000);
   }
   function teste(onde, texto, acao) {
@@ -260,10 +267,12 @@
   }
 
   function consultar() {
-    if (!pedido || !pedido.id) return;
-    var id = pedido.id;
-    api("/api/status?id=" + id).then(function (s) {
-      if (s.status === "pending" || pedido.id !== id) return;
+    if (!pedido || (!pedido.id && !pedido.pedidoLocalId)) return;
+    var id = pedido.id, local = pedido.pedidoLocalId;
+    var q = id ? "/api/status?id=" + id : "/api/status?local=" + local;
+    api(q).then(function (s) {
+      if (s.id && pedido && !pedido.id) pedido.id = s.id;
+      if (s.status === "pending" || (id && pedido.id !== id)) return;
       clearInterval(timer);
       if (s.status !== "completed") {
         clearTimeout(prazoPix); pedido = null;
@@ -271,15 +280,22 @@
         el(".ck__fim button").onclick = function () { voltarAoFormulario(); atualizar(); };
         return;
       }
-      confirmado(id, s);
+      confirmado(s.id || id, s);
     }).catch(function () {});
   }
 
   function confirmado(id, s) {
     clearInterval(timer); clearTimeout(prazoPix);
     try { localStorage.setItem("kit_comprou", "1"); } catch (e) {}
+    try { if (id) localStorage.setItem("kit_pedido_id", id); } catch (e) {}
     var chave = "funil_purchase_" + id;
-    try { if (!sessionStorage.getItem(chave)) { sessionStorage.setItem(chave, "1"); px("Purchase", s.itens, s.valor, id); } } catch (e) {}
+    var ja = false;
+    try { ja = !!(localStorage.getItem(chave) || sessionStorage.getItem(chave)); } catch (e) {}
+    if (!ja) {
+      try { localStorage.setItem(chave, "1"); } catch (e) {}
+      try { sessionStorage.setItem(chave, "1"); } catch (e) {}
+      px("Purchase", s.itens, s.valor, id);
+    }
     var up = s.itens.indexOf("upsell") === -1, u = cfg.produtos.upsell;
     // Mensagem após finalizar a compra: a condição valia só para quem finalizasse antes de sair
     el(".ck__fim").innerHTML = '<p class="ck__aviso ck__aviso--ok">Compra finalizada com a condição desta sessão. Ela era válida somente se você finalizasse a compra agora — se saísse antes, expiraria.</p>' +
@@ -293,7 +309,9 @@
       b.disabled = true; b.textContent = "Gerando o Pix…";
       var ic = "ic-up-" + id;
       px("InitiateCheckout", ["upsell"], u.valor, ic);
-      api("/api/pedido", Object.assign({ upsellDe: id, eventoCheckout: ic }, rastreio()))
+      var ctx = rastreio();
+      ctx.contexto = { paginaId: F.paginaId ? F.paginaId() : "", posicao: "upsell_modal", ctaId: "upsell-modal", paginaEntrada: ctx.atribuicao && ctx.atribuicao.paginaEntrada, paginaPrimeiroToque: ctx.atribuicao && ctx.atribuicao.paginaPrimeiroToque };
+      api("/api/pedido", Object.assign({ upsellDe: id, eventoCheckout: ic }, ctx))
         .then(function (d) { if (d.id) px("AddPaymentInfo", d.itens, d.valor, "api-" + d.id); esperar(d); })
         .catch(function (x) { b.disabled = false; b.textContent = x.message; });
     };

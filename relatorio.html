@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Relatório de vendas · Kit ABA</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .rel{padding:1.5rem 0 3rem}
+  .rel form,.rel .filtros{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0}
+  .rel label{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem;font-weight:600}
+  .rel input,.rel select{min-height:2.5rem;padding:.4rem .6rem;font:inherit}
+  .rel table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.95rem}
+  .rel th,.rel td{border-bottom:1px solid var(--line);padding:.45rem .4rem;text-align:left}
+  .rel .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.75rem}
+  .rel .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.85rem}
+  .rel .erro{color:#a3261d}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap top__in"><span class="logo"><span class="logo__mark" aria-hidden="true"></span><span class="logo__txt">Kit ABA</span></span></div></header>
+<main class="wrap rel">
+  <h1>Relatório de vendas</h1>
+  <p>O token vai só no cabeçalho da requisição. Ele não entra na URL.</p>
+  <form id="acesso">
+    <label>Token de administração <input id="token" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Abrir relatório</button>
+  </form>
+  <p class="erro" id="erro" hidden></p>
+  <section id="painel" hidden>
+    <div class="filtros">
+      <label>De <input id="de" type="date"></label>
+      <label>Até <input id="ate" type="date"></label>
+      <label>Página da compra <input id="pagina_compra" placeholder="principal_v2"></label>
+      <label>Página de entrada <input id="pagina_entrada"></label>
+      <label>Produto <input id="produto" placeholder="kit"></label>
+      <label>Método <select id="metodo"><option value="">Todos</option><option value="pix">Pix</option><option value="cartao">Cartão</option></select></label>
+      <label>Status <input id="status" placeholder="completed"></label>
+      <label>UTM source <input id="utm_source"></label>
+      <button class="btn" type="button" id="filtrar">Filtrar</button>
+      <button class="btn btn--ghost" type="button" id="csv">Exportar CSV</button>
+    </div>
+    <div class="cards" id="resumo"></div>
+    <h2>Por produto</h2>
+    <div id="produtos"></div>
+    <h2>Por página da compra</h2>
+    <div id="paginas"></div>
+    <h2>Por página de entrada</h2>
+    <div id="entradas"></div>
+    <h2>Produto × página</h2>
+    <div id="matriz"></div>
+    <h2>Por campanha</h2>
+    <div id="campanhas"></div>
+    <h2>Por dia</h2>
+    <div id="dias"></div>
+    <h2>Por método</h2>
+    <div id="metodos"></div>
+    <h2>Saúde da integração</h2>
+    <pre id="saude"></pre>
+  </section>
+</main>
+<script src="relatorio.js"></script>
+</body>
+</html>
