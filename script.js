@@ -49,28 +49,38 @@ if (F.configurado((F.config || {}).emailSuporte)) {
 // ViewContent sai do funil.js (vale para todas as páginas de venda).
 
 /* ---------- Quiz ---------- */
+// Perguntas e respostas escritas com as palavras do público (pesquisa de comentários de 29/12).
 const Q = [
-  { q: "Quanto tempo por semana vai para montar ou ajustar documentos?",
+  { q: "Chegou uma criança nova. Como você começa a documentação?",
+    o: [["Monto tudo do zero", "Montar do zero toma tempo antes mesmo de o atendimento começar."],
+        ["Procuro um modelo na internet ou em grupo", "Modelo solto da internet raramente conversa com o resto do caso."],
+        ["Reaproveito o arquivo de outro caso", "Reaproveitar arquivo antigo pede apagar e conferir tudo de novo."],
+        ["Já tenho um padrão, mas quero melhorar", "Você já tem um caminho; os modelos servem para completar o que falta."]] },
+  { q: "Quanto da sua semana vai embora com papelada?",
     o: [["Menos de 1 hora", 1], ["De 1 a 3 horas", 2], ["De 3 a 6 horas", 4.5], ["Mais de 6 horas", 8]] },
-  { q: "Como estão os seus registros hoje?",
-    o: [["Padronizados em todos os casos", 0], ["Cada caso de um jeito", 1], ["Entre planilhas, caderno e arquivos soltos", 2], ["Quase tudo no improviso", 3]] },
-  { q: "Em qual etapa você mais trava?",
-    o: [["Avaliação funcional e preferências", 0], ["PEI e plano de ensino", 1], ["Plano de conduta, termos e prontuário", 2], ["Coleta de dados e evolução", 3]] },
-  { q: "Quantos casos você atende ou supervisiona?",
-    o: [["1 a 3", 1], ["4 a 10", 2], ["Mais de 10", 3], ["Cuido de uma clínica ou equipe", 4]] }
+  { q: "O que mais pesa hoje?",
+    o: [["Saber o que perguntar e anotar na anamnese e na avaliação", 0],
+        ["Sentar para escrever o PEI e o plano de ensino", 1],
+        ["Fazer plano de conduta, termos e prontuário", 2],
+        ["Registrar a sessão e enxergar a evolução", 3]] },
+  { q: "Onde você atende?",
+    o: [["Em clínica ou consultório", "O relatório para a família ajuda a explicar o andamento sem sigla solta."],
+        ["Na escola, como AT, apoio ou AEE", "Há PEI educacional e relatório para a escola. Adapte ao modelo da sua rede."],
+        ["Na clínica e na escola", "Há PEI clínico e PEI educacional, para não misturar os dois."],
+        ["Estou começando agora", "Os mini guias de PEI mostram o passo a passo. Eles não substituem supervisão."]] }
 ];
 const FOCUS = [
-  { tag: "Avaliação", title: "Seu atrito está na avaliação",
-    text: "Entender a função do comportamento toma tempo quando cada entrevista e cada ABC nasce de uma folha em branco. Com os formulários prontos, você chega ao PEI já com os dados organizados.",
+  { tag: "Avaliação", title: "Comece pelas perguntas certas",
+    text: "Com a anamnese e os formulários de avaliação já montados, você não parte da folha em branco: os campos mostram o que perguntar e anotar antes do PEI.",
     mod: "parte Avaliação", tab: 0 },
-  { tag: "Planejamento", title: "Você trava na hora de escrever o plano",
-    text: "Você sabe o que ensinar, mas redigir PEI e plano de ensino do zero come a semana. Os modelos, os guias e um exemplo preenchido mostram o formato e deixam o caso para você escrever.",
+  { tag: "PEI e plano de ensino", title: "Comece por um modelo de PEI",
+    text: "Você sabe o que ensinar. O que come o tempo é montar o documento. Abra o modelo, veja o exemplo preenchido e escreva só o que é do seu caso.",
     mod: "parte Planejamento e ensino", tab: 1 },
-  { tag: "Parte formal", title: "Falta um padrão para a parte formal",
-    text: "Termo de consentimento, prontuário e plano de conduta pedem cuidado, e ninguém quer inventar isso sozinho. Os modelos dão o ponto de partida para você adaptar e levar à revisão jurídica.",
+  { tag: "Parte formal", title: "Tenha um padrão para a parte formal",
+    text: "Plano de conduta, termos e prontuário pedem cuidado. Os modelos dão o ponto de partida para você adaptar, e os termos devem passar por revisão jurídica.",
     mod: "parte Intervenção e manejo", tab: 2 },
-  { tag: "Dados", title: "Seus dados estão espalhados",
-    text: "Quando o registro vive entre caderno, planilha e arquivo solto, fica difícil ver a evolução da criança. Folhas padronizadas e duas planilhas em Excel ajudam a juntar tudo no mesmo formato.",
+  { tag: "Registro", title: "Leve a folha de registro pronta para a sessão",
+    text: "Folha para 1, 2 ou 3 alvos e duas planilhas em Excel, para o registro sair do caderno solto e você acompanhar a evolução no mesmo formato.",
     mod: "parte Registro e monitoramento", tab: 3 }
 ];
 
@@ -107,14 +117,15 @@ function next() {
 function showResult() {
   el("quizProg").style.width = "100%";
   ["quizStep", "quizQ", "quizOpts", "quizBack"].forEach(id => el(id).hidden = true);
-  const hours = Q[0].o[ans[0]][1];
+  const hours = Q[1].o[ans[1]][1];
   const f = FOCUS[Q[2].o[ans[2]][1]];
   el("resTag").textContent = f.tag;
   el("resTitle").textContent = f.title;
-  el("resText").textContent = f.text;
+  el("resText").textContent = `${Q[0].o[ans[0]][1]} ${f.text}`;
+  el("resPerfil").textContent = Q[3].o[ans[3]][1];
   el("resTime").textContent = hours <= 1
-    ? "Você já gasta pouco tempo com papelada. O kit serve mais para manter o mesmo padrão em todos os casos quando a agenda crescer."
-    : `Você marcou ${Q[0].o[ans[0]][0].toLowerCase()} por semana com documentos. O kit tira o trabalho de montar o modelo; preencher e raciocinar sobre o caso continuam com você.`;
+    ? "Você gasta pouco tempo com papelada. Aqui o ganho é manter o mesmo padrão quando a agenda encher."
+    : `Você marcou ${Q[1].o[ans[1]][0].toLowerCase()} por semana. Com o modelo pronto, sobra para você a parte que é sua: pensar no caso e preencher.`;
   const btn = el("resModBtn");
   btn.textContent = f.mod;
   btn.onclick = () => { openTab(f.tab); el("kit").scrollIntoView({ behavior: "smooth" }); };
