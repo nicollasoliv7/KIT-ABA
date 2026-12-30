@@ -20,6 +20,7 @@
     if (document.querySelector('script[src="https://connect.facebook.net/en_US/fbevents.js"]')) return;
     var t = document.createElement("script");
     t.async = true;
+    t.fetchPriority = "low"; // o vídeo tem prioridade na rede
     t.src = "https://connect.facebook.net/en_US/fbevents.js";
     var s = document.getElementsByTagName("script")[0];
     s.parentNode.insertBefore(t, s);

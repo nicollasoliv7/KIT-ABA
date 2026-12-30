@@ -1,11 +1,10 @@
 /* ===== VÍDEO: edite aqui ===== */
-const VIDEO_SRC = "assets/vsl-v7-20261230e.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
+const VIDEO_SRC = "assets/vsl-v7-20261230f.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
 const VIDEO_POSTER = "assets/vsl-capa-v7.webp"; // ex.: "assets/vsl-capa.jpg"
 // No celular entra a versão em pé (4:5), com o mesmo áudio.
 const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
-const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261230e-cel.mp4" : VIDEO_SRC;
+const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261230f-cel.mp4" : VIDEO_SRC;
 const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.webp" : VIDEO_POSTER;
-const VSL_ESPERA_MS = 1500;
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 /* O link de checkout fica em config.js */
 
@@ -156,18 +155,18 @@ function mostrarStatus(texto) {
 
 function ligarVideo(video) {
   video.addEventListener("playing", () => {
-    player.classList.remove("is-loading");
+    player.classList.remove("is-loading", "is-pausado", "is-ended");
     mostrarStatus("");
   });
   video.addEventListener("waiting", () => {
     if (!video.paused) mostrarStatus("Carregando o vídeo…");
   });
   video.addEventListener("timeupdate", () => {
-    if (video.duration && barraVsl) barraVsl.style.transform = `scaleX(${video.currentTime / video.duration})`;
+    if (video.duration && barraVsl) barraVsl.style.transform = `scaleX(${Math.pow(video.currentTime / video.duration, 0.55)})`;
     // Sem som (play automático) não conta como vídeo assistido.
     if (!video.muted && video.duration && video.currentTime / video.duration >= 0.5) etapa("vsl-50");
   });
-  video.addEventListener("pause", () => { if (!video.muted && !video.ended) lembrarVsl(); });
+  video.addEventListener("pause", () => { if (!video.muted && !video.ended) { lembrarVsl(); player.classList.add("is-pausado"); } });
   video.addEventListener("ended", () => {
     if (!video.muted) etapa("vsl-fim");
     player.classList.add("is-ended");
@@ -192,15 +191,12 @@ function ligarSom() {
   if (!video) return;
   somBtn.remove();
   somBtn = null;
-  barraVsl.parentElement.remove();
-  barraVsl = null;
   player.classList.remove("is-mudo", "is-ended");
   lembrarVsl();
   etapa("vsl-play");
   video.muted = false;
   video.currentTime = 0;
-  video.controls = true;
-  video.play().catch(() => mostrarStatus("Toque em play no vídeo para assistir com som."));
+  video.play().catch(() => { player.classList.add("is-pausado"); mostrarStatus("Toque no vídeo para assistir com som."); });
   video.focus({ preventScroll: true });
 }
 
@@ -253,21 +249,16 @@ function comecarSemSom(video) {
   video.muted = video.defaultMuted = true;
   video.setAttribute("muted", "");
   video.autoplay = true;
-  video.controls = false;
   player.classList.add("is-mudo");
   somBtn = document.createElement("button");
   somBtn.type = "button";
   somBtn.className = "player__som";
   somBtn.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Toque para ouvir</span>';
   somBtn.addEventListener("click", ligarSom);
-  const trilho = document.createElement("div");
-  trilho.className = "player__barra";
-  barraVsl = document.createElement("i");
-  trilho.appendChild(barraVsl);
-  player.append(somBtn, trilho);
+  player.append(somBtn);
   video.play().catch(() => {
     // o navegador bloqueou o play automático: volta para a capa
-    somBtn.remove(); trilho.remove(); video.remove();
+    somBtn.remove(); barraVsl.parentElement.remove(); video.remove();
     somBtn = barraVsl = vslVideo = null;
     vslStarted = false;
     player.classList.remove("is-mudo", "is-loading");
@@ -276,6 +267,14 @@ function comecarSemSom(video) {
     mostrarPrevia();
   });
   armarToque();
+}
+
+function alternarVsl() {
+  const video = vslVideo;
+  if (!video) return;
+  if (somBtn) return ligarSom();
+  if (video.paused || video.ended) video.play().catch(() => {});
+  else video.pause();
 }
 
 function iniciarVsl(opcoes) {
@@ -302,7 +301,9 @@ function iniciarVsl(opcoes) {
 
   const video = document.createElement("video");
   video.src = VSL_SRC;
-  video.controls = !mudo;
+  video.disablePictureInPicture = true;
+  video.disableRemotePlayback = true;
+  video.tabIndex = 0;
   video.playsInline = true;
   video.setAttribute("playsinline", "");
   video.setAttribute("webkit-playsinline", "");
@@ -311,14 +312,21 @@ function iniciarVsl(opcoes) {
   video.defaultMuted = mudo;
   if (VSL_CAPA) video.poster = VSL_CAPA;
   video.setAttribute("aria-label", "Vídeo de apresentação do kit");
-  player.appendChild(video);
+  // Sem controles nativos: não dá para adiantar. Toque pausa e continua.
+  video.addEventListener("click", alternarVsl);
+  video.addEventListener("contextmenu", e => e.preventDefault());
+  video.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); alternarVsl(); } });
+  const trilho = document.createElement("div");
+  trilho.className = "player__barra";
+  barraVsl = document.createElement("i");
+  trilho.appendChild(barraVsl);
+  player.append(video, trilho);
   vslVideo = video;
   ligarVideo(video);
 
   if (mudo) { // início automático: tenta com som; se o navegador barrar, começa sem som
     if (IOS) { comecarSemSom(video); return; } // o iPhone nunca libera som sem toque
     video.muted = video.defaultMuted = false;
-    video.controls = true;
     video.play().then(() => { lembrarVsl(); etapa("vsl-play"); }).catch(() => comecarSemSom(video));
     return;
   }
@@ -330,28 +338,15 @@ function iniciarVsl(opcoes) {
     }).catch(() => {
       player.classList.remove("is-loading");
       player.classList.add("is-fallback");
-      mostrarStatus("Toque em play no vídeo para assistir com som.");
-      video.controls = true;
+      player.classList.add("is-pausado");
+      mostrarStatus("Toque no vídeo para assistir com som.");
     });
   }
 }
 
 if (playBtn) {
-  // A capa fica como LCP. O autoplay mudo começa depois dela, como na produção.
-  const agendar = () => {
-    let feito = false;
-    const go = () => { if (feito) return; feito = true; playAutomatico(); };
-    try {
-      const obs = new PerformanceObserver(lista => {
-        if (!lista.getEntries().length) return;
-        obs.disconnect();
-        vslEspera = setTimeout(go, 200);
-      });
-      obs.observe({ type: "largest-contentful-paint", buffered: true });
-    } catch (e) {}
-    vslEspera = setTimeout(go, VSL_ESPERA_MS);
-  };
-  agendar();
+  // Começa assim que o script roda; a capa (pré-carregada) segue visível até o primeiro quadro.
+  vslEspera = setTimeout(playAutomatico, 0);
   playBtn.addEventListener("click", iniciarVsl);
   playBtn.addEventListener("keydown", e => {
     if (e.key === " " || e.key === "Enter") {

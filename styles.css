@@ -114,6 +114,9 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 .player.is-loading::before{content:"";position:absolute;z-index:3;top:50%;left:50%;width:2.4rem;height:2.4rem;margin:-1.2rem 0 0 -1.2rem;border-radius:50%;border:3px solid rgba(255,255,255,.28);border-top-color:var(--act);animation:spin .7s linear infinite}
 .player.is-fallback .player__status{bottom:3.4rem}
 @keyframes spin{to{transform:rotate(360deg)}}
+.player video{cursor:pointer}
+.player.is-pausado::after,.player.is-ended:not(.is-mudo)::after{content:"▶  Continuar assistindo";position:absolute;z-index:2;top:50%;left:50%;translate:-50% -50%;white-space:nowrap;pointer-events:none;padding:.9rem 1.4rem;border-radius:999px;background:var(--act);color:var(--ink);font-weight:800;box-shadow:0 12px 28px -8px rgba(0,0,0,.6)}
+.player.is-ended:not(.is-mudo)::after{content:"▶  Assistir de novo"}
 
 /* Dor */
 .pain{background:var(--paper-2)}
