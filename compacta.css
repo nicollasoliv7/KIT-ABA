@@ -63,3 +63,9 @@
 }
 /* a lista com marcadores das páginas de oferta não pode valer no carrossel */
 .volta ul.vitrine__trilho{display:flex;gap:14px;padding:12px 0 40px;list-style:none}
+
+/* "Como você usa": um passo por linha, texto ao lado do número (em três colunas ficava uma palavra por linha) */
+.receive .passos{grid-template-columns:minmax(0,1fr);text-align:left}
+.receive .passos li{align-content:start}
+.receive .passos li>b,.receive .passos li>span{grid-column:2}
+@media (min-width:48rem) and (max-width:63.99rem){.kit .passos{grid-template-columns:minmax(0,1fr)}}
