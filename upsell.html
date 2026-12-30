@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="compacta.css">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   (function () {
@@ -31,6 +32,20 @@
     <p class="lead">Se quiser 20 pontos de partida por habilidade (pedir ajuda, esperar, lavar as mãos…), adicione por R$&nbsp;27. O kit sozinho já serve.</p>
     <h2>Terça à noite, sessão amanhã</h2>
     <p>Ele precisa aprender a pedir pausa, e o “como conduzir” do plano ainda está vazio. Na biblioteca esse programa já vem escrito: como preparar, como ajudar e o que fazer quando ele erra ou recusa. O critério para avançar fica em branco, para você decidir.</p>
+    <div class="prog" data-prog>
+      <span class="janela" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="prog__corpo">
+        <p class="prog__t">O que vem em cada programa. Toque:</p>
+        <div class="prog__abas" role="group" aria-label="Partes do programa">
+          <button type="button" aria-pressed="true" data-txt="O programa já vem escrito: como preparar o ensino.">Preparar</button>
+          <button type="button" aria-pressed="false" data-txt="Como ajudar o aprendiz durante o ensino.">Ajudar</button>
+          <button type="button" aria-pressed="false" data-txt="O que fazer quando ele erra ou recusa.">Erro ou recusa</button>
+          <button type="button" aria-pressed="false" data-txt="O critério para avançar fica em branco, para você decidir.">Avançar</button>
+        </div>
+        <p class="prog__res" aria-live="polite">O programa já vem escrito: como preparar o ensino.</p>
+        <ul class="prog__areas" aria-label="Áreas dos 20 programas"><li>Comunicação</li><li>Tolerância</li><li>Autonomia</li><li>Interação</li><li>Brincar</li><li>Segurança</li></ul>
+      </div>
+    </div>
     <p>São 20 programas de comunicação, tolerância, autonomia, interação, brincar e segurança, mais uma folha de análise de tarefa e um checklist de revisão.</p>
     <p class="fine">PDF preenchível e Word. Os critérios vêm em branco: quem define é o profissional. São modelos para adaptar, não protocolos validados, e não substituem avaliação nem supervisão.</p>
     <p class="pos__preco">R$&nbsp;27,00<small>pagamento único, além do kit. 7 dias de garantia.</small></p>
@@ -42,6 +57,15 @@
   <img src="assets/upsell-biblioteca.webp" width="360" height="480" alt="Capa da biblioteca de programas de ensino">
 </div>
 </main>
+<script>
+document.querySelectorAll("[data-prog] button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var c = b.closest("[data-prog]");
+    c.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+    c.querySelector(".prog__res").textContent = b.getAttribute("data-txt");
+  });
+});
+</script>
 <script src="config.js"></script>
 <script src="funil.js"></script>
 <script>

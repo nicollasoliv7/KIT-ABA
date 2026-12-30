@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="compacta.css">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   (function () {
@@ -41,6 +42,11 @@
   <p class="apoio-selos"><span>Apoio para</span><b>VB-MAPP</b><b>Portage</b></p>
   <p class="volta__preco"><s>R$&nbsp;37</s> <strong>R$&nbsp;19</strong><span>pagamento único</span></p>
   <a class="btn btn--xl" data-oferta="saida" href="#">Quero o kit por R$&nbsp;19</a>
+  <div class="volta__cartoes">
+    <h2>Veja o que tem <mark>dentro</mark></h2>
+    <p>Arraste para o lado e toque para ampliar.</p>
+    <div class="vitrine" id="vitrine" data-auto role="region" aria-roledescription="carrossel" aria-label="Páginas e telas do kit"></div>
+  </div>
   <ul>
     <li>É o mesmo kit, sem retirar nada</li>
     <li>Word, PDF preenchível e 2 planilhas em Excel</li>
@@ -67,6 +73,7 @@
 <script src="config.js"></script>
 <script src="funil.js"></script>
 <script src="oferta.js"></script>
+<script src="vitrine.js"></script>
 <script src="checkout.js" defer></script>
 <script>
   (function () {
