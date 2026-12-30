@@ -50,8 +50,9 @@ if (F.configurado((F.config || {}).emailSuporte)) {
 function openTab(i) {
   $$("[data-parte]").forEach(d => d.open = +d.dataset.parte === i);
 }
-(function vitrine() {
-  const caixa = document.getElementById("vitrine");
+// Vale para as duas: "Veja o que tem dentro" e "Mais 7 bônus de registro".
+["vitrine", "vitrineBonus"].forEach(id => {
+  const caixa = document.getElementById(id);
   if (!caixa) return;
   const trilho = $(".vitrine__trilho", caixa);
   const originais = $$(".vitrine__item", trilho);
@@ -63,7 +64,9 @@ function openTab(i) {
     originais.forEach(li => {
       const botao = $("button", li), img = $("img", botao);
       const apoio = img.src.includes("apoio-");          // essas artes têm a faixa VB-MAPP/Portage
-      const cortes = apoio ? [346, 436, 690, 800] : [308, 394, 690, 800];
+      // data-cortes: alturas (cartão de 480) onde começa cada parte que se preenche
+      const cortes = img.dataset.cortes ? img.dataset.cortes.split(",").map(y => y / 0.6)
+        : apoio ? [346, 436, 690, 800] : [308, 394, 690, 800];
       const tela = document.createElement("span");
       tela.className = "tela";
       tela.append(img);
@@ -71,7 +74,7 @@ function openTab(i) {
         const v = document.createElement("span");
         v.className = "veu veu--" + (i + 1);
         v.style.top = topo / 8 + "%";
-        v.style.height = (cortes[i + 1] - topo) / 8 + "%";
+        v.style.height = (cortes[i + 1] - topo + (i < cortes.length - 2 ? 3 : 0)) / 8 + "%"; // 3 a mais: sem fresta entre os véus
         v.setAttribute("aria-hidden", "true");
         v.innerHTML = "<i></i><i></i><i></i>";
         tela.append(v);
@@ -147,7 +150,7 @@ function openTab(i) {
   });
   zoom.addEventListener("click", e => { if (e.target.tagName !== "IMG") zoom.close(); });
   zoom.addEventListener("close", pausar);
-})();
+});
 
 /* ---------- Quiz ---------- */
 const Q = [

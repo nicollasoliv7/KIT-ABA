@@ -53,7 +53,7 @@
     dlg.setAttribute("aria-labelledby", "ck-t");
     dlg.innerHTML =
       '<button type="button" class="ck__x" aria-label="Fechar">×</button>' +
-      '<div class="ck__topo"><img src="assets/capa-pagina.webp" alt="" width="560" height="640"><p><strong>Kit ABA</strong>43 documentos e 7 bônus</p></div>' +
+      '<div class="ck__topo"><img src="assets/capa-painel-mini.webp" alt="" width="240" height="272"><p><strong>Kit ABA</strong>43 documentos e 7 bônus</p></div>' +
       '<form novalidate><div class="ck__corpo">' +
       (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado. Não use dados reais de cartão.</p>' : "") +
       '<h2 id="ck-t">Finalize seu pedido</h2>' +
