@@ -46,7 +46,7 @@ window.openTab = openTab; // usado pelo botão do quiz (script.js)
     caixa.classList.add("vitrine--viva");
     originais.forEach(li => {
       const botao = $("button", li), img = $("img", botao);
-      const apoio = img.src.includes("apoio-");          // essas artes têm a faixa VB-MAPP/Portage
+      const apoio = (img.dataset.src || img.src).includes("apoio-"); // essas artes têm a faixa VB-MAPP/Portage
       // data-cortes: alturas (cartão de 480) onde começa cada parte que se preenche
       const cortes = img.dataset.cortes ? img.dataset.cortes.split(",").map(y => y / 0.6)
         : apoio ? [346, 436, 690, 800] : [308, 394, 690, 800];

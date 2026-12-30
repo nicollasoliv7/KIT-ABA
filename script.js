@@ -424,3 +424,19 @@ $$("[data-telas]").forEach(caixa => {
     leg.textContent = b.dataset.leg;
   }));
 });
+
+/* As imagens dos carrosséis só começam a baixar depois do vídeo (ou ao rolar/tocar, ou em 6 s): no 4G elas disputavam a internet com ele. */
+(function () {
+  const sinais = ["scroll", "touchstart", "pointerdown", "keydown"];
+  let feito = false;
+  function soltar() {
+    if (feito) return;
+    feito = true;
+    sinais.forEach(s => removeEventListener(s, soltar, true));
+    document.querySelectorAll("img[data-src]").forEach(i => { i.src = i.dataset.src; i.removeAttribute("data-src"); });
+  }
+  sinais.forEach(s => addEventListener(s, soltar, { capture: true, passive: true }));
+  player.addEventListener("playing", soltar, true);
+  setTimeout(soltar, 6000);
+  if (player.hidden || scrollY > 0) soltar();
+})();
