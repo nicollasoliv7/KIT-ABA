@@ -96,9 +96,9 @@
     // Links internos (#quiz, #oferta) disparam popstate sem estado e são ignorados.
     addEventListener("popstate", function (e) {
       if (saindo || !e.state || !e.state.kitBase) return;
-      // Com o checkout aberto, "voltar" só fecha o checkout.
+      // Com o checkout aberto, "voltar" volta um passo; no primeiro passo, só fecha o checkout.
       var ck = document.querySelector("dialog.ck[open]");
-      if (ck) { ck.close(); history.pushState({ kitTopo: true }, ""); return; }
+      if (ck) { if (ck.dispatchEvent(new Event("ck-voltar", { cancelable: true }))) ck.close(); history.pushState({ kitTopo: true }, ""); return; }
       if (ler("sessionStorage", visto) || ler("localStorage", "kit_comprou")) { history.back(); return; }
       saindoDoFunil = true; // não dispara o beforeunload nesta navegação interna
       marcar("sessionStorage", visto);
