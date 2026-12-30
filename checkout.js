@@ -9,6 +9,7 @@
     bump2: ["Organize a semana, as sessões e as pendências num lugar só.", "guia curto, 5 modelos em Word e PDF e 1 planilha"],
     bump3: ["Tenha o recado para a família e a escola já começado.", "6 textos em Word e PDF"] };
   var BUMPS = ["bump1", "bump2", "bump3"];
+  var CAPAS = { bump1: "bump-1-graficos-v2", bump2: "bump-2-rotina-v2", bump3: "bump-3-comunicacao-v2" };
   var brl = function (v) { return "R$\u00a0" + v.toFixed(2).replace(".", ","); };
   var el = function (s) { return dlg.querySelector(s); };
   var cookie = function (n) { var m = document.cookie.match("(?:^|; )" + n + "=([^;]*)"); return m ? m[1] : ""; };
@@ -62,7 +63,7 @@
       campo("nome", "Nome completo", 'autocomplete="name"') +
       campo("email", "E-mail (é para onde vão os arquivos)", 'type="email" autocomplete="email"') +
       '<fieldset><legend>Quer levar junto? (opcional)</legend>' + BUMPS.map(function (k) {
-        return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><span><strong>' + p[k].nome + '</strong>' + ENTREGA[k][0] + " Você recebe: " + ENTREGA[k][1] + ".</span><b>+ " + brl(p[k].valor) + "</b></label>";
+        return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><img src="assets/' + CAPAS[k] + '.webp" alt="" width="450" height="600" loading="lazy"><span><strong>' + p[k].nome + '</strong>' + ENTREGA[k][0] + " Você recebe: " + ENTREGA[k][1] + ".</span><b>+ " + brl(p[k].valor) + "</b></label>";
       }).join("") + "</fieldset>" +
       (cfg.cartao ? '<div class="ck__met"><label><input type="radio" name="metodo" value="pix" checked> Pix</label><label><input type="radio" name="metodo" value="cartao"> Cartão</label></div>' +
         '<div class="ck__card" hidden>' + campo("numero", "Número do cartão", 'inputmode="numeric" autocomplete="cc-number"') +
