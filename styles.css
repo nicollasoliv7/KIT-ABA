@@ -881,3 +881,7 @@ html{scroll-padding-top:7rem}
 }
 /* no celular o vídeo e o play sobem para aparecer ao abrir a página */
 @media (max-width:47.99rem){.hero__grid{gap:.55rem}.hero__vsl{gap:.3rem}.hero__vsl-kicker{line-height:1.2}.player .player__ring,.player.is-pausado::after,.player.is-ended:not(.is-mudo)::after{top:33%}.player .player__ring{width:4rem;height:4rem}.player .player__ring svg,.player__som .player__ring svg{width:1.6rem;height:1.6rem}}
+/* setinha apontando para o vídeo */
+.seta-baixo{display:inline-block;color:var(--act);font-weight:900;animation:seta 1.2s ease-in-out infinite}
+@keyframes seta{50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.seta-baixo{animation:none}}
