@@ -3,7 +3,7 @@ const VIDEO_SRC = "assets/vsl-v7-20261229c.mp4";   // ex.: "assets/vsl-20261224.
 const VIDEO_POSTER = "assets/vsl-capa-v7.jpg"; // ex.: "assets/vsl-capa.jpg"
 // No celular entra a versão em pé (4:5), com o mesmo áudio.
 const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
-const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261229c-4x5.mp4" : VIDEO_SRC;
+const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261230-cel.mp4" : VIDEO_SRC;
 const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.jpg" : VIDEO_POSTER;
 const VSL_ESPERA_MS = 1500;
 /* O link de checkout fica em config.js */
@@ -206,6 +206,22 @@ function playAutomatico() {
   iniciarVsl({ mudo: true });
 }
 
+let toqueArmado = false;
+function tentarNoToque() {
+  if (toqueArmado) return;
+  toqueArmado = true;
+  const tentar = e => {
+    if (player.contains(e.target)) return; // o toque no vídeo já abre com som
+    const r = player.getBoundingClientRect();
+    if (r.bottom < 80 || r.top > innerHeight - 80) return;
+    removeEventListener("touchend", tentar);
+    removeEventListener("click", tentar);
+    playAutomatico();
+  };
+  addEventListener("touchend", tentar, { passive: true });
+  addEventListener("click", tentar);
+}
+
 function iniciarVsl(opcoes) {
   const mudo = !!(opcoes && opcoes.mudo === true);
   if (!VIDEO_SRC || vslStarted) return;
@@ -263,6 +279,7 @@ function iniciarVsl(opcoes) {
       player.classList.remove("is-mudo", "is-loading");
       mostrarStatus("");
       playBtn.hidden = false;
+      tentarNoToque();
     });
     return;
   }
@@ -282,7 +299,7 @@ function iniciarVsl(opcoes) {
 
 if (playBtn) {
   const agendar = () => { vslEspera = setTimeout(playAutomatico, VSL_ESPERA_MS); };
-  if (document.readyState === "complete") agendar(); else window.addEventListener("load", agendar, { once: true });
+  agendar();
   playBtn.addEventListener("click", iniciarVsl);
   playBtn.addEventListener("keydown", e => {
     if (e.key === " " || e.key === "Enter") {
