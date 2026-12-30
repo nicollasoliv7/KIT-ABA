@@ -5,7 +5,7 @@
   var cfg = null, dlg, pedido = null, timer = 0, prazoPix = 0, oferta = "kit", eventoIC = "";
   // [PENDENTE] confirmar a validade do Pix na SyncPay. A tela considera 30 minutos.
   var PIX_MIN = 30;
-  var ENTREGA = { bump1: ["Veja a evolução do aprendiz em gráfico sem montar a planilha.", "1 planilha em Excel"],
+  var ENTREGA = { bump1: ["Veja a evolução da criança em gráfico sem montar a planilha.", "1 planilha em Excel"],
     bump2: ["Organize a semana, as sessões e as pendências num lugar só.", "guia curto, 5 modelos em Word e PDF e 1 planilha"],
     bump3: ["Tenha o recado para a família e a escola já começado.", "6 textos em Word e PDF"] };
   var BUMPS = ["bump1", "bump2", "bump3"];

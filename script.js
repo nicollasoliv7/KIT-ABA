@@ -1,9 +1,9 @@
 /* ===== VÍDEO: edite aqui ===== */
-const VIDEO_SRC = "assets/vsl-v7-20261229.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
+const VIDEO_SRC = "assets/vsl-v7-20261229c.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
 const VIDEO_POSTER = "assets/vsl-capa-v7.jpg"; // ex.: "assets/vsl-capa.jpg"
 // No celular entra a versão em pé (4:5), com o mesmo áudio.
 const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
-const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261229-4x5.mp4" : VIDEO_SRC;
+const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261229c-4x5.mp4" : VIDEO_SRC;
 const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.jpg" : VIDEO_POSTER;
 const VSL_ESPERA_MS = 1500;
 /* O link de checkout fica em config.js */
@@ -69,7 +69,7 @@ const FOCUS = [
     text: "Termo de consentimento, prontuário e plano de conduta pedem cuidado, e ninguém quer inventar isso sozinho. Os modelos dão o ponto de partida para você adaptar e levar à revisão jurídica.",
     mod: "parte Intervenção e manejo", tab: 2 },
   { tag: "Dados", title: "Seus dados estão espalhados",
-    text: "Quando o registro vive entre caderno, planilha e arquivo solto, fica difícil ver a evolução do aprendiz. Folhas padronizadas e duas planilhas em Excel ajudam a juntar tudo no mesmo formato.",
+    text: "Quando o registro vive entre caderno, planilha e arquivo solto, fica difícil ver a evolução da criança. Folhas padronizadas e duas planilhas em Excel ajudam a juntar tudo no mesmo formato.",
     mod: "parte Registro e monitoramento", tab: 3 }
 ];
 
