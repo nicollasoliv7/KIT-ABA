@@ -66,7 +66,7 @@
   // "window" em captura roda antes do checkout.js (que escuta no document).
   addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[data-cta]");
-    if (!a || oferta.contains(a)) return;
+    if (!a || oferta.contains(a) || a.closest("#saida")) return; // o aviso de saída também abre direto
     e.preventDefault();
     e.stopImmediatePropagation();
     // mesma marcação de clique que os botões já faziam
