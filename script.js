@@ -206,20 +206,55 @@ function playAutomatico() {
   iniciarVsl({ mudo: true });
 }
 
+// O navegador só libera som depois de um toque: o primeiro toque na página liga o som (ou dá o play).
 let toqueArmado = false;
-function tentarNoToque() {
+function armarToque() {
   if (toqueArmado) return;
   toqueArmado = true;
+  let x = 0, y = 0;
+  const inicio = e => { x = e.changedTouches[0].clientX; y = e.changedTouches[0].clientY; };
   const tentar = e => {
-    if (player.contains(e.target)) return; // o toque no vídeo já abre com som
+    const t = e.changedTouches && e.changedTouches[0];
+    if (t && Math.hypot(t.clientX - x, t.clientY - y) > 10) return; // foi rolagem, não toque
+    // botões, links e formulários seguem fazendo o que já fazem
+    if (e.target.closest && e.target.closest("a,button,input,label,select,textarea,summary,dialog")) return;
     const r = player.getBoundingClientRect();
     if (r.bottom < 80 || r.top > innerHeight - 80) return;
+    removeEventListener("touchstart", inicio);
     removeEventListener("touchend", tentar);
     removeEventListener("click", tentar);
-    playAutomatico();
+    if (somBtn) ligarSom();
+    else if (!vslStarted && !jaUsouVsl()) iniciarVsl();
   };
+  addEventListener("touchstart", inicio, { passive: true });
   addEventListener("touchend", tentar, { passive: true });
   addEventListener("click", tentar);
+}
+
+function comecarSemSom(video) {
+  video.muted = video.defaultMuted = true;
+  video.controls = false;
+  player.classList.add("is-mudo");
+  somBtn = document.createElement("button");
+  somBtn.type = "button";
+  somBtn.className = "player__som";
+  somBtn.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Toque para ouvir</span>';
+  somBtn.addEventListener("click", ligarSom);
+  const trilho = document.createElement("div");
+  trilho.className = "player__barra";
+  barraVsl = document.createElement("i");
+  trilho.appendChild(barraVsl);
+  player.append(somBtn, trilho);
+  video.play().catch(() => {
+    // o navegador bloqueou o play automático: volta para a capa
+    somBtn.remove(); trilho.remove(); video.remove();
+    somBtn = barraVsl = vslVideo = null;
+    vslStarted = false;
+    player.classList.remove("is-mudo", "is-loading");
+    mostrarStatus("");
+    playBtn.hidden = false;
+  });
+  armarToque();
 }
 
 function iniciarVsl(opcoes) {
@@ -259,28 +294,10 @@ function iniciarVsl(opcoes) {
   vslVideo = video;
   ligarVideo(video);
 
-  if (mudo) {
-    player.classList.add("is-mudo");
-    somBtn = document.createElement("button");
-    somBtn.type = "button";
-    somBtn.className = "player__som";
-    somBtn.innerHTML = '<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Toque para ouvir</span>';
-    somBtn.addEventListener("click", ligarSom);
-    const trilho = document.createElement("div");
-    trilho.className = "player__barra";
-    barraVsl = document.createElement("i");
-    trilho.appendChild(barraVsl);
-    player.append(somBtn, trilho);
-    video.play().catch(() => {
-      // o navegador bloqueou o play automático: volta para a capa
-      somBtn.remove(); trilho.remove(); video.remove();
-      somBtn = barraVsl = vslVideo = null;
-      vslStarted = false;
-      player.classList.remove("is-mudo", "is-loading");
-      mostrarStatus("");
-      playBtn.hidden = false;
-      tentarNoToque();
-    });
+  if (mudo) { // início automático: tenta com som; se o navegador barrar, começa sem som
+    video.muted = video.defaultMuted = false;
+    video.controls = true;
+    video.play().then(() => { lembrarVsl(); etapa("vsl-play"); }).catch(() => comecarSemSom(video));
     return;
   }
 
