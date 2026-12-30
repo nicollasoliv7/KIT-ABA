@@ -35,14 +35,26 @@
     if (!a) return;
     e.preventDefault();
     var o = a.getAttribute("data-oferta") || "kit";
-    if (cfg) abrir(o); else if (falhou) indisponivel(); else espera = o;
+    if (cfg) abrir(o); else if (falhou) indisponivel(); else { espera = o; buscarConfig(); }
   }, true);
 
-  api("/api/config").then(function (d) {
-    if (!d.ativo) return semServidor();
-    cfg = d; montar();
-    if (espera) abrir(espera);
-  }).catch(semServidor);
+  var buscando = false;
+  function buscarConfig() {
+    if (cfg || buscando || falhou) return;
+    buscando = true;
+    api("/api/config").then(function (d) {
+      buscando = false;
+      if (!d.ativo) return semServidor();
+      cfg = d; montar();
+      if (espera) abrir(espera);
+    }).catch(function () { buscando = false; semServidor(); });
+  }
+  function agendarConfig() {
+    if ("requestIdleCallback" in window) requestIdleCallback(buscarConfig, { timeout: 1600 });
+    else setTimeout(buscarConfig, 1);
+  }
+  if (document.readyState === "complete") agendarConfig();
+  else window.addEventListener("load", agendarConfig, { once: true });
 
   function campo(nome, rotulo, extra) {
     return '<label>' + rotulo + '<input name="' + nome + '" ' + (extra || "") + '><small class="ck__e" aria-live="polite"></small></label>';
@@ -54,7 +66,7 @@
     dlg.setAttribute("aria-labelledby", "ck-t");
     dlg.innerHTML =
       '<button type="button" class="ck__x" aria-label="Fechar">×</button>' +
-      '<div class="ck__topo"><img src="assets/capa-painel-mini.webp" alt="" width="240" height="272"><p><strong>Kit ABA</strong>43 documentos e 7 bônus</p></div>' +
+      '<div class="ck__topo"><img src="assets/capa-painel-mini.webp" alt="" width="240" height="272" loading="lazy" decoding="async"><p><strong>Kit ABA</strong>43 documentos e 7 bônus</p></div>' +
       '<form novalidate><div class="ck__corpo">' +
       (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado. Não use dados reais de cartão.</p>' : "") +
       '<h2 id="ck-t">Finalize seu pedido</h2>' +

@@ -1,10 +1,10 @@
 /* ===== VÍDEO: edite aqui ===== */
 const VIDEO_SRC = "assets/vsl-v7-20261229c.mp4";   // ex.: "assets/vsl-20261224.mp4" ou "https://www.youtube.com/embed/ID"
-const VIDEO_POSTER = "assets/vsl-capa-v7.jpg"; // ex.: "assets/vsl-capa.jpg"
+const VIDEO_POSTER = "assets/vsl-capa-v7.webp"; // ex.: "assets/vsl-capa.jpg"
 // No celular entra a versão em pé (4:5), com o mesmo áudio.
 const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
 const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261230-cel.mp4" : VIDEO_SRC;
-const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.jpg" : VIDEO_POSTER;
+const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.webp" : VIDEO_POSTER;
 const VSL_ESPERA_MS = 1500;
 /* O link de checkout fica em config.js */
 
@@ -168,7 +168,6 @@ function ligarVideo(video) {
   });
 }
 
-/* Quem já deu play ou pausou nesta visita não recebe play automático de novo. */
 let barraVsl = null;
 let somBtn = null;
 let vslEspera = null;
@@ -315,7 +314,20 @@ function iniciarVsl(opcoes) {
 }
 
 if (playBtn) {
-  const agendar = () => { vslEspera = setTimeout(playAutomatico, VSL_ESPERA_MS); };
+  // A capa fica como LCP. O autoplay mudo começa depois dela, como na produção.
+  const agendar = () => {
+    let feito = false;
+    const go = () => { if (feito) return; feito = true; playAutomatico(); };
+    try {
+      const obs = new PerformanceObserver(lista => {
+        if (!lista.getEntries().length) return;
+        obs.disconnect();
+        vslEspera = setTimeout(go, 200);
+      });
+      obs.observe({ type: "largest-contentful-paint", buffered: true });
+    } catch (e) {}
+    vslEspera = setTimeout(go, VSL_ESPERA_MS);
+  };
   agendar();
   playBtn.addEventListener("click", iniciarVsl);
   playBtn.addEventListener("keydown", e => {
