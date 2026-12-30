@@ -6,6 +6,7 @@ const VSL_CELULAR = window.matchMedia("(max-width: 47.99rem)").matches;
 const VSL_SRC = VSL_CELULAR ? "assets/vsl-v7-20261230-cel.mp4" : VIDEO_SRC;
 const VSL_CAPA = VSL_CELULAR ? "assets/vsl-capa-v7-4x5.webp" : VIDEO_POSTER;
 const VSL_ESPERA_MS = 1500;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 /* O link de checkout fica em config.js */
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -174,9 +175,6 @@ let vslEspera = null;
 function lembrarVsl() {
   try { sessionStorage.setItem("vsl_usou", "1"); } catch (e) {}
 }
-function jaUsouVsl() {
-  try { return sessionStorage.getItem("vsl_usou") === "1"; } catch (e) { return false; }
-}
 
 function ligarSom() {
   const video = vslVideo;
@@ -196,7 +194,7 @@ function ligarSom() {
 }
 
 function playAutomatico() {
-  if (vslStarted || jaUsouVsl() || $("#player").hidden) return;
+  if (vslStarted || $("#player").hidden) return;
   if (navigator.connection && navigator.connection.saveData) return; // economia de dados ligada
   if (document.hidden) {
     document.addEventListener("visibilitychange", playAutomatico, { once: true });
@@ -223,7 +221,7 @@ function armarToque() {
     removeEventListener("touchend", tentar);
     removeEventListener("click", tentar);
     if (somBtn) ligarSom();
-    else if (!vslStarted && !jaUsouVsl()) iniciarVsl();
+    else if (!vslStarted) iniciarVsl();
   };
   addEventListener("touchstart", inicio, { passive: true });
   addEventListener("touchend", tentar, { passive: true });
@@ -232,6 +230,8 @@ function armarToque() {
 
 function comecarSemSom(video) {
   video.muted = video.defaultMuted = true;
+  video.setAttribute("muted", "");
+  video.autoplay = true;
   video.controls = false;
   player.classList.add("is-mudo");
   somBtn = document.createElement("button");
@@ -294,6 +294,7 @@ function iniciarVsl(opcoes) {
   ligarVideo(video);
 
   if (mudo) { // início automático: tenta com som; se o navegador barrar, começa sem som
+    if (IOS) { comecarSemSom(video); return; } // o iPhone nunca libera som sem toque
     video.muted = video.defaultMuted = false;
     video.controls = true;
     video.play().then(() => { lembrarVsl(); etapa("vsl-play"); }).catch(() => comecarSemSom(video));
