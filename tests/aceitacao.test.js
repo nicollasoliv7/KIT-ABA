@@ -67,6 +67,12 @@ describe("rastreamento SyncPay", () => {
     assert.equal(assinaturaValida(corpo, hmac(corpo, segredo, Math.floor(Date.now() / 1000) - 400), segredo), false);
   });
 
+  it("saídas da página estática têm identificação própria", async () => {
+    const req = new Request("https://drarafaela.online/api/pedido");
+    const { paginaDaUrl } = await import("../api/_lib/rastreio.js");
+    assert.equal(paginaDaUrl("https://drarafaela.online/kit-27.html", req).paginaId, "estatica_downsell");
+    assert.equal(paginaDaUrl("https://drarafaela.online/kit-19.html", req).paginaId, "estatica_oferta");
+  });
   it("página principal, v=2, downsell e oferta", async () => {
     const { paginaDaUrl } = await import("../api/_lib/rastreio.js");
     const req = { headers: { get: () => "drarafaela.online" } };

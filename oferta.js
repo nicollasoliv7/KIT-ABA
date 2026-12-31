@@ -18,12 +18,16 @@
   var MINUTOS = { lp: 20, downsell: 8, volta: 5 }[pagina];
   var TOTAL = MINUTOS * 60;
   var timerSessao = pagina === "lp";
+  // Cada estrutura tem suas páginas de saída e suas marcas: uma nunca leva à outra.
+  var estatica = document.body.getAttribute("data-trilha") === "estatica" || /^\/kit(\.html)?$/.test(location.pathname);
+  var S = estatica ? "_est" : "";
+  var PAG = estatica ? { inicio: "kit.html", ds: "kit-27.html", volta: "kit-19.html" } : { inicio: "index.html", ds: "downsell.html", volta: "oferta.html" };
 
   function ler(s, k) { try { return window[s].getItem(k); } catch (e) { return null; } }
   function marcar(s, k, v) { try { window[s].setItem(k, v || "1"); } catch (e) {} }
 
   /* ---------- Contagem regressiva com barra de progresso ---------- */
-  var CHAVE = "kit_prazo_" + pagina;
+  var CHAVE = "kit_prazo_" + pagina + S;
   var faixa = document.getElementById("urgencia");
   var tempo = document.getElementById("urgTempo");
   var barra = document.getElementById("urgBar");
@@ -66,15 +70,15 @@
   var saindoDoFunil = false; // navegação interna (recusa/redirecionamento): não dispara beforeunload
   var comprou = ler("localStorage", "kit_comprou") === "1";
   // Na principal, se o downsell já foi visto nesta aba, o "voltar" leva à última oferta (e não à página anterior).
-  var destino = pagina === "lp" ? (ler("sessionStorage", "kit_ds") ? "oferta.html" : "downsell.html") : pagina === "downsell" ? "oferta.html" : "";
-  var visto = destino === "downsell.html" ? "kit_ds" : "kit_br";
-  if (pagina === "downsell") marcar("sessionStorage", "kit_ds");
-  if (pagina === "volta") marcar("sessionStorage", "kit_br");
+  var destino = pagina === "lp" ? (ler("sessionStorage", "kit_ds" + S) ? PAG.volta : PAG.ds) : pagina === "downsell" ? PAG.volta : "";
+  var visto = (destino === PAG.ds ? "kit_ds" : "kit_br") + S;
+  if (pagina === "downsell") marcar("sessionStorage", "kit_ds" + S);
+  if (pagina === "volta") marcar("sessionStorage", "kit_br" + S);
 
   // "Não, obrigado": leva ao próximo passo; se ele já foi visto nesta sessão, encerra na página principal.
   var nao = document.querySelector("[data-recusa]");
   if (nao) {
-    var alvo = destino && !ler("sessionStorage", visto) ? destino : "index.html";
+    var alvo = destino && !ler("sessionStorage", visto) ? destino : PAG.inicio;
     nao.href = F ? F.urlComUtmInterna(alvo) : alvo;
     // Troca a entrada do histórico: depois de recusar, "voltar" sai do site em vez de reabrir a oferta.
     nao.addEventListener("click", function (e) {
@@ -126,7 +130,7 @@
   /* ---------- Pop-up de saída (LP, downsell e oferta) + beforeunload (só no LP) ---------- */
   if (comprou) return;
 
-  function chaveSaida() { return pagina === "lp" ? "kit_saida" : pagina === "downsell" ? "kit_saida_ds" : "kit_saida_br"; }
+  function chaveSaida() { return pagina === "lp" ? "kit_saida" + S : (pagina === "downsell" ? "kit_saida_ds" : "kit_saida_br") + S; }
   function jaViuSaida() { return ler("sessionStorage", chaveSaida()) === "1"; }
   function marcarSaidaVista() { marcar("sessionStorage", chaveSaida()); }
   function modalAberto() { return !!document.querySelector("dialog[open]"); }

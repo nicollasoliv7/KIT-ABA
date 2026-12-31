@@ -37,5 +37,11 @@
   <p>São modelos originais de apoio. Não são instrumentos padronizados, não geram diagnóstico e não substituem avaliação, supervisão nem orientação jurídica. Adapte cada um às normas do seu conselho.</p>
   <p><a href="index.html">Voltar para a página do kit</a></p>
 </main>
+<script>
+(function () {
+  var p = { estatica: "kit.html", quiz: "quiz.html" }[new URLSearchParams(location.search).get("de")];
+  if (p) document.querySelectorAll('a[href="index.html"]').forEach(function (a) { a.href = p; });
+})();
+</script>
 </body>
 </html>
