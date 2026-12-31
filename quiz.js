@@ -1,4 +1,4 @@
-/* Funil em quiz (quiz.html): 4 perguntas, resultado e oferta. Sem vídeo. */
+/* Funil em quiz (quiz.html): 4 etapas, resultado e oferta. Sem vídeo. */
 (function () {
   var F = window.FUNIL;
   var el = function (id) { return document.getElementById(id); };
@@ -9,22 +9,26 @@
     try { if (window.va) window.va("pageview", { route: "/etapa/" + nome, path: "/etapa/" + nome }); } catch (e) {}
   };
 
+  // Etapas: perfil (junto do gancho), dores (marca quantas quiser), prioridade e volume de casos.
   var Q = [
-    { q: "Qual destas é você?", o: [
-      ["Terapeuta ou psicóloga(o)", "Na clínica, o PEI clínico e o relatório para a família já vêm com os campos montados."],
-      ["AT ou aplicador(a)", "Para quem aplica: folhas de registro prontas e a carta de apresentação para a escola."],
-      ["Trabalho na escola ou no AEE", "Para a escola: PEI educacional com mini guia e relatório de orientação ao professor."],
+    { q: "Onde você atua hoje?", o: [
+      ["Clínica ou consultório", "Na clínica, o PEI clínico e o relatório para a família já vêm com os campos montados."],
+      ["Casa ou escola, como AT ou aplicador(a)", "Para quem aplica: folhas de registro prontas e a carta de apresentação para a escola."],
+      ["Escola ou AEE", "Para a escola: PEI educacional com mini guia e relatório de orientação ao professor."],
       ["Estou começando na ABA", "Para começar: mini guias de PEI e um plano de ensino preenchido como exemplo. Não substituem a supervisão."]] },
-    { q: "Chega um caso novo. Como começa a sua documentação?", o: [
-      ["Monto tudo do zero", "Montar do zero toma tempo antes mesmo de o atendimento começar."],
-      ["Procuro um modelo na internet ou em grupo", "Modelo solto da internet raramente conversa com o resto do caso."],
-      ["Reaproveito o arquivo de outro caso", "Reaproveitar arquivo antigo pede apagar e conferir tudo de novo."],
-      ["Já tenho um padrão, mas quero melhorar", "Você já tem um caminho. Os modelos completam o que falta."]] },
-    { q: "O que mais pesa hoje?", o: [
-      ["Anamnese e avaliação", ""], ["Escrever o PEI e o plano de ensino", ""],
-      ["Plano de conduta, termos e prontuário", ""], ["Registrar a sessão e ver a evolução", ""]] },
-    { q: "Quanto da sua semana vai em papelada?", o: [
-      ["Menos de 1 hora", ""], ["De 1 a 3 horas", ""], ["De 3 a 6 horas", ""], ["Mais de 6 horas", ""]] }
+    { q: "Quais destas acontecem com você?", varias: true, o: [
+      ["Perco tempo demais com a parte burocrática", ""],
+      ["Cada caso acaba registrado de um jeito", ""],
+      ["Sei o que o PEI precisa ter, mas montar demora", ""],
+      ["Criei meus modelos e eles nunca ficam no padrão", ""]] },
+    { q: "O que você quer resolver primeiro?", o: [
+      ["Anamnese e avaliação", ""], ["PEI e plano de ensino", ""],
+      ["Plano de conduta, termos e prontuário", ""], ["Registro de sessão e evolução", ""]] },
+    { q: "Quantos casos você acompanha hoje?", o: [
+      ["Nenhum ainda", "Começar o primeiro caso já com um padrão evita refazer depois."],
+      ["De 1 a 3", "Com poucos casos, dá para firmar o padrão antes de a agenda encher."],
+      ["De 4 a 10", "Com vários casos, o mesmo padrão evita procurar arquivo por arquivo."],
+      ["Mais de 10", "Com a agenda cheia, cada documento que já vem montado pesa na semana."]] }
   ];
   var FOCO = [
     ["Comece pela avaliação", ["Anamnese completa e simplificada", "Entrevista funcional com cuidadores", "Formulário ABC simplificado"]],
@@ -42,25 +46,47 @@
     el("qzPergunta").textContent = d.q;
     el("capa").hidden = passo > 0;
     el("qzOpcoes").innerHTML = "";
+    var seguir = null;
+    if (d.varias && !resp[passo]) resp[passo] = [];
     d.o.forEach(function (op, i) {
       var b = document.createElement("button");
+      var on = d.varias ? resp[passo].indexOf(i) > -1 : resp[passo] === i;
       b.type = "button";
-      b.className = "opt" + (resp[passo] === i ? " is-on" : "");
+      b.className = "opt" + (on ? " is-on" : "");
       b.textContent = op[0];
+      if (d.varias) b.setAttribute("aria-pressed", on);
       b.onclick = function () {
         if (travado) return;
+        if (d.varias) {
+          var k = resp[passo].indexOf(i);
+          if (k > -1) resp[passo].splice(k, 1); else resp[passo].push(i);
+          b.classList.toggle("is-on", k === -1);
+          b.setAttribute("aria-pressed", k === -1);
+          seguir.disabled = !resp[passo].length;
+          return;
+        }
         travado = true;
         resp[passo] = i;
         b.classList.add("is-on");
-        window.etapa("quiz-p" + (passo + 1));
-        setTimeout(function () {
-          travado = false;
-          if (passo < Q.length - 1) { passo++; pergunta(); scrollTo(0, 0); } else montar();
-        }, 260);
+        setTimeout(function () { travado = false; avancar(); }, 260);
       };
       el("qzOpcoes").appendChild(b);
     });
+    if (d.varias) {
+      seguir = document.createElement("button");
+      seguir.type = "button";
+      seguir.className = "btn qz__seguir";
+      seguir.textContent = "Continuar";
+      seguir.disabled = !resp[passo].length;
+      seguir.onclick = avancar;
+      el("qzOpcoes").appendChild(seguir);
+    }
     el("qzVoltar").hidden = passo === 0;
+  }
+
+  function avancar() {
+    window.etapa("quiz-p" + (passo + 1));
+    if (passo < Q.length - 1) { passo++; pergunta(); scrollTo(0, 0); } else montar();
   }
 
   function mostrarPerguntas(sim) {
@@ -77,11 +103,12 @@
 
   function resultado() {
     var f = FOCO[resp[2]];
+    el("resPerfilNome").textContent = "Para você: " + Q[0].o[resp[0]][0];
     el("resTitulo").textContent = f[0];
-    el("resTexto").textContent = Q[1].o[resp[1]][1] + " " + (resp[3] === 0
-      ? "Com o modelo pronto, o padrão se mantém quando a agenda encher."
-      : "Você marcou " + Q[3].o[resp[3]][0].toLowerCase() + " de papelada por semana. Com o modelo pronto, sobra para você a parte que é sua: pensar no caso e preencher.");
+    el("resTexto").textContent = Q[3].o[resp[3]][1] + " A estrutura vem pronta. O que é do caso, só você escreve.";
     el("resPerfil").textContent = Q[0].o[resp[0]][1];
+    el("resDores").innerHTML = "";
+    resp[1].forEach(function (i) { var li = document.createElement("li"); li.textContent = Q[1].o[i][0]; el("resDores").appendChild(li); });
     el("resDocs").innerHTML = "";
     f[1].forEach(function (t) { var li = document.createElement("li"); li.textContent = t; el("resDocs").appendChild(li); });
     el("perguntas").hidden = true;
@@ -110,5 +137,5 @@
 
   pergunta();
   // Quem voltou do app do banco com um Pix em aberto cai direto no resultado, atrás do checkout.
-  try { if (localStorage.getItem("kit_pix")) { resp = [0, 0, 1, 1]; resultado(); } } catch (e) {}
+  try { if (localStorage.getItem("kit_pix")) { resp = [0, [2], 1, 1]; resultado(); } } catch (e) {}
 })();

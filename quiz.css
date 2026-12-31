@@ -22,6 +22,13 @@
 .qz__lista--dor li::before{content:"•";color:var(--act-d)}
 .qz__foto{display:block;width:min(15rem,70%);height:auto;margin:1.5rem auto .3rem;border-radius:24px;box-shadow:var(--shadow)}
 .qz__nota{text-align:center;font-size:.85rem;color:var(--ink-3);margin:0 0 1rem}
+.qz__seguir{width:100%;margin-top:.4rem}
+.qz__seguir:disabled{opacity:.45;cursor:default}
+.wrap .qz__lista--prova{margin:1rem 0 1.2rem}
+.qz-res .btn{display:flex;justify-content:center}
+.qz__bonus{margin:0;padding-left:1.4rem;display:grid;gap:.45rem}
+.qz__bonus li::marker{font-weight:800;color:var(--moss)}
+.qz-sec h2.qz__sub2{margin-top:1.6rem}
 .qz-sec details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin-top:.6rem}
 .qz-sec summary{font-weight:700;cursor:pointer}
 .qz-sec details p{margin:.6rem 0 0;color:var(--ink-2)}
