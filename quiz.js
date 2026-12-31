@@ -45,6 +45,8 @@
     el("qzPasso").textContent = "Pergunta " + (passo + 1) + " de " + Q.length;
     el("qzPergunta").textContent = d.q;
     el("capa").hidden = passo > 0;
+    el("qzPromessa").hidden = passo > 0;
+    el("perguntas").classList.toggle("qz--escolha", passo === 0);
     el("qzOpcoes").innerHTML = "";
     var seguir = null;
     if (d.varias && !resp[passo]) resp[passo] = [];

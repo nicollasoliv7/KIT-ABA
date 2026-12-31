@@ -49,3 +49,11 @@
   .qz .quiz__opts{margin-top:.7rem;gap:.45rem}
   .qz .opt{min-height:2.75rem;padding:.55rem .8rem;font-size:1rem}
 }
+
+/* Primeira tela: só a escolha, com botões grandes. */
+.qz--escolha .qz__capa{text-align:center;padding-top:1rem}
+.qz--escolha .quiz__bar,.qz--escolha .quiz__step,.qz--escolha .quiz__q{display:none}
+.qz--escolha #qzOpcoes .opt{justify-content:center;text-align:center;background:var(--moss);border-color:var(--moss);color:#fff;font-weight:700;min-height:3.8rem;border-radius:16px;box-shadow:var(--shadow)}
+.qz--escolha #qzOpcoes .opt::before{display:none}
+.qz--escolha #qzOpcoes .opt.is-on{filter:brightness(.82)}
+.qz__promessa{text-align:center;font-weight:700;margin:1.2rem 0 0}
