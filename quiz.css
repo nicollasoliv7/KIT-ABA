@@ -80,3 +80,6 @@
 .qz--escolha #qzOpcoes .opt::before{display:none}
 .qz--escolha #qzOpcoes .opt.is-on{filter:brightness(.82)}
 .qz__promessa{text-align:center;font-weight:700;margin:1.2rem 0 0}
+/* Prova social estilo WhatsApp no resultado do quiz (antes da oferta) */
+#resultado .wa{padding-block:2rem}
+#resultado .wa .wrap{max-width:36rem}

@@ -79,3 +79,8 @@
 .e-rodape{background:#0c201c;color:#c9d8d2;text-align:center;padding:2.5rem 0}
 .e-rodape p{margin-top:1rem}
 .e-rodape .e-fino{color:#9db3ab}
+
+/* Prova social estilo WhatsApp dentro da página estática (mesmo bloco da principal) */
+.est .wa{text-align:left}
+.est .wa .wrap{max-width:42rem}
+.est .wa__sub{margin-inline:0}

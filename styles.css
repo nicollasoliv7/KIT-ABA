@@ -90,6 +90,9 @@ html{scrollbar-color:var(--moss) var(--paper-2)}
 .ticks li{display:flex;gap:.7rem;align-items:flex-start}
 .ticks svg{margin-top:.2rem;padding:2px;border-radius:50%;background:var(--sage);color:var(--moss);width:1.35rem;height:1.35rem}
 .hero__cta{margin-top:.15rem;display:grid;gap:.7rem;justify-items:center;max-width:28rem}
+.hero__links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3rem .55rem;margin:0;font-size:.95rem}
+.hero__links .link{font-weight:700}
+.hero__links span[aria-hidden]{color:var(--ink-3)}
 .pricebar{margin-top:.4rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--ink-2);font-size:1rem}
 
 /* Mockups do produto */
@@ -447,7 +450,7 @@ html{scroll-padding-top:7rem}
 .demo__lista summary::after{content:"+";font-size:1.3rem}
 .demo__lista[open] summary::after{content:"−"}
 
-/* De R$127 por R$37 */
+/* De R$97 por R$37 */
 .depor{font-size:1.1rem;text-align:center}
 .depor s,.sticky s{opacity:.8}
 .depor strong{font-size:1.5rem}
@@ -533,7 +536,7 @@ html{scroll-padding-top:7rem}
 .depor .selo{margin-left:.3rem}
 .sessao-nota{margin:0;padding:.5rem .75rem;border-radius:10px;background:#fff4e8;color:var(--alert);box-shadow:inset 0 0 0 1.5px rgba(240,138,60,.55);font-size:.95rem;font-weight:700;line-height:1.4;text-align:center}
 
-/* ---------- Seção da oferta: tag e bloco de âncora (R$ 127 → R$ 37) ---------- */
+/* ---------- Seção da oferta: tag e bloco de âncora (R$ 97 → R$ 37) ---------- */
 .offer__tag{justify-self:start;margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:.85rem;color:var(--act)}
 .ancora{display:grid;grid-template-columns:auto 1fr;gap:.55rem .75rem;align-items:center;padding:1rem;border-radius:var(--r);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(240,138,60,.55)}
 .ancora__selo{justify-self:start;padding:.25rem .6rem;border-radius:999px;background:var(--act);color:var(--ink);font-weight:800;font-size:.9rem;line-height:1.25;white-space:nowrap}
@@ -589,10 +592,25 @@ html{scroll-padding-top:7rem}
 .wa__msg span i{font-style:normal;font-weight:700;color:var(--moss);letter-spacing:-.18em}
 .wa__msg--in{align-self:flex-start;background:var(--wa-in);color:var(--ink);border-top-left-radius:4px}
 .wa__msg--out{align-self:flex-end;background:var(--wa-out);color:var(--ink);border-top-right-radius:4px}
+/* Print do entregável dentro da conversa (bolha de foto do WhatsApp) */
+.wa__chat{text-align:left}
+.wa__msg--foto{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;width:86%;max-width:86%;gap:.3rem;padding:.3rem .35rem .32rem}
+.wa__midia{display:block;flex:none;width:min(60%,9.5rem);margin:0;padding:0;border:0;border-radius:9px;overflow:hidden;background:#0b1b18;box-shadow:0 1px 2px rgba(20,48,43,.25);cursor:zoom-in}
+.wa__midia img{display:block;width:100%;height:auto}
+.wa__msg--foto p{flex:0 0 auto;margin:0;padding:0 .25rem;font-size:.87rem;line-height:1.35}
+.wa__msg--foto span{align-self:flex-end;margin-left:0;padding:0 .25rem}
+.wa__midia:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .wa__fine{margin-top:.4rem;font-size:.85rem;color:var(--ink-3)}
+/* Nas páginas de saída (main.volta), o texto e a lista seguem o padrão da seção */
+.volta .wa{width:100%;padding-block:.5rem 0;text-align:left}
+.volta .wa .wrap{width:100%;padding:0;margin:0;max-width:none}
+.volta .wa h2{font-size:clamp(1.35rem,5.5vw,1.8rem);line-height:1.2;margin:.15rem 0 .35rem}
+.volta .wa__kicker{font-size:.78rem}
+.volta .wa__sub{margin-top:.2rem;font-size:.92rem}
+.volta .wa__lista{display:flex;gap:.9rem;list-style:none;padding:.25rem .25rem 1rem;margin-inline:-.25rem;text-align:left}
 @media (min-width:48rem){
   .wa__hint{display:none}
-  .wa__lista{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;overflow:visible;padding:0;margin:1.75rem 0 0;scroll-snap-type:none}
+  .wa__lista,.volta .wa__lista{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;overflow:visible;padding:0;margin:1.75rem 0 0;scroll-snap-type:none}
   .wa__item{max-width:none}
 }
 

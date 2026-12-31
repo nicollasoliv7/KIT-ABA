@@ -69,13 +69,9 @@
       if (espera) { ocupado(false); if (!dlg.open) abrir(espera); espera = ""; }
     }).catch(function () { buscando = false; semServidor(); });
   }
-  function agendarConfig() {
-    if ("requestIdleCallback" in window) requestIdleCallback(buscarConfig, { timeout: 1600 });
-    else setTimeout(buscarConfig, 1);
-  }
-  if (guardado()) buscarConfig(); // há um Pix em aberto: não espera a página toda carregar
-  else if (document.readyState === "complete") agendarConfig();
-  else window.addEventListener("load", agendarConfig, { once: true });
+  // Busca a configuração assim que o script roda: o primeiro toque abre o checkout na hora,
+  // sem esperar o carregamento do vídeo e das imagens (antes ficava para depois do evento "load").
+  buscarConfig();
 
   function campo(nome, rotulo, extra) {
     return '<label>' + rotulo + '<input name="' + nome + '" ' + (extra || "") + '><small class="ck__e" aria-live="polite"></small></label>';
@@ -251,7 +247,9 @@
     texto(el(".ck__total"), brl(soma()));
     texto(el(".ck__qtd"), l.length === 1 ? "(ver item)" : "(ver " + l.length + " itens)");
     el(".ck__resumo").innerHTML = l.map(function (k) {
-      var nome = k === "kit" ? 'Kit ABA <s>' + brl(127) + "</s>" : cfg.produtos[k].nome;
+      var nome = k === "kit" ? 'Kit ABA <s>' + brl(97) + "</s>"
+        : (k === "downsell" || k === "saida") ? cfg.produtos[k].nome + ' <s>' + brl(37) + "</s>"
+        : cfg.produtos[k].nome;
       return "<li><span>" + nome + "</span><span>" + brl(cfg.produtos[k].valor) + "</span></li>";
     }).join("");
     if (cfg.cartao) el(".ck__card").hidden = !cartao();
@@ -260,7 +258,9 @@
     texto(el(".ck__depois"), passo === 1 ? "Nada é cobrado agora. No próximo passo você escolhe " + (cfg.cartao ? "Pix ou cartão." : "e gera o Pix.")
       : cartao() ? "Pagamento único, sem mensalidade." : "Na próxima tela você copia o código e paga no app do seu banco.");
     var base = brl(cfg.produtos[oferta].valor);
-    texto(el(".ck__preco"), (oferta === "kit" ? "De " + brl(127) + " por " + base : base) + " · pagamento único");
+    // O preço cheio aparece sempre riscado (kit: R$ 97; saídas: R$ 37, o preço do kit).
+    var ancora = oferta === "kit" ? 97 : (oferta === "downsell" || oferta === "saida") ? 37 : 0;
+    el(".ck__preco").innerHTML = (ancora ? "De <s>" + brl(ancora) + "</s> por " + base : base) + " · pagamento único";
     texto(el(".ck__aviso--sessao"), oferta === "kit"
       ? "Oferta de R$ 37 válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira."
       : "Condição de " + base + " válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira.");

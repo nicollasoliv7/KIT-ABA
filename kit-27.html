@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#14302b">
 <script>try { if (localStorage.getItem("kit_comprou") === "1") location.replace("obrigado.html"); } catch (e) {}</script>
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="styles.css?v=20261230j" as="style">
+<link rel="preload" href="styles.css?v=20261231a" as="style">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=20261230j">
+<link rel="stylesheet" href="styles.css?v=20261231a">
 <link rel="stylesheet" href="compacta.css?v=20261230j">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -49,6 +49,15 @@
     <p>Arraste para o lado e toque para ampliar.</p>
     <div class="vitrine" id="vitrine" data-auto role="region" aria-roledescription="carrossel" aria-label="Páginas e telas do kit"></div>
   </div>
+  <section class="wa" id="conversas" data-wa="downsell" aria-labelledby="wa-t">
+    <div class="wrap">
+      <p class="wa__kicker">Conversas ilustrativas</p>
+      <h2 id="wa-t">Fechou por R$&nbsp;27 e recebeu o kit completo</h2>
+      <p class="wa__sub">Conversas ilustrativas, com nomes e horários fictícios. Os prints são telas reais do painel, com um caso fictício.</p>
+      <p class="wa__hint" aria-hidden="true">Arraste as conversas para o lado →</p>
+      <ul class="wa__lista" data-wa-lista></ul>
+    </div>
+  </section>
   <div class="qz__preco">
     <p class="of__faixa">O mesmo kit completo</p>
     <div class="of__capa"><img src="assets/capa-painel.webp" width="720" height="900" loading="lazy" alt="Capa do Painel e Documentos para Terapia ABA"></div>
@@ -103,7 +112,8 @@
 <script src="funil.js?v=20261231e"></script>
 <script src="oferta.js?v=20261231e"></script>
 <script src="vitrine.js" defer></script>
-<script src="checkout.js?v=20261230j" defer></script>
+<script src="checkout.js?v=20261231a" defer></script>
+<script src="conversas.js?v=20261231a" defer></script>
 <script>
   (function () {
     var F = window.FUNIL, ck = F.config.checkout;

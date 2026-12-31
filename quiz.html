@@ -10,9 +10,9 @@
 <script>try { if (localStorage.getItem("kit_comprou") === "1") location.replace("obrigado.html"); } catch (e) {}</script>
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=20261230j">
+<link rel="stylesheet" href="styles.css?v=20261231a">
 <link rel="stylesheet" href="compacta.css?v=20261230j">
-<link rel="stylesheet" href="quiz.css?v=20261231c">
+<link rel="stylesheet" href="quiz.css?v=20261231d">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   (function () {
@@ -112,6 +112,17 @@
     </div>
   </section>
 
+  <section class="wa" id="conversas" data-wa="base" aria-labelledby="wa-t">
+    <div class="wrap">
+      <p class="wa__kicker">Exemplos ilustrativos</p>
+      <h2 id="wa-t">Conversas de quem já abriu o kit</h2>
+      <p class="wa__sub">Situações comuns na rotina de quem usa o kit. As conversas são ilustrativas: nomes, horários e mensagens são fictícios. Os prints são telas reais do painel, com um caso fictício.</p>
+      <p class="wa__hint" aria-hidden="true">Arraste as conversas para o lado →</p>
+      <ul class="wa__lista" data-wa-lista></ul>
+      <p class="wa__fine"><strong>Conversas ilustrativas</strong>, com nomes e horários fictícios, criadas para mostrar situações reais de uso do kit. Toque nas fotos para ampliar os prints do painel.</p>
+    </div>
+  </section>
+
   <section class="qz-sec" id="oferta">
     <div class="wrap qz__wrap">
       <div class="qz__preco">
@@ -120,7 +131,7 @@
           <img src="assets/capa-painel.webp" width="720" height="900" loading="lazy" alt="Capa do Painel e Documentos para Terapia ABA">
         </div>
         <div class="of__corpo">
-          <p class="of__de">de <s>R$&nbsp;127</s> por</p>
+          <p class="of__de">de <s>R$&nbsp;97</s> por <span class="selo">62% OFF</span></p>
           <p class="qz__valor"><small>R$</small>37</p>
           <p class="of__unico">Pagamento único, sem mensalidade</p>
           <ul class="qz__lista">
@@ -181,7 +192,8 @@
 <script src="config.js"></script>
 <script src="funil.js?v=20261231e"></script>
 <script src="quiz.js?v=20261231d" defer></script>
-<script src="checkout.js?v=20261230j" defer></script>
+<script src="checkout.js?v=20261231a" defer></script>
+<script src="conversas.js?v=20261231a" defer></script>
 <script src="cards.js?v=20261231b" defer></script>
 </body>
 </html>

@@ -18,9 +18,9 @@
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/vsl-capa-v7-4x5.webp" type="image/webp" media="(max-width: 47.99rem)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/vsl-capa-v7.webp" type="image/webp" media="(min-width: 48rem)" fetchpriority="high">
-<link rel="preload" href="styles.css?v=20261230j" as="style">
+<link rel="preload" href="styles.css?v=20261231a" as="style">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css?v=20261230j">
+<link rel="stylesheet" href="styles.css?v=20261231a">
 <link rel="stylesheet" href="compacta.css?v=20261230j">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -58,7 +58,7 @@
       <span class="logo__mark" aria-hidden="true"></span>
       <span class="logo__txt">Kit ABA</span>
     </a>
-    <a class="btn btn--sm" href="#" data-cta data-checkout>Quero o kit</a>
+    <a class="btn btn--sm" href="#" data-cta data-checkout>Quero por R$&nbsp;37</a>
   </div>
 </header>
 
@@ -86,13 +86,13 @@
         <p class="player__status" id="playerStatus" role="status" hidden></p>
       </div>
       <div class="hero__cta">
-        <!-- Âncora de preço + selo 71% OFF (127-37)/127 -->
-        <p class="depor"><span>De <s>R$&nbsp;127</s> por <strong>R$&nbsp;37</strong>, pagamento único</span> <span class="selo">71% OFF</span></p>
+        <!-- Âncora de preço + selo 62% OFF (97-37)/97 -->
+        <p class="depor"><span>De <s>R$&nbsp;97</s> por <strong>R$&nbsp;37</strong>, pagamento único</span> <span class="selo">62% OFF</span></p>
         <a class="btn btn--lg" href="#" data-cta data-checkout>Quero o kit por R$&nbsp;37 <svg><use href="#i-arrow"/></svg></a>
         <!-- Aviso de escassez da sessão (texto trocado por oferta.js quando o timer zera) -->
         <p class="sessao-nota" data-sessao-aviso>Oferta válida só nesta sessão — se você sair, o valor de R$&nbsp;37 expira.</p>
         <p class="hero__trust">7 dias de garantia. Depois do pagamento, os arquivos chegam no seu e-mail.</p>
-        <a class="link" href="#quiz">ou fazer o quiz de 30 segundos</a>
+        <p class="hero__links"><a class="link" href="#oferta">Ver o preço e o que vem no kit</a> <span aria-hidden="true">·</span> <a class="link" href="#quiz">ou fazer o quiz de 30 segundos</a></p>
       </div>
     </div>
 
@@ -108,7 +108,7 @@
         <div class="fone"><img src="assets/app/hoje.webp" width="600" height="1200" alt="Tela inicial do painel Kit ABA no celular, com o próximo passo do caso fictício" loading="lazy" decoding="async" fetchpriority="low"></div>
         <ul class="produto__chips" aria-label="O que vem junto"><li><b>43</b> documentos</li><li><b>7</b> bônus</li><li>Word, PDF e Excel</li></ul>
       </figure>
-      <p class="pricebar">De R$&nbsp;127 por R$&nbsp;37 em pagamento único, cerca de R$&nbsp;0,86 por documento.</p>
+      <p class="pricebar">De <s>R$&nbsp;97</s> por R$&nbsp;37 em pagamento único, cerca de R$&nbsp;0,86 por documento.</p>
     </div>
   </div>
 </section>
@@ -298,86 +298,17 @@
   </div>
 </section>
 
-<!-- ===== Prova social estilo WhatsApp (simulada) — inserida entre "Sobre os modelos" e a oferta =====
-     Nomes, horários e conversas são fictícios (ver aviso no fim da seção). -->
-<section class="wa" id="conversas" aria-labelledby="wa-t">
+<!-- ===== Prova social estilo WhatsApp (ilustrativa), com prints do painel — antes da oferta.
+     Nomes, horários e conversas são fictícios; as telas são reais, com um caso fictício.
+     Conteúdo e montagem em conversas.js (data-wa="base"). ===== -->
+<section class="wa" id="conversas" data-wa="base" aria-labelledby="wa-t">
   <div class="wrap">
     <p class="wa__kicker">Exemplos ilustrativos</p>
     <h2 id="wa-t">Conversas de quem já abriu o kit</h2>
-    <p class="wa__sub">Situações comuns na rotina de quem usa o kit. As conversas são ilustrativas: nomes, horários e mensagens são fictícios.</p>
+    <p class="wa__sub">Situações comuns na rotina de quem usa o kit. As conversas são ilustrativas: nomes, horários e mensagens são fictícios. Os prints são telas reais do painel, com um caso fictício.</p>
     <p class="wa__hint" aria-hidden="true">Arraste as conversas para o lado →</p>
-
-    <ul class="wa__lista">
-      <!-- Card 1: quebra a objeção "não vou ter tempo antes da supervisão" -->
-      <li class="wa__item">
-        <article class="wa__card">
-          <header class="wa__top">
-            <span class="wa__av" aria-hidden="true">CR</span>
-            <div class="wa__who"><strong>Camila Rocha</strong><span>Terapeuta ABA · há 2 h</span></div>
-          </header>
-          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Camila Rocha">
-            <p class="wa__dia">Hoje</p>
-            <div class="wa__msg wa__msg--in"><p>Oi! Achei que não ia dar tempo de montar o PEI antes da supervisão de amanhã…</p><span>09:12</span></div>
-            <div class="wa__msg wa__msg--in"><p>Mas abri o PEI clínico com o mini guia e já estou preenchendo. Me salvou 🙌</p><span>09:13</span></div>
-            <div class="wa__msg wa__msg--out"><p>Que bom, Camila! Qualquer dúvida me chama.</p><span>09:15 <i>✓✓</i></span></div>
-            <div class="wa__msg wa__msg--in"><p>Obrigada! Já mandei o link pra minha equipe.</p><span>09:16</span></div>
-          </div>
-        </article>
-      </li>
-
-      <!-- Card 2: quebra a objeção "será que vale o preço?" e cita o orderbump de Planilhas de Gráficos -->
-      <li class="wa__item">
-        <article class="wa__card">
-          <header class="wa__top">
-            <span class="wa__av" aria-hidden="true">RM</span>
-            <div class="wa__who"><strong>Rodrigo Martins</strong><span>Psicólogo · há 5 h</span></div>
-          </header>
-          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Rodrigo Martins">
-            <p class="wa__dia">Hoje</p>
-            <div class="wa__msg wa__msg--in"><p>Fechei o kit ontem e peguei junto o adicional das Planilhas de Gráficos e Acompanhamento.</p><span>14:02</span></div>
-            <div class="wa__msg wa__msg--in"><p>Joguei os dados da sessão e o gráfico saiu pronto. Não preciso mais montar do zero.</p><span>14:03</span></div>
-            <div class="wa__msg wa__msg--out"><p>Boa, Rodrigo! O registro e o acompanhamento ficam no mesmo lugar.</p><span>14:06</span></div>
-            <div class="wa__msg wa__msg--in"><p>Valeu cada centavo. Já usei com dois pacientes.</p><span>14:07</span></div>
-          </div>
-        </article>
-      </li>
-
-      <!-- Card 3: quebra as objeções "estou de férias / deixo para depois" e "R$ 37 é pouco, será que vem bastante?" -->
-      <li class="wa__item">
-        <article class="wa__card">
-          <header class="wa__top">
-            <span class="wa__av" aria-hidden="true">JP</span>
-            <div class="wa__who"><strong>Juliana Prado</strong><span>Analista do Comportamento · há 1 dia</span></div>
-          </header>
-          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Juliana Prado">
-            <p class="wa__dia">Ontem</p>
-            <div class="wa__msg wa__msg--in"><p>Tô de férias e quase deixei pra comprar quando voltasse kkk</p><span>08:40</span></div>
-            <div class="wa__msg wa__msg--in"><p>Ainda bem que não. Abri o painel pelo celular e já usei o plano de ensino hoje.</p><span>08:41</span></div>
-            <div class="wa__msg wa__msg--out"><p>Aproveita as férias e volta com tudo pronto 😄</p><span>08:44 <i>✓✓</i></span></div>
-            <div class="wa__msg wa__msg--in"><p>Por R$ 37 achei que viria pouca coisa. São 43 documentos e 7 bônus, né? É bem mais do que eu esperava kkk</p><span>08:45</span></div>
-          </div>
-        </article>
-      </li>
-
-      <!-- Card 4: quebra a objeção de quem supervisiona equipe; cita os orderbumps de Textos prontos e Rotina -->
-      <li class="wa__item">
-        <article class="wa__card">
-          <header class="wa__top">
-            <span class="wa__av" aria-hidden="true">FL</span>
-            <div class="wa__who"><strong>Fernanda Lima</strong><span>Supervisora ABA · há 1 dia</span></div>
-          </header>
-          <div class="wa__chat" role="group" aria-label="Conversa ilustrativa com Fernanda Lima">
-            <p class="wa__dia">Ontem</p>
-            <div class="wa__msg wa__msg--in"><p>Fernanda aqui, da clínica. Peguei o kit com o adicional de Textos prontos pra família e escola e o de Organização da rotina.</p><span>19:20</span></div>
-            <div class="wa__msg wa__msg--in"><p>Mandei o combinado sobre faltas e atrasos pra uma mãe e ela entendeu de primeira.</p><span>19:21</span></div>
-            <div class="wa__msg wa__msg--out"><p>Que ótimo! A agenda semanal e o checklist de materiais também ajudam na rotina.</p><span>19:24 <i>✓✓</i></span></div>
-            <div class="wa__msg wa__msg--in"><p>Já imprimi os dois. E o painel abriu certinho no celular, obrigada!</p><span>19:25</span></div>
-          </div>
-        </article>
-      </li>
-    </ul>
-
-    <p class="wa__fine"><strong>Conversas ilustrativas</strong>, com nomes e horários fictícios, criadas para mostrar situações reais de uso do kit.</p>
+    <ul class="wa__lista" data-wa-lista></ul>
+    <p class="wa__fine"><strong>Conversas ilustrativas</strong>, com nomes e horários fictícios, criadas para mostrar situações reais de uso do kit. Toque nas fotos para ampliar os prints do painel.</p>
   </div>
 </section>
 
@@ -417,8 +348,8 @@
         <p class="leva__apoio">Apoio para <b>VB-MAPP</b> e <b>Portage</b>: 9 materiais para organizar os resultados das suas avaliações. Os protocolos originais não acompanham.</p>
       </div>
 
-      <div class="oferta-card__preco" aria-label="De 127 reais por 37 reais à vista, 71% de desconto">
-        <p><s>R$&nbsp;127</s> <span class="selo">71% OFF</span></p>
+      <div class="oferta-card__preco" aria-label="De 97 reais por 37 reais à vista, 62% de desconto">
+        <p><s>R$&nbsp;97</s> <span class="selo">62% OFF</span></p>
         <p class="oferta-card__valor">R$&nbsp;37</p>
         <p>pagamento único, sem mensalidade</p>
       </div>
@@ -546,7 +477,7 @@
 <section class="faq" aria-labelledby="faq-t">
   <div class="wrap faq__in">
     <h2 id="faq-t">Perguntas frequentes</h2>
-    <details><summary>Consigo usar o kit no celular ou no tablet?</summary><p>Sim. Os arquivos são PDF, Word e Excel e abrem no celular, no tablet ou no computador. Para preencher com calma, a tela do computador ajuda mais.</p></details>
+    <details><summary>Consigo usar o kit no celular ou no tablet?</summary><p>Sim. O painel abre no navegador do celular, do tablet ou do computador, sem instalar nada. Os arquivos são PDF, Word e Excel; para editar e imprimir com calma, a tela do computador ajuda mais.</p></details>
     <details><summary>Posso mudar os textos e colocar o nome da minha clínica?</summary><p>Sim. 48 modelos, incluindo os bônus, vêm em Word, para editar, e em PDF preenchível. Os documentos 38 e 39 são planilhas em Excel.</p></details>
     <details><summary>Como recebo os arquivos depois da compra?</summary><p>O acesso chega no e-mail que você usou na compra. Se não aparecer em alguns minutos, olhe a caixa de spam. Depois de baixados, os arquivos ficam com você.</p></details>
     <details><summary>Preciso ser psicólogo para usar?</summary><p>Não. O kit serve para terapeutas ABA, psicólogos, aplicadores, supervisores e estudantes. Ele ajuda quem ensina de forma estruturada e precisa registrar o trabalho.</p></details>
@@ -567,7 +498,7 @@
 </footer>
 
 <div class="sticky" id="sticky" aria-hidden="true">
-  <span>Kit ABA: <s>R$&nbsp;127</s> <strong>R$&nbsp;37</strong></span>
+  <span>Kit ABA: <s>R$&nbsp;97</s> <strong>R$&nbsp;37</strong></span>
   <a class="btn btn--sm" href="#" data-cta data-checkout tabindex="-1">Quero meu kit</a>
 </div>
 
@@ -577,7 +508,7 @@
   <p class="saida__tag">Oferta só nesta sessão</p>
   <h2 id="saida-t">Espere! Sua oferta de R$&nbsp;37 expira ao sair</h2>
   <p class="saida__msg">A oferta de R$&nbsp;37 é válida somente se você finalizar a compra agora. Ao sair, ela expira.</p>
-  <p class="saida__preco"><s>R$&nbsp;127,00</s> <strong>R$&nbsp;37,00</strong></p>
+  <p class="saida__preco"><s>R$&nbsp;97,00</s> <strong>R$&nbsp;37,00</strong></p>
   <a class="btn btn--xl" id="saidaBtn" href="#" data-cta>Quero garantir por R$&nbsp;37</a>
   <button class="link" type="button" data-fechar>Não, obrigado</button>
 </dialog>
@@ -590,8 +521,8 @@
 <script src="vitrine.js?v=20261230i" defer></script>
 <script src="script.js?v=20261230i" defer></script>
 <script src="oferta.js?v=20261231e" defer></script>
-<script src="trajeto.js?v=20261230h" defer></script>
-<script src="checkout.js?v=20261230j" defer></script>
+<script src="checkout.js?v=20261231a" defer></script>
+<script src="conversas.js?v=20261231a" defer></script>
 <script src="depoimentos.js" defer></script>
 <script src="prova.js?v=20261230" defer></script>
 </body>
