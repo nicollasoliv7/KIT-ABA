@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#14302b">
 <meta name="robots" content="noindex">
 <link rel="preload" href="assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="assets/hero-pagina.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/app/hoje.webp" type="image/webp">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="styles.css?v=20261230j">
 <link rel="stylesheet" href="compacta.css?v=20261230j">
 <link rel="stylesheet" href="cards.css?v=20261231b">
-<link rel="stylesheet" href="estatica.css?v=20261231a">
+<link rel="stylesheet" href="estatica.css?v=20261231b">
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   (function () {
@@ -33,7 +33,14 @@
     <h1>Kit de documentos essenciais para a terapia ABA</h1>
     <p class="e-lead"><b>Avalie, planeje e registre</b> cada caso <b>com modelos prontos para adaptar.</b></p>
     <ul class="e-ticks"><li>Economize tempo com 43 modelos prontos e 7 bônus</li><li>PEI clínico com campo para os sinais de que a criança quer parar</li><li>Arquivos em Word, PDF preenchível e Excel, mais o painel online</li></ul>
-    <img class="e-produto" src="assets/hero-pagina.webp" width="1200" height="1100" alt="Kit de documentos para terapia ABA com folhas de modelos e tablet" fetchpriority="high">
+    <figure class="arte">
+      <figcaption><span class="arte__selo"><i></i>É um aplicativo</span><p>Abra no celular, sem instalar nada</p></figcaption>
+      <div class="arte__palco" id="arte">
+        <img class="arte__carta" src="assets/dentro/02-formulario-abc.webp" width="600" height="800" alt="Formulário ABC. Exemplo fictício." draggable="false"><img class="arte__carta" src="assets/dentro/04-pei-clinico.webp" width="600" height="800" alt="PEI clínico. Exemplo fictício." draggable="false"><img class="arte__carta" src="assets/dentro/09-folha-de-registro.webp" width="600" height="800" alt="Folha de registro. Exemplo fictício." draggable="false"><img class="arte__carta" src="assets/dentro/05-plano-de-ensino.webp" width="600" height="800" alt="Plano de ensino. Exemplo fictício." draggable="false"><img class="arte__carta" src="assets/dentro/08-assentimento.webp" width="600" height="800" alt="Registro de assentimento. Exemplo fictício." draggable="false"><img class="arte__carta" src="assets/dentro/06-plano-de-conduta.webp" width="600" height="800" alt="Plano de conduta. Exemplo fictício." draggable="false"><img class="arte__carta" src="assets/dentro/10-relatorio-familia.webp" width="600" height="800" alt="Relatório para a família. Exemplo fictício." draggable="false"><img class="arte__carta" src="assets/dentro/03-preferencias.webp" width="600" height="800" alt="Avaliação de preferências. Exemplo fictício." draggable="false">
+        <div class="arte__fone"><img class="on" src="assets/app/hoje.webp" width="600" height="1200" alt="Tela Hoje do aplicativo, com caso fictício" data-nome="Hoje" draggable="false"><img src="assets/app/sessao.webp" width="600" height="1200" alt="Tela Sessão do aplicativo, com caso fictício" data-nome="Sessão" draggable="false"><img src="assets/app/pei.webp" width="600" height="1200" alt="Tela PEI do aplicativo, com caso fictício" data-nome="PEI" draggable="false"><img src="assets/app/evolucao.webp" width="600" height="1200" alt="Tela Evolução do aplicativo, com caso fictício" data-nome="Evolução" draggable="false"><img src="assets/app/materiais.webp" width="600" height="1200" alt="Tela Documentos do aplicativo, com caso fictício" data-nome="Documentos" draggable="false"></div><span class="arte__tela">Hoje</span>
+      </div>
+      <p class="arte__dica">← Arraste para girar os materiais →</p>
+    </figure>
     <a class="btn btn--xl e-cta" href="#" data-cta data-checkout>Quero meu kit agora</a>
   </div>
 </section>
@@ -203,6 +210,7 @@
     if (!window.KIT_AUTO && window.FUNIL) FUNIL.evento("CliqueComprar", { content_name: FUNIL.config.produto, value: FUNIL.precos.kit, currency: "BRL" }, true);
   });
 </script>
+<script src="arte.js?v=20261231a" defer></script>
 <script src="cards.js?v=20261231b" defer></script>
 <script src="oferta.js?v=20261231a" defer></script>
 <script src="trajeto.js?v=20261230h" defer></script>
