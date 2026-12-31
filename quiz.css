@@ -32,11 +32,34 @@
 .qz-sec details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin-top:.6rem}
 .qz-sec summary{font-weight:700;cursor:pointer}
 .qz-sec details p{margin:.6rem 0 0;color:var(--ink-2)}
-.qz__preco{background:#fff;border:2px solid var(--moss);border-radius:20px;padding:1.4rem 1.2rem;text-align:center}
-.qz__preco img{display:block;width:min(13rem,65%);height:auto;margin:0 auto 1rem;border-radius:12px}
+/* Cartão da oferta */
+.qz__preco{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;text-align:center;box-shadow:0 30px 50px -30px rgba(20,48,43,.55),0 4px 14px -8px rgba(20,48,43,.3)}
 .qz__preco p{margin:0}
-.qz__preco .qz__lista{margin:1rem 0}
-.qz__valor{font-size:3rem;font-weight:800;line-height:1.1}
+.qz__preco .of__faixa{background:var(--ink);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:.7rem}
+.of__capa{background:radial-gradient(circle at 50% 35%,#fff 0,var(--sage) 100%);padding:1.6rem 1rem}
+.qz__preco img{display:block;width:min(13rem,66%);height:auto;margin:0 auto;border-radius:14px;box-shadow:0 22px 30px -16px rgba(20,48,43,.65)}
+.of__corpo{padding:1.3rem 1.1rem 1.4rem}
+.of__de{color:var(--ink-3);font-size:.95rem}
+.qz__valor{font-size:4.2rem;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.qz__valor small{font-size:1.5rem;vertical-align:1.9rem;margin-right:.15rem}
+.qz__preco .of__unico{display:inline-block;background:var(--sage);border-radius:999px;padding:.2rem .85rem;font-weight:700;font-size:.85rem}
+.qz__preco .qz__lista{margin:1.1rem 0;gap:0}
+.qz__preco .qz__lista li{padding:.65rem 0 .65rem 2.1rem;border-top:1px solid var(--line);font-size:.98rem;line-height:1.4}
+.qz__preco .qz__lista li::before{top:.68rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-size:.75rem}
+.of__obs{display:block;font-size:.8rem;color:var(--ink-3)}
+.of__btn{width:100%;gap:.5rem}
+.of__btn svg,.of__confia svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.of__confia{list-style:none;margin:.9rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.of__confia li{display:grid;justify-items:center;align-content:start;gap:.3rem;font-size:.76rem;font-weight:600;line-height:1.3;color:var(--ink-2)}
+.of__confia svg{width:1.5rem;height:1.5rem;color:var(--moss)}
+.of__passos{margin-top:1.1rem;background:var(--paper-2);border-radius:14px;padding:.8rem .5rem}
+.qz__preco .of__passos p{font-weight:800;font-size:.85rem;margin-bottom:.6rem}
+.of__passos .caminho li{font-size:.8rem}
+.of__garantia{display:flex;align-items:center;gap:.9rem;margin-top:1rem;background:#fff;border:1px solid var(--line);border-radius:18px;padding:1rem}
+.of__garantia p{margin:0;font-size:.95rem;line-height:1.45}
+.of__selo{flex:none;width:4.4rem;height:4.4rem;border-radius:50%;display:grid;place-content:center;justify-items:center;background:var(--ink);color:#fff;font-weight:800;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;border:3px solid var(--act);outline:1px dashed var(--act);outline-offset:3px;margin:.2rem}
+.of__selo b{font-size:1.8rem;line-height:1}
+.of__duvida{text-align:center;font-size:.85rem;color:var(--ink-3);margin:1rem 0 0}
 .qz__refazer{text-align:center;padding:0 0 1.5rem}
 @media (max-width:30rem){
   .qz-top{padding:.45rem;font-size:.95rem}
