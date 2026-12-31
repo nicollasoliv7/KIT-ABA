@@ -12,9 +12,9 @@
   // Etapas: perfil (junto do gancho), dores (marca quantas quiser), prioridade e volume de casos.
   var Q = [
     { q: "Onde você atua hoje?", o: [
-      ["Clínica ou consultório", "Na clínica, o PEI clínico e o relatório para a família já vêm com os campos montados."],
+      ["Clínica, consultório ou autônomo(a)", "Em clínica ou por conta própria, o PEI clínico e o relatório para a família já vêm com os campos montados."],
       ["Casa ou escola, como AT ou aplicador(a)", "Para quem aplica: folhas de registro prontas e a carta de apresentação para a escola."],
-      ["Escola ou AEE", "Para a escola: PEI educacional com mini guia e relatório de orientação ao professor."],
+      ["Escola, sala de aula ou AEE", "Para a escola: PEI educacional com mini guia e relatório de orientação ao professor."],
       ["Estou começando na ABA", "Para começar: mini guias de PEI e um plano de ensino preenchido como exemplo. Não substituem a supervisão."]] },
     { q: "Quais destas acontecem com você?", varias: true, o: [
       ["Perco tempo demais com a parte burocrática", ""],

@@ -65,7 +65,8 @@
   var saindo = false;
   var saindoDoFunil = false; // navegação interna (recusa/redirecionamento): não dispara beforeunload
   var comprou = ler("localStorage", "kit_comprou") === "1";
-  var destino = pagina === "lp" ? "downsell.html" : pagina === "downsell" ? "oferta.html" : "";
+  // Na principal, se o downsell já foi visto nesta aba, o "voltar" leva à última oferta (e não à página anterior).
+  var destino = pagina === "lp" ? (ler("sessionStorage", "kit_ds") ? "oferta.html" : "downsell.html") : pagina === "downsell" ? "oferta.html" : "";
   var visto = destino === "downsell.html" ? "kit_ds" : "kit_br";
   if (pagina === "downsell") marcar("sessionStorage", "kit_ds");
   if (pagina === "volta") marcar("sessionStorage", "kit_br");
@@ -83,7 +84,7 @@
       if (!(history.state && history.state.kitTopo)) return ir();
       saindo = true;
       addEventListener("popstate", ir, { once: true });
-      history.back();
+      history.go(history.state.kitTopo === 2 ? -2 : -1);
     });
   }
 
@@ -91,14 +92,30 @@
   if (funilAtivo) {
     if (!(history.state && history.state.kitTopo)) {
       history.replaceState({ kitBase: true }, "");
-      history.pushState({ kitTopo: true }, "");
+      history.pushState({ kitTopo: 1 }, "");
     }
+    // O iPhone ignora, no "voltar", entradas criadas sem toque. No primeiro toque, cria outra, já válida.
+    var inicioToque = null;
+    var armar = function () {
+      if (saindo || !history.state || history.state.kitTopo !== 1) return;
+      history.pushState({ kitTopo: 2 }, "");
+      armado = true;
+    };
+    document.addEventListener("touchstart", function (e) { inicioToque = e.changedTouches[0]; }, { capture: true, passive: true });
+    document.addEventListener("touchend", function (e) {
+      var t = e.changedTouches[0];
+      // Rolar a tela não conta como toque para o navegador.
+      if (inicioToque && Math.abs(t.clientX - inicioToque.clientX) < 10 && Math.abs(t.clientY - inicioToque.clientY) < 10) armar();
+    }, { capture: true, passive: true });
+    document.addEventListener("click", armar, true);
+    document.addEventListener("keydown", armar, true);
+    var armado = !!(history.state && history.state.kitTopo === 2); // já vale depois de recarregar
     // Links internos (#quiz, #oferta) disparam popstate sem estado e são ignorados.
     addEventListener("popstate", function (e) {
-      if (saindo || !e.state || !e.state.kitBase) return;
+      if (saindo || !e.state || !(e.state.kitBase || (armado && e.state.kitTopo === 1))) return;
       // Com o checkout aberto, "voltar" volta um passo; no primeiro passo, só fecha o checkout.
       var ck = document.querySelector("dialog.ck[open]");
-      if (ck) { if (ck.dispatchEvent(new Event("ck-voltar", { cancelable: true }))) ck.close(); history.pushState({ kitTopo: true }, ""); return; }
+      if (ck) { if (ck.dispatchEvent(new Event("ck-voltar", { cancelable: true }))) ck.close(); history.pushState({ kitTopo: 2 }, ""); armado = true; return; }
       if (ler("sessionStorage", visto) || ler("localStorage", "kit_comprou")) { history.back(); return; }
       saindoDoFunil = true; // não dispara o beforeunload nesta navegação interna
       marcar("sessionStorage", visto);

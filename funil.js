@@ -99,6 +99,7 @@
     if (path === "/oferta.html" || path === "/oferta") return "oferta_saida";
     if (path === "/upsell.html" || path === "/upsell") return "upsell";
     if (path === "/quiz.html" || path === "/quiz") return "quiz";
+    if (path === "/kit.html" || path === "/kit") return "estatica";
     return "desconhecida";
   }
   function urlSanitizada() {
@@ -150,7 +151,7 @@
     } else if (!dados.ultimo) {
       dados.ultimo = dados.primeiro;
     }
-    if (entradaUrl && /^(principal|principal_v2|downsell|oferta_saida|upsell|quiz)$/.test(entradaUrl)) dados.entrada = entradaUrl;
+    if (entradaUrl && /^(principal|principal_v2|downsell|oferta_saida|upsell|quiz|estatica)$/.test(entradaUrl)) dados.entrada = entradaUrl;
     else if (!dados.entrada) dados.entrada = (dados.ultimo && dados.ultimo.pagina) || pagina;
     if (!dados.primeiroToque) dados.primeiroToque = (dados.primeiro && dados.primeiro.pagina) || pagina;
     storageSet(ATR_CHAVE, JSON.stringify(dados));

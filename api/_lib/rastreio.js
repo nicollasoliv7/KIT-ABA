@@ -1,7 +1,7 @@
 // Atribuição, página de origem e cookies. Campos internos do Kit ABA.
 import crypto from "node:crypto";
 export const CAMPOS_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id", "src", "sck"];
-export const PAGINAS = ["principal", "principal_v2", "downsell", "oferta_saida", "upsell", "quiz"];
+export const PAGINAS = ["principal", "principal_v2", "downsell", "oferta_saida", "upsell", "quiz", "estatica"];
 const POSICOES = ["cta", "popup_saida", "upsell_modal"];
 
 export function txtLimitado(v, n) {
@@ -50,6 +50,7 @@ export function paginaDaUrl(pagina, req) {
     else flags.push("versao_desconhecida");
   } else if (path === "/downsell.html" || path === "/downsell") paginaId = "downsell";
   else if (path === "/quiz.html" || path === "/quiz") paginaId = "quiz";
+  else if (path === "/kit.html" || path === "/kit") paginaId = "estatica";
   else if (path === "/oferta.html" || path === "/oferta") paginaId = "oferta_saida";
   else if (path === "/upsell.html" || path === "/upsell") paginaId = "upsell";
   return { paginaId, flags, url };

@@ -1,0 +1,70 @@
+/* Página estática (kit.html): blocos centrados, um embaixo do outro. Cores e botões vêm de styles.css. */
+.est section{padding-block:2.75rem;text-align:center}
+.est .wrap,.e-rodape .wrap{max-width:35rem}
+.est h1,.est h2,.est h3{font-weight:800;text-wrap:balance}
+.est h1{font-size:clamp(2rem,8.4vw,2.9rem);line-height:1.1;color:var(--moss)}
+.est h2{font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.15;color:var(--moss)}
+.est .e-cta{display:flex;width:100%;margin-top:1.5rem;font-size:1.15rem;text-transform:uppercase;border-radius:12px}
+.e-hero{background:linear-gradient(var(--paper-3) 70%,var(--paper));padding-top:1.75rem!important}
+.e-lead{font-size:1.25rem;line-height:1.45;margin-top:1rem}
+.e-ticks,.e-lista{display:grid;gap:.65rem;text-align:left;margin-top:1.25rem}
+.e-ticks li,.e-lista li{position:relative;padding-left:2rem;line-height:1.45}
+.e-ticks li::before,.e-lista li::before{content:"✓";position:absolute;left:0;top:.05rem;width:1.35rem;height:1.35rem;border-radius:6px;background:var(--moss);color:#fff;font:800 .85rem/1.35rem var(--sans);text-align:center}
+.e-produto{width:100%;height:auto;margin:1.25rem auto 0}
+.e-faixa{background:var(--ink);color:var(--paper)}
+.e-faixa p{font-size:1.2rem;font-weight:700;line-height:1.35;margin-bottom:.9rem}
+.e-preco{font-size:1.35rem!important;margin-bottom:0!important}
+.e-preco s{opacity:.7}.e-preco strong{color:#ffd28a;font-size:1.9rem}
+.e-dor{background:var(--paper-2)}
+.e-perguntas{display:grid;gap:.8rem;margin-top:1.5rem;text-align:left}
+.e-perguntas li{background:var(--paper-3);border-radius:var(--r);padding:.9rem 1rem .9rem 3rem;position:relative}
+.e-perguntas li::before{content:"👉";position:absolute;left:1rem;top:.9rem}
+.e-paravoce{margin-top:1.75rem;font-size:1.25rem;font-weight:700;line-height:1.45;color:var(--moss)}
+.e-chega{background:var(--paper-3)}
+.e-chega ul,.e-benef ul,.e-porque ul{display:grid;gap:.85rem;margin-top:1.25rem}
+.e-chega li{border-radius:16px;padding:1.1rem 1rem;font-size:1.15rem;line-height:1.45}
+.e-chega li::before{display:block;margin:0 auto .5rem;width:2rem;height:2rem;border-radius:50%;font:800 1.05rem/2rem var(--sans);color:#fff}
+.e-chega .nao{background:#fbe9e4;border:1px solid #efc4b8;color:#8f2f1c}.e-chega .nao::before{content:"✕";background:#d8604a}
+.e-chega .sim{background:#e4f0e9;border:1px solid var(--sage);color:#1d4d3c}.e-chega .sim::before{content:"✓";background:var(--moss)}
+.e-grupo{margin-top:2rem;background:var(--paper-3);border:1px solid var(--line);border-radius:20px;padding:1.25rem 1.1rem}
+.e-grupo header span{display:inline-block;margin-top:.4rem;padding:.2rem .75rem;border-radius:99px;background:#ffe4bd;font-weight:700;font-size:.9rem}
+.e-grupo h3{font-size:1.45rem;color:var(--ink)}
+.e-card{width:min(100%,21rem);height:auto;margin:1.1rem auto 0;border-radius:18px;box-shadow:0 14px 30px -14px rgba(20,48,43,.45)}
+.e-bonus{background:var(--paper-2)}
+.e-mais{text-transform:uppercase;letter-spacing:.14em;font-weight:800;color:var(--act-d);margin-bottom:.4rem}
+.e-sub{margin-top:.75rem;color:var(--ink-2)}
+.e-bonus ol{display:grid;gap:.85rem;margin-top:1.5rem;text-align:left}
+.e-bonus li{display:grid;grid-template-columns:6.5rem 1fr;gap:1rem;align-items:center;background:var(--paper-3);border-radius:16px;padding:.8rem}
+.e-bonus li img{width:100%;height:auto;border-radius:10px;box-shadow:0 8px 16px -10px rgba(20,48,43,.6)}
+.e-bonus li span{font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--act-d)}
+.e-bonus li h3{font-size:1.08rem;margin:.15rem 0 .3rem}
+.e-bonus li p{font-size:.95rem;line-height:1.4;color:var(--ink-2)}
+.e-benef li,.e-porque li{background:#e4f0e9;border:1px solid var(--sage);border-radius:16px;padding:1.1rem}
+.e-benef li::before{content:"✓ ";font-weight:800;color:var(--moss)}
+.e-base{background:var(--paper-3)}
+.e-caixa{margin-top:1.25rem;border:1px solid var(--line);border-radius:18px;padding:1.25rem;background:var(--paper)}
+.e-recebe,.e-quem{margin-top:2.25rem;border-radius:18px;padding:1.4rem 1.15rem;text-align:left;background:var(--paper);border:1px solid var(--line)}
+.e-quem{background:#e4f0e9;border-color:var(--sage)}
+.e-quem ul{display:grid;gap:.65rem;margin-top:1rem}
+.e-quem li{position:relative;padding-left:1.5rem;line-height:1.45}
+.e-quem li::before{content:"";position:absolute;left:0;top:.5em;width:.55rem;height:.55rem;rotate:45deg;background:var(--act)}
+.e-base [data-tour]{margin-top:1.75rem}
+.e-trilho{display:flex;gap:.85rem;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:1.25rem;padding:.25rem .25rem 1.25rem}
+.e-trilho .e-card{flex:0 0 76%;max-width:18rem;margin:0;scroll-snap-align:center}
+.e-porque{background:var(--paper-3)}
+.e-oferta{background:var(--paper-2)}
+.e-preco-card{margin-top:1.5rem;background:var(--paper-3);border-radius:22px;padding:1.5rem 1.1rem;box-shadow:0 20px 40px -24px rgba(20,48,43,.5)}
+.e-preco-card img{width:min(70%,15rem);height:auto;margin:0 auto 1rem}
+.e-de{margin-top:1rem;font-size:1.15rem}
+.e-valor{font-size:3.6rem;font-weight:800;line-height:1.1;color:var(--moss)}
+.e-fino{font-size:.88rem;color:var(--ink-3);margin-top:.9rem}
+.e-garantia{margin-top:1.5rem;display:grid;justify-items:center;gap:.6rem}
+.e-garantia svg{width:4rem;height:4rem;color:var(--moss)}
+.e-faq{background:var(--ink);color:var(--paper)}
+.est .e-faq h2{color:var(--paper)}
+.e-faq details{margin-top:.6rem;border:1px solid rgba(245,239,227,.3);border-radius:12px;text-align:left}
+.e-faq summary{cursor:pointer;padding:1rem 1.1rem;font-weight:700;list-style-position:inside}
+.e-faq details p{padding:0 1.1rem 1.1rem;color:#d6e3dd}
+.e-rodape{background:#0c201c;color:#c9d8d2;text-align:center;padding:2.5rem 0}
+.e-rodape p{margin-top:1rem}
+.e-rodape .e-fino{color:#9db3ab}
