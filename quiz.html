@@ -23,6 +23,7 @@
     document.head.appendChild(s);
   })();
 </script>
+<link rel="stylesheet" href="cards.css?v=20261231b">
 </head>
 <body data-funil="quiz">
 
@@ -80,8 +81,7 @@
         <h3>Comece por estes</h3>
         <ul id="resDocs"></ul>
       </div>
-      <img class="qz__foto" src="assets/app/hoje.webp" width="600" height="1200" loading="lazy" alt="Tela inicial do painel Kit ABA no celular, com um caso fictício">
-      <p class="qz__nota">Tela real do painel, com um caso fictício.</p>
+      <div data-tour></div>
     </div>
   </section>
 
@@ -100,15 +100,7 @@
   <section class="qz-sec qz-sec--alt">
     <div class="wrap qz__wrap">
       <h2>E mais 7 bônus</h2>
-      <ol class="qz__bonus">
-        <li>Avaliação de preferências descritiva</li>
-        <li>Ficha de evolução diária</li>
-        <li>Folha de dados de duração</li>
-        <li>Folha de dados de frequência</li>
-        <li>Folha de dados por intervalo</li>
-        <li>Modelo de registro manual</li>
-        <li>Solicitação de relatório escolar</li>
-      </ol>
+      <div data-bonus></div>
       <h2 class="qz__sub2">Para quem é</h2>
       <ul class="qz__lista">
         <li>Terapeutas ABA e psicólogos</li>
@@ -172,5 +164,6 @@
 <script src="funil.js?v=20261230k"></script>
 <script src="quiz.js?v=20261231a" defer></script>
 <script src="checkout.js?v=20261230j" defer></script>
+<script src="cards.js?v=20261231b" defer></script>
 </body>
 </html>

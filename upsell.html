@@ -21,14 +21,17 @@
     document.head.appendChild(s);
   })();
 </script>
+<link rel="stylesheet" href="cards.css?v=20261231b">
 </head>
 <body>
 <header class="top"><div class="wrap top__in"><span class="logo"><span class="logo__mark" aria-hidden="true"></span><span class="logo__txt">Kit ABA</span></span></div></header>
 <main>
-<div class="wrap pos pos__grid">
+<div class="wrap pos">
   <div>
     <h1>Você já tem o plano em branco.</h1>
     <p class="lead">Se quiser 20 pontos de partida por habilidade (pedir ajuda, esperar, lavar as mãos…), adicione por R$&nbsp;27. O kit sozinho já serve.</p>
+    <img class="pos__capa" src="assets/upsell-biblioteca-v2.webp" width="720" height="960" alt="Capa da Biblioteca de Programas de Ensino: 20 programas para adaptar">
+    <div class="pos__acoes"><a class="btn btn--xl" href="#" data-sim-topo>Sim, adicionar por R$&nbsp;27</a></div>
     <h2>Terça à noite, sessão amanhã</h2>
     <p>Ele precisa aprender a pedir pausa, e o “como conduzir” do plano ainda está vazio. Na biblioteca esse programa já vem escrito: como preparar, como ajudar e o que fazer quando ele erra ou recusa. O critério para avançar fica em branco, para você decidir.</p>
     <div class="prog" data-prog>
@@ -41,19 +44,20 @@
           <button type="button" aria-pressed="false" data-txt="O que fazer quando ele erra ou recusa.">Erro ou recusa</button>
           <button type="button" aria-pressed="false" data-txt="O critério para avançar fica em branco, para você decidir.">Avançar</button>
         </div>
+        <ol class="folha" aria-hidden="true"><li><b>1. Preparar</b><i></i><i></i></li><li><b>2. Ajudar</b><i></i><i></i></li><li><b>3. Erro ou recusa</b><i></i><i></i></li><li class="vazio"><b>4. Avançar</b><span>Em branco: você decide</span></li></ol>
         <p class="prog__res" aria-live="polite">O programa já vem escrito: como preparar o ensino.</p>
         <ul class="prog__areas" aria-label="Áreas dos 20 programas"><li>Comunicação</li><li>Tolerância</li><li>Autonomia</li><li>Interação</li><li>Brincar</li><li>Segurança</li></ul>
       </div>
     </div>
     <p>São 20 programas de comunicação, tolerância, autonomia, interação, brincar e segurança, mais uma folha de análise de tarefa e um checklist de revisão.</p>
     <p class="fine">PDF preenchível e Word. Os critérios vêm em branco: quem define é o profissional. São modelos para adaptar, não protocolos validados, e não substituem avaliação nem supervisão.</p>
+    <ol class="passos3" aria-label="Como funciona"><li><b aria-hidden="true">👆</b>Toque em “Sim”</li><li><b aria-hidden="true">💠</b>Pague o Pix</li><li><b aria-hidden="true">📩</b>Receba no e-mail</li></ol>
     <p class="pos__preco">R$&nbsp;27,00<small>pagamento único, além do kit. 7 dias de garantia.</small></p>
     <div class="pos__acoes">
       <a class="btn btn--xl" id="sim" href="#">Sim, adicionar por R$&nbsp;27</a>
       <a class="link" id="nao" href="obrigado.html">Não, obrigado. Quero só o kit.</a>
     </div>
   </div>
-  <img src="assets/upsell-biblioteca-v2.webp" width="720" height="960" alt="Capa da Biblioteca de Programas de Ensino: 20 programas para adaptar">
 </div>
 </main>
 
@@ -189,5 +193,6 @@ document.querySelectorAll("[data-prog] button").forEach(function (b) {
   });
 })();
 </script>
+<script src="cards.js?v=20261231b" defer></script>
 </body>
 </html>
