@@ -2,8 +2,8 @@
    NOTIFICAÇÕES DE VENDAS (toast inferior esquerdo) — index.html
    Incluído no fim do <body> como <script src="prova.js" defer></script>.
    - Nomes fictícios (30) e somente CAPITAIS brasileiras reais (27).
-   - Primeiro balão depois de 30 s. Depois o ritmo é irregular: a próxima espera é longa,
-     a seguinte é curta e as demais são sorteadas (para não parecer programado).
+   - Primeiro balão depois de 30 s. Depois, um novo balão a cada 1 min 30 s (90 s),
+     contados a partir do fim do anterior.
    - Fica 5,2–6,2 s na tela e some com fade. Cada balão alterna levemente a posição.
    - O "x" fecha e não mostra mais nesta sessão (sessionStorage).
    - Sobe quando a barra fixa mobile (.sticky.on) está visível, para não cobrir o CTA.
@@ -42,23 +42,11 @@
   var CHAVE = "vendas_toast_fechado"; // sessionStorage: vale só enquanto a aba/sessão existir
   var VISIVEL = [5200, 6200];         // tempo na tela (5,2–6,2 s), variando um pouco
   var PRIMEIRO = 30000;               // primeira aparição: 30 s depois de entrar na página
-  // Ritmo irregular para não parecer programado:
-  // depois do 1º balão a pausa é longa; depois do 2º, curta; do 3º em diante, sortida.
-  var PAUSA_LONGA = [24000, 40000];   // ms (24–40 s)
-  var PAUSA_CURTA = [8000, 15000];    // ms (8–15 s)
-  var PAUSA_MEDIA = [15000, 24000];   // ms (15–24 s)
-  var sacoPausas = [];
-  var mostrados = 0, pausas = 0, inicio = Date.now();
+  var PAUSA = 90000;                  // intervalo fixo entre notificações: 1 min 30 s
+  var mostrados = 0, inicio = Date.now();
 
   function sortearPausa(faixa) { return faixa[0] + Math.random() * (faixa[1] - faixa[0]); }
-  function proximaEspera() {
-    pausas++;
-    if (pausas === 1) return sortearPausa(PAUSA_LONGA); // o próximo demora mais
-    if (pausas === 2) return sortearPausa(PAUSA_CURTA); // depois vem mais rápido
-    if (!sacoPausas.length) sacoPausas = misturar(["C", "L", "M", "C", "L", "C", "M"]);
-    var tipo = sacoPausas.pop();
-    return sortearPausa(tipo === "C" ? PAUSA_CURTA : tipo === "L" ? PAUSA_LONGA : PAUSA_MEDIA);
-  }
+  function proximaEspera() { return PAUSA; }
 
   function fechado() {
     try { return sessionStorage.getItem(CHAVE) === "1"; } catch (e) { return false; }
