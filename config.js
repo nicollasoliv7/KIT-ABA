@@ -24,6 +24,9 @@ window.CONFIG_FUNIL = {
 
   dominio: "https://drarafaela.online",         // ex.: https://www.seusite.com.br
   emailSuporte: "kit.aba@usako.net", // ex.: contato@seusite.com.br
+  // WhatsApp de suporte no checkout e na tela do Pix. Só números, com DDI (ex.: 5511999999999).
+  // Enquanto for SEU_VALOR_AQUI, o link não aparece. Também pode vir de WHATSAPP_SUPORTE no servidor.
+  whatsapp: "SEU_VALOR_AQUI",
 
   precos: { kit: 37, downsell: 27, saida: 19, bump1: 10, bump2: 10, bump3: 10, upsell: 27 },
   // false = esconde o vídeo.

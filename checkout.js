@@ -1,5 +1,6 @@
-/* Checkout na própria página (SyncPay), em 3 passos: 1. Seus dados, 2. Pagamento (forma de pagar e tela do Pix), 3. Acesso.
-   O Pix gerado fica guardado neste navegador por 30 min: fechar, recarregar ou ir ao app do banco não perde o código. */
+/* Checkout na própria página (SyncPay), em 3 passos: 1. Pedido e dados, 2. Pagamento (forma de pagar e tela do Pix), 3. Acesso.
+   O Pix gerado fica guardado neste navegador por 30 min: fechar, recarregar ou ir ao app do banco não perde o código.
+   O link ?pagar= do e-mail de lembrete reabre o mesmo pedido, sem pedir os dados de novo. */
 (function () {
   var F = window.FUNIL, C = F && F.config;
   if (!C || !C.checkoutProprio) return;
@@ -39,6 +40,23 @@
       vid: F.visitante(), pagina: location.href,
       contexto: F.contextoClique ? F.contextoClique(ultimoCta) : { paginaId: F.paginaId ? F.paginaId() : "", posicao: "cta" }
     };
+  }
+  function numeroWhatsApp() {
+    var n = String((cfg && cfg.whatsapp) || C.whatsapp || "").trim();
+    if (!n || n.indexOf("SEU_VALOR_AQUI") > -1) return "";
+    var d = n.replace(/\D/g, "");
+    return d.length >= 10 && d.length <= 15 ? d : "";
+  }
+  function htmlSuporte() {
+    var wa = numeroWhatsApp();
+    return '<p class="ck__ajuda"><strong>Dúvida?</strong> ' +
+      (wa ? '<a class="ck__wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">Falar no WhatsApp</a> · ' : "") +
+      '<a href="mailto:' + C.emailSuporte + '">' + C.emailSuporte + "</a></p>";
+  }
+  function htmlPassos(itens) {
+    return '<ol class="ck__guia">' + itens.map(function (t, i) {
+      return "<li><i>" + (i + 1) + "</i><span>" + t + "</span></li>";
+    }).join("") + "</ol>";
   }
 
   // Clique antes de o servidor responder: guarda a oferta e abre assim que der. Se o servidor falhar, avisa.
@@ -83,18 +101,21 @@
     dlg.setAttribute("aria-label", "Finalizar a compra");
     dlg.innerHTML =
       '<div class="ck__topo"><ol class="ck__passos" aria-label="Passos da compra">' +
-      ["Seus dados", "Pagamento", "Acesso"].map(function (t, i) { return "<li><i>" + (i + 1) + "</i><span>" + t + "</span></li>"; }).join("") +
+      ["Seu pedido", "Pagamento", "Acesso"].map(function (t, i) { return "<li><i>" + (i + 1) + "</i><span>" + t + "</span></li>"; }).join("") +
       '</ol><button type="button" class="ck__x" aria-label="Fechar">×</button></div>' +
       (cfg.demo ? '<p class="ck__demo">MODO TESTE: nada é cobrado. Não use dados reais de cartão.</p>' : "") +
       '<form novalidate>' +
-      // Passo 1: só nome e e-mail
+      // Passo 1: preço, extras, total e dados juntos
       '<div class="ck__corpo" data-passo="1">' +
       '<div class="ck__prod"><img src="assets/capa-painel-mini.webp" alt="" width="240" height="272" decoding="async"><p><strong>Kit ABA</strong>43 documentos e 7 bônus<b class="ck__preco"></b></p></div>' +
-      '<p class="ck__n">Passo 1 de 3</p><h2 tabindex="-1">Para onde enviamos o seu acesso?</h2>' +
+      '<p class="ck__n">Passo 1 de 3</p><h2 tabindex="-1">Confira o pedido e diga para onde enviar</h2>' +
+      '<fieldset><legend>Quer levar algo junto?</legend><p class="ck__dica">É opcional. Se não quiser, deixe sem marcar.</p>' + BUMPS.map(function (k) {
+        return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><img src="assets/' + CAPAS[k] + '.webp" alt="" width="450" height="600" loading="lazy"><span><strong>' + p[k].nome + '</strong>' + ENTREGA[k][0] + " Você recebe: " + ENTREGA[k][1] + ".</span><b>+ " + brl(p[k].valor) + "</b></label>";
+      }).join("") + "</fieldset>" +
       campo("nome", "Nome e sobrenome", 'autocomplete="name" autocapitalize="words" enterkeyhint="next"') +
       campo("email", "Seu melhor e-mail", 'type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="nome@exemplo.com"') +
       '<p class="ck__sug" role="status" hidden></p></div>' +
-      // Passo 2: forma de pagar, extras opcionais e total
+      // Passo 2: forma de pagar
       '<div class="ck__corpo" data-passo="2" hidden>' +
       '<p class="ck__n">Passo 2 de 3</p><h2 tabindex="-1">' + (cfg.cartao ? "Como você quer pagar?" : "Confira e gere o Pix") + "</h2>" +
       (cfg.cartao ? '<div class="ck__met" role="radiogroup" aria-label="Forma de pagamento"><label><input type="radio" name="metodo" value="pix" checked><span><strong>Pix</strong>Pague no app do seu banco</span></label><label><input type="radio" name="metodo" value="cartao"><span><strong>Cartão</strong>Crédito à vista</span></label></div>' +
@@ -103,17 +124,19 @@
         campo("titular", "Nome como está no cartão", 'autocomplete="cc-name" autocapitalize="characters"') +
         // A SyncPay exige CPF no cartão (não no Pix).
         campo("cpf", "CPF do comprador (só o cartão pede)", 'inputmode="numeric" maxlength="14" placeholder="000.000.000-00"') + "</div>" : "") +
-      '<p class="ck__para"><span>O acesso vai para <b></b></span><button type="button" class="link ck__alterar">Alterar</button></p>' +
-      '<fieldset><legend>Quer levar algo junto?</legend><p class="ck__dica">É opcional. Se não quiser, deixe sem marcar.</p>' + BUMPS.map(function (k) {
-        return '<label class="ck__bump"><input type="checkbox" name="bumps" value="' + k + '"><img src="assets/' + CAPAS[k] + '.webp" alt="" width="450" height="600" loading="lazy"><span><strong>' + p[k].nome + '</strong>' + ENTREGA[k][0] + " Você recebe: " + ENTREGA[k][1] + ".</span><b>+ " + brl(p[k].valor) + "</b></label>";
-      }).join("") + "</fieldset></div>" +
+      '<p class="ck__para"><span>O acesso vai para <b></b></span><button type="button" class="link ck__alterar">Alterar</button></p></div>' +
       '<div class="ck__barra"><details><summary><span>Total <small class="ck__qtd"></small></span><strong class="ck__total"></strong></summary><ul class="ck__resumo"></ul></details>' +
       '<p class="ck__erro" role="alert"></p>' +
       '<button class="btn btn--xl ck__pagar" type="submit"><span></span></button><p class="ck__depois"></p></div>' +
-      '<div class="ck__info"><p class="ck__aviso ck__aviso--sessao"></p>' +
+      '<div class="ck__info">' +
+      htmlPassos([
+        "Informe nome e e-mail",
+        cfg.cartao ? "Escolha Pix ou cartão. No Pix, copie o código e cole no app do seu banco" : "Gere o Pix, copie o código e cole no app do seu banco",
+        "Receba o acesso no seu e-mail"
+      ]) +
       "<p><strong>Garantia:</strong> 7 dias. Se não servir, peça o reembolso.</p>" +
       "<p><strong>Privacidade:</strong> os dados do cartão são enviados direto para a SyncPay e não ficam salvos neste site.</p>" +
-      "<p><strong>Dúvida?</strong> <a href=\"mailto:" + C.emailSuporte + '">' + C.emailSuporte + "</a></p>" +
+      htmlSuporte() +
       '<p><a href="termos.html" target="_blank">Termos de uso</a> · <a href="privacidade.html" target="_blank">Privacidade</a> · Pagamento processado pela SyncPay.</p></div></form>' +
       '<div class="ck__fim" hidden></div>';
     document.body.appendChild(dlg);
@@ -204,8 +227,55 @@
     try { localStorage.setItem(CHAVE_PIX, JSON.stringify(Object.assign(g, muda))); } catch (e) {}
   }
   function esquecer() { try { localStorage.removeItem(CHAVE_PIX); } catch (e) {} }
+  function chavePagar() {
+    var id = new URLSearchParams(location.search).get("pagar") || "";
+    return /^[0-9a-f-]{36}$/i.test(id) ? id : "";
+  }
+  function marcarBumps(lista) {
+    dlg.querySelectorAll("[name=bumps]").forEach(function (c) { c.checked = (lista || []).indexOf(c.value) > -1; });
+  }
+  // Link do e-mail: reabre o Pix ou oferece um código novo, sem pedir nome e e-mail de novo.
+  function retomarEmail() {
+    var id = chavePagar();
+    if (!id) return false;
+    api("/api/retomar?id=" + encodeURIComponent(id)).then(function (d) {
+      oferta = d.oferta || "kit";
+      emailPedido = d.email || "";
+      if (d.nome) el("[name=nome]").value = d.nome;
+      if (d.email) el("[name=email]").value = d.email;
+      marcarBumps(d.bumps);
+      atualizar();
+      if (d.status === "completed") {
+        confirmado(d.id, d);
+        mostrar();
+        return;
+      }
+      if (d.pix) {
+        esperar({ id: d.id, pedidoLocalId: d.pedidoLocalId, status: "pending", valor: d.valor, itens: d.itens, pix: d.pix }, Date.now());
+        mostrar();
+        consultar().catch(function () {});
+        return;
+      }
+      pedido = { id: d.id, pedidoLocalId: d.pedidoLocalId, valor: d.valor, itens: d.itens };
+      el("form").hidden = true; el(".ck__fim").hidden = false;
+      dlg.setAttribute("data-tela", "pix"); marcarPasso(2);
+      el(".ck__fim").innerHTML = '<h2 tabindex="-1">Este Pix não vale mais</h2><p>Toque abaixo para gerar um código novo. Seus dados e o valor continuam os mesmos.</p>' +
+        '<button type="button" class="btn btn--xl"><span>Gerar um novo Pix de ' + brl(d.valor) + "</span></button>" + htmlSuporte();
+      el(".ck__fim .btn").onclick = function () {
+        var b = el(".ck__fim .btn"); b.disabled = true; b.firstChild.textContent = "Gerando o Pix…";
+        api("/api/retomar", { id: d.pedidoLocalId || d.id || id }).then(function (n) {
+          if (n.status === "completed") return confirmado(n.id, n);
+          esperar({ id: n.id, pedidoLocalId: n.pedidoLocalId, status: "pending", valor: n.valor, itens: n.itens, pix: n.pix });
+          aoTopo();
+        }).catch(function (x) { b.disabled = false; b.firstChild.textContent = "Gerar um novo Pix de " + brl(d.valor); alert(x.message); });
+      };
+      mostrar();
+    }).catch(function () {});
+    return true;
+  }
   // A página recarregou (comum ao voltar do banco no navegador do Instagram e do Facebook): reabre o mesmo Pix.
   function retomar() {
+    if (retomarEmail()) return;
     var g = guardado(), cta = document.querySelector("a[data-cta], a[data-oferta]");
     if (!g || g.o !== ((cta && cta.getAttribute("data-oferta")) || "kit")) return;
     oferta = g.o; eventoIC = g.ic || ""; upsellDe = g.up || null;
@@ -261,9 +331,6 @@
     // O preço cheio aparece sempre riscado (kit: R$ 97; saídas: R$ 37, o preço do kit).
     var ancora = oferta === "kit" ? 97 : (oferta === "downsell" || oferta === "saida") ? 37 : 0;
     el(".ck__preco").innerHTML = (ancora ? "De <s>" + brl(ancora) + "</s> por " + base : base) + " · pagamento único";
-    texto(el(".ck__aviso--sessao"), oferta === "kit"
-      ? "Oferta de R$ 37 válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira."
-      : "Condição de " + base + " válida só nesta sessão: se você fechar a página antes de finalizar a compra, ela expira.");
   }
   function abrir(o) {
     // Fecha o pop-up de saída (quando existe) para ele não reaparecer atrás do checkout.
@@ -372,15 +439,18 @@
     dlg.setAttribute("data-tela", "pix"); marcarPasso(2);
     fim.innerHTML = d.pix
       ? '<div class="ck__cab"><div><p class="ck__n">' + (extra ? "Compra extra" : "Passo 2 de 3") + '</p><h2 tabindex="-1">Falta só pagar o Pix</h2></div><p class="ck__valor">' + brl(d.valor) + "</p></div>" +
-        '<ol class="ck__como"><li class="atual"><b>Copie o código Pix</b><textarea readonly rows="1" aria-label="Código Pix copia e cola"></textarea>' +
-        '<button type="button" class="btn btn--xl ck__copiar"><span>Copiar código Pix</span></button><p class="ck__copiou" role="status"></p></li>' +
-        "<li><b>Abra o app do seu banco</b></li>" +
-        "<li><b>Entre em Pix e escolha “Pix copia e cola”</b></li>" +
-        "<li><b>Cole o código, confira " + brl(d.valor) + " e confirme</b></li></ol>" +
+        '<div class="ck__qrbox"><p>QR Code</p><div class="ck__qr"></div></div>' +
+        '<button type="button" class="btn btn--xl ck__copiar"><span>Copiar código Pix</span></button><p class="ck__copiou" role="status"></p>' +
+        '<textarea readonly rows="2" aria-label="Código Pix copia e cola"></textarea>' +
+        htmlPassos([
+          "Toque em Copiar código Pix",
+          "Abra o app do banco, escolha Pix Copia e Cola e cole o código",
+          "Confira " + brl(d.valor) + ", confirme e volte para esta tela"
+        ]) +
         '<p class="ck__st" role="status">Esperando o pagamento. Quando ele cair, esta tela avisa sozinha.</p>' +
-        '<p class="ck__chega">' + (extra ? "Seu kit já está pago. Depois deste Pix, a Biblioteca também chega " : "Depois de pagar, o acesso chega ") + "no seu e-mail<b></b>. Olhe também o spam.</p>" +
+        '<p class="ck__chega">' + (extra ? "Seu kit já está pago. Depois deste Pix, a Biblioteca também chega " : "Depois de pagar, o acesso chega ") + "no seu e-mail<b></b>. Olhe também o spam. Pode sair para o banco: o código continua nesta tela.</p>" +
         '<button type="button" class="btn ck__ja"><span>Já paguei</span></button>' +
-        '<details class="ck__qrc"><summary>Pagar com QR Code</summary><p>Abra o app do banco em outro celular e aponte a câmera.</p><div class="ck__qr"></div></details>'
+        htmlSuporte()
       : '<p class="ck__n">Passo 2 de 3</p><h2 tabindex="-1">Estamos confirmando o cartão</h2><p class="ck__st" role="status">Não pague de novo. Esta tela avisa quando for aprovado, e a confirmação também chega no seu e-mail.</p>';
     if (d.pix) {
       if (emailPedido) el(".ck__chega b").textContent = ": " + emailPedido;
@@ -389,10 +459,7 @@
       cod.onclick = function () { cod.select(); };
       el(".ck__copiar").onclick = function () { copiar(d.pix, cod); };
       el(".ck__ja").onclick = jaPaguei;
-      var qrc = el(".ck__qrc"), fez = false;
-      qrc.addEventListener("toggle", function () { if (qrc.open && !fez) { fez = true; qr(el(".ck__qr"), d.pix); } });
-      // No computador o QR vem primeiro: quem está nele paga com o celular.
-      if (matchMedia("(min-width: 48rem) and (pointer: fine)").matches) { fim.insertBefore(qrc, el(".ck__como")); qrc.open = true; }
+      qr(el(".ck__qr"), d.pix);
       if (!em) {
         em = Date.now();
         try { localStorage.setItem(CHAVE_PIX, JSON.stringify({ d: d, o: oferta, em: em, ic: eventoIC, up: upsellDe })); } catch (e) {}
@@ -418,7 +485,6 @@
       texto(el(".ck__copiar span"), "✓ Código copiado");
       el(".ck__copiar").classList.add("ok");
       texto(el(".ck__copiou"), "Agora abra o app do seu banco. Pode sair daqui: o código fica guardado nesta tela.");
-      dlg.querySelectorAll(".ck__como li").forEach(function (li, i) { li.className = i === 0 ? "feito" : i === 1 ? "atual" : ""; });
       marco("checkout-pix-copiado");
       setTimeout(function () { var b = el(".ck__copiar"); if (b) { b.classList.remove("ok"); texto(b.firstChild, "Copiar de novo"); } }, 4000);
     };
@@ -449,8 +515,8 @@
   }
   function aviso(titulo, msg, botao) {
     clearInterval(timer); clearTimeout(prazoPix); esquecer(); pedido = null;
-    el(".ck__fim").innerHTML = '<h2 tabindex="-1">' + titulo + "</h2><p>" + msg + '</p><button type="button" class="btn btn--xl"><span>' + botao + "</span></button>";
-    el(".ck__fim button").onclick = refazer;
+    el(".ck__fim").innerHTML = '<h2 tabindex="-1">' + titulo + "</h2><p>" + msg + '</p><button type="button" class="btn btn--xl"><span>' + botao + "</span></button>" + htmlSuporte();
+    el(".ck__fim .btn").onclick = refazer;
     mostrarPilula(); aoTopo();
   }
   function expirou() {
@@ -458,9 +524,15 @@
   }
 
   function qr(alvo, texto) {
+    var desenhar = function () {
+      if (!window.qrcode) return;
+      var q = window.qrcode(0, "M"); q.addData(texto); q.make();
+      alvo.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    };
+    if (window.qrcode) return desenhar();
     var s = document.createElement("script");
     s.src = "vendor/qrcode.js";
-    s.onload = function () { var q = window.qrcode(0, "M"); q.addData(texto); q.make(); alvo.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); };
+    s.onload = desenhar;
     document.head.appendChild(s);
   }
 
@@ -500,7 +572,7 @@
     dlg.setAttribute("data-tela", "3"); marcarPasso(4);
     el(".ck__fim").innerHTML = '<p class="ck__n">Passo 3 de 3</p><h2 tabindex="-1">Pagamento confirmado</h2>' +
       '<p>O acesso está a caminho do seu e-mail<b class="ck__mail"></b>.</p>' +
-      "<ol class=\"ck__como\"><li><b>Abra o seu e-mail</b></li><li><b>Procure a mensagem do Kit ABA</b>Se não estiver na entrada, olhe o spam.</li><li><b>Toque no link para abrir " + (up ? "o seu painel" : "a Biblioteca") + "</b></li></ol>" +
+      htmlPassos(["Abra o seu e-mail", "Procure a mensagem do Kit ABA. Se não estiver na entrada, olhe o spam", "Toque no link para abrir " + (up ? "o seu painel" : "a Biblioteca")]) +
       '<p class="ck__fine">Não chegou? Escreva para <a href="mailto:' + C.emailSuporte + '">' + C.emailSuporte + "</a></p>" +
       (up ? '<div class="ck__up"><p><strong>Quer os programas já escritos?</strong> ' + u.nome + ": 20 programas, folha de análise de tarefa e checklist, por " + brl(u.valor) +
         '. É uma compra à parte.</p><button type="button" class="btn btn--xl"><span>Sim, gerar Pix de ' + brl(u.valor) + '</span></button><button type="button" class="link">Não, obrigado</button></div>' : "");

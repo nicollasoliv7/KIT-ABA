@@ -363,33 +363,68 @@ export async function correlacionar(t, customer) {
   return id && await ler("pedido:" + id) ? id : null;
 }
 
-/* ---------- Lembrete de Pix não pago: agendado na Resend para 5 min e cancelado se pagar ---------- */
+/* ---------- Lembretes de Pix não pago ----------
+   A Resend agenda o envio (scheduled_at). O cron diário do Hobby não alcança 5 min nem 1 h.
+   1) 5 min  2) 1 h  3) 24 h. Pagou: cancela o que ainda não saiu. */
 const chaveLembrete = email => "lembrete:" + email;
-// Só agenda com uma chave da Resend que também cancela (acesso total): quem paga não pode receber cobrança.
-export async function cancelarLembrete(email) {
-  if (demo() || !env.RESEND_FULL_API_KEY) return;
-  const id = await ler(chaveLembrete(email));
-  if (!id) return;
-  const r = await fetch(`https://api.resend.com/emails/${id}/cancel`, { method: "POST",
-    headers: { Authorization: "Bearer " + env.RESEND_FULL_API_KEY }, signal: AbortSignal.timeout(4000) });
-  if (r.status === 422) return; // ainda na fila da Resend (primeiros segundos): guarda o id para o próximo aviso tentar de novo
-  if (!r.ok && r.status !== 404) throw new Error("lembrete cancelar " + r.status);
-  await apagar(chaveLembrete(email));
+const LEMBRETES = [
+  { n: 1, ms: 5 * 60000, assunto: "Falta só confirmar o Pix do seu Kit ABA" },
+  { n: 2, ms: 60 * 60000, assunto: "Seu Kit ABA ainda está aguardando confirmação" },
+  { n: 3, ms: 24 * 60 * 60000, assunto: "Último lembrete sobre o seu Kit ABA" }
+];
+function chaveResend() { return env.RESEND_FULL_API_KEY || env.RESEND_API_KEY; }
+function urlSite() {
+  if (env.DOMINIO) return String(env.DOMINIO).replace(/\/$/, "");
+  if (env.VERCEL_PROJECT_PRODUCTION_URL) return "https://" + env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (env.VERCEL_URL) return "https://" + env.VERCEL_URL;
+  return "https://drarafaela.online";
 }
-export async function agendarLembrete(id, p, pix, minutos = 5) {
-  if (demo() || !pix || !env.RESEND_FULL_API_KEY) return;
-  if ((await ler("pedido:" + id))?.ja_foi_pago) return; // pago antes de agendar
-  await cancelarLembrete(p.cliente.email); // um lembrete por pessoa: vale o Pix mais novo
+function idsLembrete(salvo) {
+  if (!salvo) return [];
+  if (typeof salvo === "string") return [salvo];
+  return Array.isArray(salvo.ids) ? salvo.ids.filter(Boolean) : [];
+}
+export async function cancelarLembrete(email) {
+  if (demo() || !chaveResend()) return;
+  const ids = idsLembrete(await ler(chaveLembrete(email)));
+  if (!ids.length) return;
+  let pendente = false;
+  for (const id of ids) {
+    const r = await fetch(`https://api.resend.com/emails/${id}/cancel`, { method: "POST",
+      headers: { Authorization: "Bearer " + chaveResend() }, signal: AbortSignal.timeout(4000) });
+    if (r.status === 422) { pendente = true; continue; } // ainda na fila: o próximo aviso tenta de novo
+    if (!r.ok && r.status !== 404) throw new Error("lembrete cancelar " + r.status);
+  }
+  if (!pendente) await apagar(chaveLembrete(email));
+}
+function htmlLembrete(p, pix, n) {
   const valor = "R$ " + p.valor.toFixed(2).replace(".", ",");
-  const r = await fetch("https://api.resend.com/emails", { method: "POST",
-    headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "lembrete-" + id },
-    body: JSON.stringify({ from: env.EMAIL_FROM, to: [p.cliente.email], reply_to: env.EMAIL_SUPORTE || undefined,
-      scheduled_at: new Date(Date.now() + minutos * 60000).toISOString(),
-      subject: "Sua condição especial do Kit ABA ainda está aberta",
-      html: `<p>Olá, ${esc(p.cliente.name.split(" ")[0])}.</p><p>Você gerou o Pix do Kit ABA (painel e documentos para terapia ABA), mas o pagamento ainda não apareceu por aqui.</p><p>Sua condição especial: <b>${valor}</b>, pagamento único, com 7 dias de garantia.</p><p>Para concluir, copie o código abaixo e cole no app do seu banco, na opção Pix Copia e Cola:</p><p style="font-family:monospace;word-break:break-all;background:#f2f4f1;padding:12px">${esc(pix)}</p><p>Se o código não funcionar mais, <a href="https://drarafaela.online/#oferta">gere um novo na página</a>.</p><p>O acesso chega neste e-mail assim que o pagamento for confirmado. Se você já pagou, pode ignorar esta mensagem.</p>` }),
-    signal: AbortSignal.timeout(4000) });
-  if (!r.ok) throw new Error("lembrete " + r.status);
-  await gravar(chaveLembrete(p.cliente.email), (await r.json()).id, 86400);
+  const nome = esc((p.cliente.name || "").split(" ")[0] || "");
+  const link = urlSite() + "/?pagar=" + encodeURIComponent(p.pedido_local_id || p.syncpay_id || "");
+  const intro = n === 1
+    ? "O Pix do Kit ABA foi gerado, mas o pagamento ainda não apareceu por aqui."
+    : n === 2
+      ? "O pedido do Kit ABA continua aguardando a confirmação do Pix."
+      : "Este é o último lembrete sobre o Pix do Kit ABA. Se ainda quiser o material, o link abaixo abre o mesmo pedido.";
+  return `<p>Olá, ${nome}.</p><p>${intro}</p><p>Valor: <b>${valor}</b>, pagamento único, com 7 dias de garantia.</p><p><a href="${esc(link)}">Voltar e pagar o Pix</a></p><p>Se o código já tiver expirado, o mesmo link gera um Pix novo, sem preencher tudo de novo.</p><p>Para pagar agora, copie o código e cole no app do banco, em Pix Copia e Cola:</p><p style="font-family:monospace;word-break:break-all;background:#f2f4f1;padding:12px">${esc(pix)}</p><p>O acesso chega neste e-mail assim que o pagamento for confirmado. Se você já pagou, pode ignorar esta mensagem.</p>`;
+}
+export async function agendarLembrete(id, p, pix) {
+  if (demo() || !pix || !chaveResend() || !env.EMAIL_FROM) return;
+  if ((await ler("pedido:" + id))?.ja_foi_pago) return; // pago antes de agendar
+  await cancelarLembrete(p.cliente.email); // um conjunto por pessoa: vale o Pix mais novo
+  const ids = [];
+  for (const item of LEMBRETES) {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST",
+      headers: { Authorization: "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json", "Idempotency-Key": "lembrete-" + item.n + "-" + id },
+      body: JSON.stringify({ from: env.EMAIL_FROM, to: [p.cliente.email], reply_to: env.EMAIL_SUPORTE || undefined,
+        scheduled_at: new Date(Date.now() + item.ms).toISOString(),
+        subject: item.assunto,
+        html: htmlLembrete(p, pix, item.n) }),
+      signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error("lembrete " + r.status);
+    ids.push((await r.json()).id);
+  }
+  await gravar(chaveLembrete(p.cliente.email), { ids }, 2 * 86400);
 }
 
 /* ---------- Mudança de status. Entrega e Purchase uma vez só. ---------- */

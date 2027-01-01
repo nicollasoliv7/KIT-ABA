@@ -108,8 +108,9 @@ export async function POST(req) {
         return json({ id: null, pedidoLocalId: localId, status: "pending", valor: p.valor, itens });
       }
     }
+    if (pix) { p.pix = pix; p.pixEm = p.criadoEm; }
     await vincularPedido(id, p);
-    // Pix do kit (não do upsell): lembrete em 5 min. Falha aqui não atrapalha a compra.
+    // Pix do kit (não do upsell): 3 lembretes se ainda não pagou. Falha aqui não atrapalha a compra.
     if (metodo === "pix" && !b.upsellDe) await agendarLembrete(id, p, pix).catch(e => console.error("lembrete", e.message));
     await Promise.all([
       meta("InitiateCheckout", txt(b.eventoCheckout, 60) || "ic-" + id, p).catch(e => console.error("CAPI", e.message)),

@@ -912,10 +912,9 @@ a[aria-busy=true]{opacity:.65}
 .ck__bump strong{display:block;color:var(--ink);font-size:1rem;line-height:1.25}
 .ck__bump b{grid-column:3;grid-row:2;margin-top:.3rem;font-weight:800;color:var(--ink);white-space:nowrap}
 
-/* Botão principal: no passo 1 fica logo abaixo dos campos (à vista com o teclado aberto); no passo 2 acompanha a tela */
+/* Botão principal e total acompanham a tela nos dois primeiros passos */
 .ck__barra{display:grid;gap:.45rem;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));background:#fff}
-.ck[data-tela="1"] .ck__barra details{display:none}
-.ck[data-tela="2"] .ck__barra{position:sticky;bottom:0;z-index:1;border-top:1px solid #dde5e2;box-shadow:0 -8px 16px -12px rgba(20,48,43,.35)}
+.ck[data-tela="1"] .ck__barra,.ck[data-tela="2"] .ck__barra{position:sticky;bottom:0;z-index:1;border-top:1px solid #dde5e2;box-shadow:0 -8px 16px -12px rgba(20,48,43,.35)}
 .ck__barra summary{display:flex;justify-content:space-between;align-items:center;min-height:2.25rem;font-size:1.05rem;font-weight:700;cursor:pointer}
 .ck__barra summary small{font-size:.9rem;font-weight:600;color:var(--moss);text-decoration:underline;text-underline-offset:.2em}
 .ck__total{font-size:1.35rem;font-weight:800}
@@ -927,7 +926,15 @@ a[aria-busy=true]{opacity:.65}
 .ck__info{display:grid;gap:.35rem;padding:.6rem 1rem 1.25rem;font-size:.9rem;line-height:1.45;color:var(--ink-2)}
 .ck__info p{margin:0}
 .ck__aviso{padding:.6rem .75rem;border-radius:8px;background:var(--paper)}
-.ck[data-tela="2"] .ck__aviso{display:none}
+.ck[data-tela="2"] .ck__info .ck__guia{display:none}
+.ck__guia{display:grid;gap:.7rem;margin:.2rem 0 .4rem;padding:.85rem .9rem;border-radius:12px;background:var(--paper);list-style:none}
+.ck__guia li{display:grid;grid-template-columns:2.15rem minmax(0,1fr);gap:.7rem;align-items:start;font-size:1.08rem;line-height:1.4;color:var(--ink)}
+.ck__guia i{display:grid;place-items:center;width:2.15rem;height:2.15rem;border-radius:50%;background:var(--act);color:var(--ink);font-style:normal;font-weight:800;font-size:1.05rem}
+.ck__ajuda{font-size:1.02rem;line-height:1.45}
+.ck__wa{font-weight:800}
+.ck__qrbox{padding:.7rem;border-radius:12px;background:var(--paper);text-align:center}
+.ck__qrbox p{margin:0 0 .35rem;font-weight:800}
+.ck__fim textarea{height:3.4rem;white-space:pre-wrap;word-break:break-all;resize:none;font-family:ui-monospace,Consolas,monospace;font-size:16px}
 
 /* Tela do Pix, cartão em análise e compra confirmada */
 .ck__fim{display:grid;gap:.8rem;padding:1rem 1rem 1.5rem}
@@ -950,9 +957,7 @@ a[aria-busy=true]{opacity:.65}
 .ck__st::before{content:"";flex:none;width:1.2rem;height:1.2rem;border-radius:50%;border:3px solid var(--sage);border-top-color:var(--moss);animation:spin 1s linear infinite}
 .ck__chega b,.ck__mail{overflow-wrap:anywhere}
 .ck .ck__ja{background:#fff;box-shadow:inset 0 0 0 1.5px var(--moss);color:var(--ink)}
-.ck__qrc{border-top:1px solid #dde5e2}
-.ck__qrc summary{min-height:2.75rem;display:flex;align-items:center;font-weight:700;color:var(--moss);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-.ck__qr svg{display:block;width:200px;height:200px;margin:.5rem auto 10px}
+.ck__qr svg{display:block;width:200px;height:200px;margin:.35rem auto}
 .ck__fine{font-size:.95rem;color:var(--ink-2)}
 .ck__up{display:grid;gap:.8rem;justify-items:center;padding:1rem;border-radius:14px;background:var(--paper)}
 .ck__up .ck__erro{justify-self:stretch}
@@ -969,7 +974,7 @@ body:has(.ck-volta.on) .vendas{bottom:calc(5.3rem + env(safe-area-inset-bottom))
   .ck{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;border-radius:0}
 }
 /* Teclado aberto no Android (ou celular deitado): o rodapé não disputa espaço com os campos */
-@media (max-height:30rem){.ck{scroll-padding-bottom:1rem}.ck[data-tela="2"] .ck__barra{position:static}}
+@media (max-height:30rem){.ck{scroll-padding-bottom:1rem}.ck[data-tela="1"] .ck__barra,.ck[data-tela="2"] .ck__barra{position:static}}
 @media (max-width:22.5rem){.ck h2{font-size:1.3rem}}
 @media (prefers-reduced-motion:reduce){.ck__st::before{animation:none}}
 

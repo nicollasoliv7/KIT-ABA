@@ -44,19 +44,47 @@ describe("rastreamento SyncPay", () => {
     resetMem();
   });
 
-  it("lembrete de Pix agenda e é cancelado quando paga", async () => {
+  it("lembrete de Pix agenda 3 envios e cancela quando paga", async () => {
     resetEnv({ SYNCPAY_CLIENT_ID: "x", RESEND_API_KEY: "envio", RESEND_FULL_API_KEY: "total", EMAIL_FROM: "a@b.c" });
-    globalThis.fetch = async url => { chamadas.push(String(url)); return Response.json({ id: "email-1" }); };
+    let n = 0;
+    globalThis.fetch = async url => { chamadas.push(String(url)); return Response.json({ id: "email-" + (++n) }); };
     const { agendarLembrete, aplicarStatus, gravar } = await import("../api/_lib/core.js");
-    const p = { status: "pending", valor: 37, valor_centavos: 3700, cliente: { name: "Ana Teste", email: "ana@exemplo.test" }, linhas: [], itens: ["kit"] };
+    const p = { status: "pending", valor: 37, valor_centavos: 3700, cliente: { name: "Ana Teste", email: "ana@exemplo.test" }, linhas: [], itens: ["kit"], pedido_local_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
     await gravar("pedido:lem1", p);
     await agendarLembrete("lem1", p, "codigo-pix");
-    assert.ok(chamadas.some(u => u === "https://api.resend.com/emails"));
+    assert.equal(chamadas.filter(u => u === "https://api.resend.com/emails").length, 3);
     await aplicarStatus("lem1", "completed", { fonte: "consulta" });
-    assert.ok(chamadas.some(u => u.endsWith("/emails/email-1/cancel")));
+    assert.equal(chamadas.filter(u => u.includes("/cancel")).length, 3);
     chamadas.length = 0;
     await agendarLembrete("lem1", p, "codigo-pix");
     assert.equal(chamadas.length, 0);
+  });
+
+  it("retomar devolve o Pix pendente e gera outro quando expirou", async () => {
+    resetEnv({ CHECKOUT_DEMO: "1", VERCEL_ENV: "preview" });
+    const { POST } = await import("../api/pedido.js");
+    const { GET, POST: novo } = await import("../api/retomar.js");
+    const { gravar, ler } = await import("../api/_lib/store.js");
+    const pedido = await lerJson(await POST(jsonReq("https://preview.local/api/pedido", {
+      nome: "Ana Silva", email: "ana@exemplo.com", oferta: "kit", bumps: ["bump1"], metodo: "pix",
+      pagina: "https://preview.local/", contexto: { paginaId: "principal", posicao: "cta" }
+    })));
+    const vivo = await lerJson(await GET(new Request("https://preview.local/api/retomar?id=" + pedido.body.pedidoLocalId)));
+    assert.equal(vivo.status, 200);
+    assert.equal(vivo.body.pix, pedido.body.pix);
+    assert.equal(vivo.body.valor, 47);
+    const salvo = await ler("pedido:" + pedido.body.id);
+    salvo.pixEm = new Date(Date.now() - 31 * 60000).toISOString();
+    salvo.criadoEm = salvo.pixEm;
+    await gravar("pedido:" + pedido.body.id, salvo);
+    const expirado = await lerJson(await GET(new Request("https://preview.local/api/retomar?id=" + pedido.body.pedidoLocalId)));
+    assert.equal(expirado.body.expirado, true);
+    assert.equal(expirado.body.pix, null);
+    const outro = await lerJson(await novo(jsonReq("https://preview.local/api/retomar", { id: pedido.body.pedidoLocalId })));
+    assert.equal(outro.status, 200);
+    assert.ok(outro.body.pix);
+    assert.notEqual(outro.body.pix, pedido.body.pix);
+    assert.equal(outro.body.valor, 47);
   });
 
   it("assinatura HMAC e timestamp antigo", () => {
